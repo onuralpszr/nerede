@@ -48,7 +48,7 @@ UV_PROJECT_ENVIRONMENT=.venv-xpu uv run --no-default-groups --group xpu \
   workshop/06_runtimes.py torch:cpu torch:xpu
 ```
 
-## Windows { #windows }
+## Windows
 
 Every `uv run ...` command works the same in PowerShell and cmd. Only environment variables are written differently:
 
@@ -83,8 +83,8 @@ A variable set this way lasts until you close the terminal. Two more Windows not
 
 - **NVIDIA**: PyTorch from PyPI is CPU-only on Windows, so `--no-default-groups` does not give you CUDA. Install the CUDA
   build from [pytorch.org](https://pytorch.org/get-started/locally/) into the environment instead.
-- **Intel NPU**: LiteRT-LM's NPU backend targets Windows (see [Benchmarks](benchmarks.md#npu)). Only Linux was tested,
-  where it is not available.
+- **Intel NPU**: LiteRT-LM's NPU backend targets Windows (see [Benchmarks](benchmarks.md#npu)). It is not
+  available on Linux.
 
 ## What gets downloaded
 

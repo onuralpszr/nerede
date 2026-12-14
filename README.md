@@ -81,11 +81,11 @@ Open <http://127.0.0.1:8000>, then switch between **Server** and **Browser** mod
 |---|---|---|
 | 1. Embeddings | `workshop/00_setup_check.py`, `01_hello_embeddings.py` | task prompts, cross-lingual similarity |
 | 2. Index and search | `02_build_index.py`, `03_search.py` | a vector index of documents and photos |
-| 3. Measure | `04_matryoshka_eval.py` | recall, MRR, Matryoshka 768 → 128 |
+| 3. Measure | `04_matryoshka_eval.py` | recall, MRR, Matryoshka from 768 down to 128 |
 | 4. Router | `05_router.py` | zero-shot classification, hybrid search for short queries |
 | 5. Runtimes | `06_runtimes.py` | PyTorch vs LiteRT vs OpenVINO, CPU vs GPU |
 | 6. Ship it | `app/`, `Dockerfile`, `scripts/docs/build_docs.py` | API, UI, container, free hosting |
-| 7. Photos | `03_search.py --photos`, `07_photo_search.py`, `08_image_search.py` | text → photo, photo → place |
+| 7. Photos | `03_search.py --photos`, `07_photo_search.py`, `08_image_search.py` | text to photo, photo to place |
 
 ## Measurements
 

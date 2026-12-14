@@ -2,7 +2,7 @@
 
 **Embedding**, bir içeriğin *ne anlama geldiğini* temsil eden sayı listesidir (burada 768 sayı).
 Anlamı yakın metinlerin vektörleri benzer yönlere bakar. Bu yüzden *"where can I eat a fish sandwich?"* ile
-*"Balık ekmek, Eminönü'nde satılan balık sandviçi"* tek bir ortak kelimeleri olmasa ve farklı dillerde olsalar bile birbirine yakın düşer.
+*"Balık ekmek, Eminönü'nde satılan balık sandviçi"* hiç ortak kelimeleri olmasa ve farklı dillerde yazılmış olsalar bile birbirine yakın düşer.
 
 ```bash
 uv run workshop/00_setup_check.py

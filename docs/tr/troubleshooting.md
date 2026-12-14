@@ -2,11 +2,10 @@
 
 ??? question "`tatlı` ya da `dessert` gibi tek kelimelik aramalar tuhaf sonuçlar veriyor"
     Tek kelime çok az anlam taşıyor, bu yüzden bütün yemek kayıtları neredeyse aynı puanı alıyor (0,70-0,73) ve
-    sıralama rastgeleye yakın oluyor. İki şey işe yarar. Soruyu cümle olarak yaz: "sütlü tatlı" ya da "baklava nerede
-    yenir", "tatlı"dan çok daha iyi ayrışıyor. Belgelerin de ne olduklarını söylediğinden emin ol: "tatlı" ve "dessert"
-    kelimelerini kullanan altı tatlı eklenmeden önce "tatlı" aramasının ilk 5'inde simit ve salep vardı. Şimdi 5'i de tatlı.
-    Bir ve iki kelimelik sorgularda hibrit arama artık varsayılan olarak açık (yönlendirici niyeti + anahtar kelime) ve
-    tek kelimelik sorgularda precision@5'i 0,68'den 0,86'ya çıkarıyor. Bkz. [Yönlendirici + anahtar kelime](workshop/4-router.md#hybrid).
+    sıralama rastgeleye yakın oluyor. Bir ve iki kelimelik sorgularda hibrit arama (yönlendirici niyeti + anahtar kelime)
+    varsayılan olarak açık ve precision@5'i 0,68'den 0,86'ya çıkarıyor. Bkz. [Yönlendirici + anahtar kelime](workshop/4-router.md#hybrid).
+    Yine de tam bir cümle daha iyi çalışır: "sütlü tatlı" ya da "baklava nerede yenir", "tatlı"dan çok daha iyi ayrışıyor.
+    Belgenin ne olduğunu söylemesi de işe yarar, örneğin bir tatlı kaydında "tatlı" ya da "dessert" kelimesinin geçmesi.
 
 ??? question "`uv run` 5 GB CUDA kütüphanesi indiriyor"
     Linux'ta varsayılan PyTorch CUDA'lı sürüm. Bu proje `cpu` bağımlılık grubuyla CPU sürümünü varsayılan yapıyor.

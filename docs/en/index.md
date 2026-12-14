@@ -86,7 +86,7 @@ flowchart LR
     I --> S[FastAPI + LiteRT<br/>container]
     I -->|256d export| W[index.json]
     W --> B[Browser<br/>transformers.js]
-    I --> C[CLI and notebook]
+    I --> C[CLI and notebooks]
 ```
 
 The index is built once with PyTorch. LiteRT searches it on the server and transformers.js searches it in the browser.

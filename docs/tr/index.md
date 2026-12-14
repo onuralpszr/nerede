@@ -86,7 +86,7 @@ flowchart LR
     I --> S[FastAPI + LiteRT<br/>konteyner]
     I -->|256 boyut dışa aktarım| W[index.json]
     W --> B[Tarayıcı<br/>transformers.js]
-    I --> C[Komut satırı ve defter]
+    I --> C[Komut satırı ve defterler]
 ```
 
 İndeks PyTorch ile bir kez kurulur. Sunucuda LiteRT, tarayıcıda transformers.js bu indekste arama yapar.

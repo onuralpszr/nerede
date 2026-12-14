@@ -2,11 +2,10 @@
 
 ??? question "A one-word query like `tatlı` or `dessert` returns odd results"
     A single word carries little meaning, so every food entry scores about the same (0.70 to 0.73) and the order
-    is close to random. Two things help. Write the question as a sentence: "sütlü tatlı" or "where can I eat baklava"
-    separate much better than "tatlı". And make sure the documents say what they are: before six desserts were added
-    that use the words "tatlı" and "dessert", the top 5 for "tatlı" included simit and salep. Now all 5 are desserts.
-    Hybrid search is now on by default for one- and two-word queries (router intent plus keywords), which lifts
-    precision@5 on one-word queries from 0.68 to 0.86. See [Router + keywords](workshop/4-router.md#hybrid).
+    is close to random. Hybrid search (router intent plus keywords) is on by default for one- and two-word queries and
+    lifts precision@5 from 0.68 to 0.86, see [Router + keywords](workshop/4-router.md#hybrid). A full sentence still
+    works better: "sütlü tatlı" or "where can I eat baklava" separate much better than "tatlı". It also helps when a
+    document names what it is, for example a dessert entry that says "tatlı" or "dessert".
 
 ??? question "`uv run` downloads 5 GB of CUDA libraries"
     Default PyTorch on Linux is the CUDA build. This project makes the CPU build the default through the `cpu`

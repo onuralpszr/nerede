@@ -10,6 +10,7 @@ All data lives in `data/` as JSON Lines: one record per line, easy to read, diff
 | `images.jsonl` + `images/` | 106 | one photo for almost every place, with author and license |
 | `query_images.jsonl` + `query_images/` | 27 | a second photo of some places, used as image-search queries ([details](workshop/7-photos.md#by-photo)) |
 | `eval_queries.jsonl` | 72 | questions with the id of the right answer |
+| `eval_short.jsonl` | 24 | one-word queries with every entry that counts as right |
 
 ## A place
 
@@ -36,13 +37,10 @@ other way round, which is exactly what a multilingual embedding model is for.
 
 ## How it was checked
 
-- **Places**: every entry cites the Wikipedia article it was checked against (`source`). The first 51 entries
-  were fact-checked against English and Turkish Wikipedia: 13 were corrected (for example, Ayasofya served as a
-  museum from 1935, not 1934, and the archipelago of Adalar has nine islands, not four). 50 entries were then
-  written directly from Wikipedia. The 16 practical tips that Wikipedia does not cover (like drinking pickle juice with
-  balık ekmek) were checked a second time against official sites and travel guides: 11 were confirmed and 5 reworded
-  (for example, the Bosphorus ferry is no longer called "the cheapest way" to see the city). Both rounds, with every
-  source, are in `data/drafts/factcheck_report.md` and `data/drafts/factcheck_round2.md`.
+- **Places**: every entry cites the Wikipedia article it was checked against (`source`), in English or Turkish.
+  Practical tips that Wikipedia does not cover (like drinking pickle juice with balık ekmek) were checked against
+  official sites and travel guides. Both review rounds, with every source, are in `data/drafts/factcheck_report.md`
+  and `data/drafts/factcheck_round2.md`.
 - **DevFest**: only facts from [devfest.istanbul](https://devfest.istanbul/) and its archive, plus a Webrazzi article
   for the 2025 date. Dates, venue and ticket prices were re-checked on 28 October 2026 against the site and Kommunity. Prices may change.
 - **EmbeddingGemma**: only facts from the model cards and Google's announcement posts.
@@ -53,8 +51,8 @@ other way round, which is exactly what a multilingual embedding model is for.
 ## Photos and licenses
 
 `scripts/data/fetch_images.py` downloads the lead image of each place's Wikipedia article from Wikimedia Commons and keeps
-it only if the license is CC0, CC BY, CC BY-SA, Free Art License or public domain. Two logos were replaced with
-real photos. Every photo's author, license and source page is in `data/images.jsonl` and
+it only if the license is CC0, CC BY, CC BY-SA, Free Art License or public domain.
+Every photo's author, license and source page is in `data/images.jsonl` and
 `data/images/ATTRIBUTION.md`, and the app shows the credit under each photo.
 
 ## Add your own

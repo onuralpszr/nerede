@@ -27,8 +27,14 @@ top result for 3 of 8 queries, so it is not used.
 | Job | CPU | GPU |
 |---|---|---|
 | 256 short docs (text model, batch 32) | 61 docs/s | 176 docs/s (XPU) |
-| 141 workshop docs | 14 s | |
+| 147 workshop docs | ~15 s | |
 | 100 photos (vision encoder, 280 tokens per image) | 257 s | 16 s (XPU, batch 1) |
+
+!!! note "XPU and photos"
+    With torch 2.15 XPU, `max(dim=...)` on int64 tensors skips about a third of the elements. The vision encoder
+    uses one to find the patch grid width, so some photos failed with a `split_with_sizes` error. `TorchEmbedder`
+    runs that step in int32 on XPU, and all 100 photos then match CPU (cosine 0.9995 or better).
+    Reproduction: `bench/vision_xpu_repro.py`.
 
 ## Retrieval quality
 
@@ -49,12 +55,6 @@ top result for 3 of 8 queries, so it is not used.
 | Cold start | ~1.1 s |
 | RAM | ~200 MB |
 | Request (query embedding + intent routing) | ~80 ms on CPU |
-
-!!! note "XPU and photos"
-    With torch 2.15 XPU, `max(dim=...)` on int64 tensors skips about a third of the elements. The vision encoder
-    uses one to find the patch grid width, so some photos failed with a `split_with_sizes` error. `TorchEmbedder`
-    runs that step in int32 on XPU, and all 100 photos then match CPU (cosine 0.9995 or better).
-    Reproduction: `bench/vision_xpu_repro.py`.
 
 ## NPU
 

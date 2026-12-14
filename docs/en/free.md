@@ -24,7 +24,7 @@ The notebook installs everything, builds the index, runs every step and finally 
 inside Colab with a link you can open in a new tab.
 
 !!! tip
-    Choose **Runtime → Change runtime type → T4 GPU** for faster photo indexing. The rest is fast on CPU too.
+    For faster photo indexing, open **Runtime**, choose **Change runtime type** and pick **T4 GPU**. The rest is fast on CPU too.
 
 ## Kaggle Notebooks (free)
 

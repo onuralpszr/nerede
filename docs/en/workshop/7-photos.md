@@ -41,8 +41,8 @@ Two rules:
 A photo can be the query too. It goes through the vision encoder with no prompt, exactly like the indexed photos,
 and its vector lands in the same space as everything else. So one query vector finds two things:
 
-- **similar photos** (image → image): the indexed photo of the same place
-- **matching places** (image → text): the place descriptions, in Turkish or English
+- **similar photos** (image to image): the indexed photo of the same place
+- **matching places** (image to text): the place descriptions, in Turkish or English
 
 ```bash
 uv run workshop/08_image_search.py data/query_images/kunefe.jpg
@@ -52,7 +52,7 @@ uv run workshop/08_image_search.py --eval   # 27 photos the model never saw
 In the app, click the camera in the search bar, drop a photo anywhere on the page, or paste one (Ctrl+V).
 The photo stays in the bar as a small chip until you remove it.
 
-- **Browser** mode, including the [live demo](../../../demo/): the first photo downloads the vision encoder
+- **Browser** mode, including the [live demo](../../demo/): the first photo downloads the vision encoder
   (about 109 MB with WebGPU), then the photo never leaves your device.
 - **Server** mode: works when the server has PyTorch, which is the case for a local run. The LiteRT container is
   text only, so it hides the camera there.
@@ -77,7 +77,7 @@ score = (photo + text + photo.mean() - text.mean()) / 2
 The query photos in `data/query_images/` are other Wikimedia Commons photos of 27 indexed places, picked by hand,
 so the model never saw them. Right place in the top 1 / top 3:
 
-| dim | image → image | image → text | both |
+| dim | image to image | image to text | both |
 |---|---|---|---|
 | 768 | 0.63 / 0.78 | 0.48 / 0.70 | **0.74 / 0.85** |
 | 512 | 0.59 / 0.74 | 0.52 / 0.67 | **0.74 / 0.85** |
@@ -90,7 +90,7 @@ one photo moves a number by about 0.04, so treat the table as a rough guide.
 
 ## The photos
 
-The 106 photos come from Wikimedia Commons under CC BY, CC BY-SA, Free Art License or public domain.
+The 106 photos come from Wikimedia Commons under CC0, CC BY, CC BY-SA, Free Art License or public domain.
 `scripts/data/fetch_images.py` takes the lead image of each place's Wikipedia article, checks the license and
 writes the credits to `data/images/ATTRIBUTION.md`. The app shows the author and license under every photo.
 The query photos come from `scripts/data/fetch_query_images.py`, with credits in `data/query_images/ATTRIBUTION.md`.

@@ -52,7 +52,7 @@ uv run workshop/08_image_search.py --eval   # modelin hiç görmediği 27 fotoğ
 Uygulamada arama çubuğundaki kameraya tıkla, fotoğrafı sayfanın herhangi bir yerine bırak ya da yapıştır (Ctrl+V).
 Fotoğraf, sen kaldırana kadar çubukta küçük bir kart olarak durur.
 
-- **Tarayıcı** modu, [canlı demo](../../../demo/) dahil: ilk fotoğraf görsel kodlayıcıyı indirir (WebGPU ile yaklaşık
+- **Tarayıcı** modu, [canlı demo](../../demo/) dahil: ilk fotoğraf görsel kodlayıcıyı indirir (WebGPU ile yaklaşık
   109 MB), sonra fotoğraf cihazından hiç çıkmaz.
 - **Sunucu** modu: sunucuda PyTorch varsa çalışır, yani kendi bilgisayarında çalıştırdığında. LiteRT konteyneri
   yalnızca metin bilir, bu yüzden orada kamerayı gizler.
@@ -77,7 +77,7 @@ score = (photo + text + photo.mean() - text.mean()) / 2
 `data/query_images/` altındaki sorgu fotoğrafları, indeksteki 27 yerin Wikimedia Commons'taki başka fotoğrafları.
 Elle seçildiler ve model bunları hiç görmedi. Doğru yer ilk 1 / ilk 3 içinde:
 
-| boyut | görsel → görsel | görsel → metin | ikisi birden |
+| boyut | görselden görsele | görselden metne | ikisi birden |
 |---|---|---|---|
 | 768 | 0,63 / 0,78 | 0,48 / 0,70 | **0,74 / 0,85** |
 | 512 | 0,59 / 0,74 | 0,52 / 0,67 | **0,74 / 0,85** |
@@ -90,7 +90,7 @@ fotoğraf sonucu yaklaşık 0,04 oynatır, bu yüzden tabloyu kaba bir yol göst
 
 ## Fotoğraflar
 
-106 fotoğrafın hepsi Wikimedia Commons'tan ve CC BY, CC BY-SA, Free Art License ya da kamu malı lisanslı.
+106 fotoğrafın hepsi Wikimedia Commons'tan ve CC0, CC BY, CC BY-SA, Free Art License ya da kamu malı lisanslı.
 `scripts/data/fetch_images.py` her yerin Wikipedia maddesindeki ana görseli alır, lisansını kontrol eder ve emeği geçenleri
 `data/images/ATTRIBUTION.md` dosyasına yazar. Uygulama her fotoğrafın altında yazarını ve lisansını gösterir.
 Sorgu fotoğrafları `scripts/data/fetch_query_images.py` ile geliyor, emeği geçenler `data/query_images/ATTRIBUTION.md` dosyasında.

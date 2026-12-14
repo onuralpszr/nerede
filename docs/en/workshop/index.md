@@ -12,7 +12,7 @@ code is already there, so just run the next one. Parts 5 and 7 are speaker demos
 | [4. Router](4-router.md) | `05_router.py` | zero-shot classification, hybrid search | 7 min |
 | [5. Runtimes](5-runtimes.md) | `06_runtimes.py` | PyTorch vs LiteRT vs OpenVINO, CPU vs GPU | 5 min, demo |
 | [6. Ship it](6-ship.md) | `app/`, `Dockerfile` | API, UI, container, free hosting | 10 min |
-| [7. Photo search](7-photos.md) | `07_photo_search.py`, `08_image_search.py` | text → photo and photo → place | 5 min, demo |
+| [7. Photo search](7-photos.md) | `07_photo_search.py`, `08_image_search.py` | text to photo, photo to place | 5 min, demo |
 
 ## The data
 

@@ -81,7 +81,7 @@ CPU'lu PyTorch'tur (1,5 GB). NVIDIA, Intel Arc (XPU), AMD ya da Apple için [Kur
 |---|---|---|
 | 1. Embedding'ler | `workshop/00_setup_check.py`, `01_hello_embeddings.py` | görev önekleri, diller arası benzerlik |
 | 2. İndeks ve arama | `02_build_index.py`, `03_search.py` | belgeler ve fotoğraflar için vektör indeksi |
-| 3. Ölç | `04_matryoshka_eval.py` | recall, MRR, Matryoshka 768 → 128 |
+| 3. Ölçüm | `04_matryoshka_eval.py` | recall, MRR, 768'den 128'e Matryoshka |
 | 4. Yönlendirici | `05_router.py` | sıfır-örnek sınıflandırma, kısa sorgular için hibrit arama |
 | 5. Runtime'lar | `06_runtimes.py` | PyTorch, LiteRT ve OpenVINO, CPU ve GPU |
 | 6. Yayına al | `app/`, `Dockerfile`, `scripts/docs/build_docs.py` | API, arayüz, konteyner, ücretsiz barındırma |

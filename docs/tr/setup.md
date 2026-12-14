@@ -47,7 +47,7 @@ UV_PROJECT_ENVIRONMENT=.venv-xpu uv run --no-default-groups --group xpu \
   workshop/06_runtimes.py torch:cpu torch:xpu
 ```
 
-## Windows { #windows }
+## Windows
 
 Bütün `uv run ...` komutları PowerShell ve cmd'de aynı çalışıyor. Sadece ortam değişkenleri farklı yazılıyor:
 
@@ -82,8 +82,8 @@ Böyle ayarlanan bir değişken terminali kapatana kadar geçerli. Windows için
 
 - **NVIDIA**: PyPI'daki PyTorch Windows'ta yalnızca CPU'lu, yani `--no-default-groups` sana CUDA vermiyor. CUDA'lı sürümü
   [pytorch.org](https://pytorch.org/get-started/locally/) adresinden ortama kur.
-- **Intel NPU**: LiteRT-LM'in NPU desteği Windows'u hedefliyor (bkz. [Ölçümler](benchmarks.md#npu)). Yalnızca Linux'ta
-  denenebildi, orada yok.
+- **Intel NPU**: LiteRT-LM'in NPU desteği Windows'u hedefliyor (bkz. [Ölçümler](benchmarks.md#npu)). Linux'ta bu
+  destek yok.
 
 ## Neler indiriliyor
 
@@ -98,8 +98,8 @@ Böyle ayarlanan bir değişken terminali kapatana kadar geçerli. Windows için
 ## Proje yapısı
 
 ```text
-data/       yerler (TR + EN), DevFest, EmbeddingGemma, fotoğraflar, testler
-nerede/     kütüphane: önekler, embedder'lar, indeks, yönlendirici
+data/       yerler (TR + EN), DevFest, EmbeddingGemma notları, fotoğraflar, değerlendirme soruları
+nerede/     kütüphane: önekler, embedder'lar, indeks, yönlendirici, anahtar kelimeler
 workshop/   numaralı adımlar, her biri tek fikir
 notebooks/  aynı adımlar Colab defteri olarak (İngilizce ve Türkçe)
 app/        FastAPI sunucusu ve web arayüzü (sunucuda ya da tarayıcıda çıkarım)

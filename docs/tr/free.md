@@ -23,7 +23,7 @@ Defter her şeyi kurar, indeksi oluşturur, tüm adımları çalıştırır ve s
 başlatıp yeni sekmede açabileceğin bir bağlantı verir.
 
 !!! tip
-    Fotoğrafları daha hızlı indekslemek için **Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU** seç. Gerisi CPU'da da hızlı.
+    Fotoğrafları daha hızlı indekslemek için **Çalışma zamanı** menüsünden **Çalışma zamanı türünü değiştir**'i aç ve **T4 GPU** seç. Gerisi CPU'da da hızlı.
 
 ## Kaggle Notebooks (ücretsiz)
 

@@ -10,9 +10,9 @@ Atölyenin tamamı iki defterde, her dil için bir tane. **Ücretsiz** Colab sü
 ## Defter neler yapıyor
 
 1. **Kurulum**: depoyu klonlar, ardından `sentence-transformers`, `litert-lm-api` ve uygulamayı kurar (Colab'da PyTorch zaten var).
-2. **Merhaba embedding**: görev önekleri ve Türkçe ↔ İngilizce benzerlik.
+2. **Merhaba embedding**: görev önekleri ve Türkçe-İngilizce benzerlik.
 3. **İndeksi kur**: yerler, DevFest bilgileri, EmbeddingGemma notları ve fotoğraflar.
-4. **Arama**: metin arama ve metinden fotoğrafa arama, görsellerle birlikte.
+4. **Arama**: metin arama, kelimelerle fotoğraf arama ve fotoğrafla arama, görsellerle birlikte.
 5. **Ölçüm**: 768, 512, 256 ve 128 boyutta isabet.
 6. **Yönlendirici**: sıfır-örnekle niyet sınıflandırma.
 7. **LiteRT**: aynı sorgular 165 MB'lık cihaz modeliyle, PyTorch ile karşılaştırmalı.
@@ -20,8 +20,8 @@ Atölyenin tamamı iki defterde, her dil için bir tane. **Ücretsiz** Colab sü
 
 ## Ücretsiz sürüm için ipuçları
 
-- **Çalışma zamanı → Çalışma zamanı türünü değiştir → T4 GPU** fotoğraf indekslemeyi hızlandırır. GPU yoksa defter CPU'ya geçer.
-- Colab bağlantıyı koparırsa **Çalışma zamanı → Tümünü çalıştır** de. Modeller oturum boyunca önbellekte kalır.
+- **T4 GPU** (**Çalışma zamanı** menüsü, **Çalışma zamanı türünü değiştir**) fotoğraf indekslemeyi hızlandırır. GPU yoksa defter CPU'ya geçer.
+- Colab bağlantıyı koparırsa **Çalışma zamanı** menüsünden **Tümünü çalıştır** de. Modeller oturum boyunca önbellekte kalır.
 - Web uygulaması bağlantısı yalnızca defter çalışırken açılır.
 
 ## Kendi bilgisayarında

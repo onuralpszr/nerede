@@ -9,7 +9,7 @@ uv run workshop/02_build_index.py --no-images
 # Türkçe ya da İngilizce sor
 uv run workshop/03_search.py
 uv run workshop/03_search.py --collection devfest devfest2025
-# metinden fotoğrafa (fotoğraf indeksi gerekir)
+# fotoğrafları kelimelerle ara (fotoğraf indeksi gerekir)
 uv run workshop/03_search.py --photos
 ```
 

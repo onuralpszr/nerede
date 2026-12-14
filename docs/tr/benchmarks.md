@@ -26,7 +26,7 @@ PyTorch'a kosinüs 8 sorgu üzerinden (`bench/browser_time.mjs`, `bench/browser_
 | İş | CPU | GPU |
 |---|---|---|
 | 256 kısa belge (metin modeli, batch 32) | saniyede 61 belge | saniyede 176 belge (XPU) |
-| Atölyenin 141 belgesi | 14 sn | |
+| Atölyenin 147 belgesi | ~15 sn | |
 | 100 fotoğraf (görsel kodlayıcı, görsel başına 280 token) | 257 sn | 16 sn (XPU, batch 1) |
 
 !!! note "XPU ve fotoğraflar"

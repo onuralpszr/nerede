@@ -9,7 +9,7 @@ uv run workshop/02_build_index.py --no-images
 # ask in Turkish or English
 uv run workshop/03_search.py
 uv run workshop/03_search.py --collection devfest devfest2025
-# text -> photo (needs the photo index)
+# search the photos with words (needs the photo index)
 uv run workshop/03_search.py --photos
 ```
 
