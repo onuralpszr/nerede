@@ -123,7 +123,9 @@ class OpenVINOEmbedder:
         xml = Path(cache_dir) / f"embeddinggemma-2-text-{max_len}.xml"
         if not xml.exists():
             self._export(xml)
-        self.compiled = ov.Core().compile_model(str(xml), device.upper())
+        # CPU runs in f16 by default on ARM, where this model's output collapses to zeros; ask for f32 there
+        config = {"INFERENCE_PRECISION_HINT": "f32"} if device.upper() == "CPU" else {}
+        self.compiled = ov.Core().compile_model(str(xml), device.upper(), config)
         self.name = f"openvino:{device.upper()}"
 
     def _export(self, xml: Path) -> None:
