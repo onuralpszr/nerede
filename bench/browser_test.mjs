@@ -41,9 +41,11 @@ const js = async (expr) =>
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 await sleep(2500);
 if (forceBrowser) await js(`document.querySelector('[data-mode=browser]').click()`);
-console.log("server toggle hidden:", await js(`document.getElementById('modes').hidden`));
+const serverHidden = await js(`document.getElementById('modes').hidden`);
+console.log("server toggle hidden:", serverHidden);
 const t0 = Date.now();
-while (Date.now() - t0 < 300000) {
+// only Browser mode has a model to wait for
+while ((forceBrowser || serverHidden) && Date.now() - t0 < 300000) {
   const s = await js(`document.getElementById('status').innerText`);
   if (/ready|hazır|wrong|ters/i.test(s)) {
     console.log("status:", s);
@@ -52,10 +54,17 @@ while (Date.now() - t0 < 300000) {
   await sleep(1000);
 }
 const ask = async (tab, q) => {
-  await js(
-    `document.querySelector('[data-tab=${tab}]').click(); document.getElementById('q').value = ${JSON.stringify(q)}; document.getElementById('go').click()`,
-  );
-  await sleep(5000);
+  // Filters combine: "all" turns every one on, a click on any other turns it off, so turn off all but `tab`.
+  // The box is empty while clicking, so the clicks do not start searches of their own.
+  await js(`document.getElementById('q').value = '';
+    document.querySelector('[data-tab=all]').click();
+    if ('${tab}' !== 'all') document.querySelectorAll('#tabs [data-tab]').forEach((b) => !['all', '${tab}'].includes(b.dataset.tab) && b.click());
+    document.getElementById('status').innerText = '';
+    document.getElementById('q').value = ${JSON.stringify(q)};
+    document.getElementById('go').click()`);
+  // headless Chrome has a software WebGPU adapter, so a query can take several seconds
+  for (let i = 0; i < 120 && !/ms/.test(await js(`document.getElementById('status').innerText`)); i++)
+    await sleep(1000);
   const sel = tab === "photos" ? "figure b" : "li h2";
   console.log(
     `${tab} | ${q} =>`,
