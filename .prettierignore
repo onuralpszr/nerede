@@ -7,6 +7,8 @@ notebooks/
 data/
 index/
 app/static/index.json
+talk/data/
+talk/vendor/
 *.svg
 uv.lock
 .venv*/

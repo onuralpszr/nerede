@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nerede? Walk Through 3D Istanbul Meaning Space (DevFest Istanbul 2026)</title>
+    <link rel="icon" href="../img/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="deck.css" />
+  </head>
+  <body>
+    <!-- Full-Viewport Continuous Realistic 3D Istanbul World -->
+    <canvas id="worldCanvas" aria-label="Interactive 3D architectural walk across Istanbul"></canvas>
+
+    <!-- Live 3D-Projected Landmark & Conference Point Annotations -->
+    <div class="ann-layer" id="annLayer" aria-label="3D Istanbul landmark callouts"></div>
+
+    <!-- Landmark Explainer Popover (opens when clicking any 3D callout pin) -->
+    <aside class="ann-popover" id="annPopover" aria-live="polite">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+        <span class="badge gold" id="annPopSub">Istanbul Landmark</span>
+        <button class="copy-btn" id="btnClosePop" type="button" style="color: var(--ink); border-color: var(--line)">
+          Close
+        </button>
+      </div>
+      <h3 id="annPopTitle" style="margin: 6px 0 4px; font-size: 1.05rem"></h3>
+      <p id="annPopDesc" style="margin: 0 0 8px; font-size: 0.86rem; line-height: 1.44; color: var(--muted)"></p>
+      <div class="formula-pill" id="annPopRole" style="margin-bottom: 10px"></div>
+      <button class="btn sm blue" id="btnWalkToPin" type="button">Walk to This Spot</button>
+    </aside>
+
+    <!-- Top Modern GDG x DevFest Istanbul 2026 Bar -->
+    <header class="topbar">
+      <div class="brand-pill">
+        <span class="gdg-dots" aria-hidden="true">
+          <span style="background: #4285f4"></span>
+          <span style="background: #ea4335"></span>
+          <span style="background: #fbbc04"></span>
+          <span style="background: #34a853"></span>
+        </span>
+        <span><span class="brace">{</span> Nerede<span class="qmark">?</span> <span class="brace">}</span></span>
+        <span id="areaPill" style="color: var(--sea); font-family: var(--mono); font-size: 0.78rem; font-weight: 700">
+          Eminönü · Fatih
+        </span>
+      </div>
+
+      <div class="top-right">
+        <button
+          class="chip chip-btn conf-chip"
+          id="btnConfPoint"
+          type="button"
+          title="Jump straight to Wyndham Grand Istanbul Levent (DevFest 2026 Venue)"
+        >
+          <span class="conf-dot"></span>
+          <span class="hide-sm">Conf Point: Levent</span>
+          <span class="show-sm">Conf</span>
+        </button>
+        <div class="chip" id="apiChip" title="Automatically connects to local FastAPI when running">
+          <span class="status-dot"></span>
+          <span id="apiText">Checking...</span>
+        </div>
+        <button class="chip chip-btn hide-sm" id="btnLabels" type="button" title="Toggle 3D landmark annotations (L)">
+          Labels: On
+        </button>
+        <button class="chip chip-btn" id="btnToggleHud" type="button" title="Hide or collapse slide card (H)">
+          <span class="hide-sm">Hide Card (H)</span>
+          <span class="show-sm">Card</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Tactile Slide Panel (Left Column, Selectable Text & Real Code) -->
+    <section class="story-panel" aria-live="polite">
+      <div class="story-card" id="storyCard"></div>
+    </section>
+
+    <!-- Optional Speaker Notes Card (Top Right, press N) -->
+    <aside class="notes-card" id="notesCard">
+      <h4 id="notesTitle">Speaker Notes</h4>
+      <p id="notesText"></p>
+    </aside>
+
+    <!-- Free-Walk Controls Hint -->
+    <div class="walk-hint">Drag to look · W A S D walk · Click pins to inspect · L labels</div>
+
+    <!-- Bottom Istanbul Metro Line Progress Rail & Controls -->
+    <nav class="metro-dock" aria-label="3D Istanbul walk navigation">
+      <div class="metro-controls">
+        <button class="btn sm" id="btnPrev" type="button" title="Walk back (Left Arrow)">Back</button>
+        <span class="mobile-counter show-sm" id="mobileCounter">01 / 12</span>
+        <button class="btn sm blue" id="btnNext" type="button" title="Walk forward (Right Arrow or Space)">
+          <span class="hide-sm">Walk Next</span><span class="show-sm">Next</span>
+        </button>
+      </div>
+
+      <div class="metro-rail" id="metroRail" role="tablist" aria-label="12 stops along the Bosphorus"></div>
+
+      <div class="metro-controls">
+        <button class="btn sm hide-sm" id="btnTimer" type="button" title="Start or pause 30-minute stage timer">
+          30:00
+        </button>
+        <button
+          class="btn sm hide-sm"
+          id="btnAmbient"
+          type="button"
+          title="Toggle gentle background Bosphorus music (B)"
+        >
+          Music: Off
+        </button>
+        <button class="btn sm sky" id="btnSound" type="button" title="Toggle audio effects (M)">SFX: On</button>
+        <button class="btn sm" id="btnNotes" type="button" title="Speaker notes (N)">Notes</button>
+        <button class="btn sm hide-sm" id="btnFull" type="button" title="Fullscreen (F)">Full</button>
+      </div>
+    </nav>
+
+    <script src="audio.js"></script>
+    <script type="module" src="deck.js"></script>
+  </body>
+</html>

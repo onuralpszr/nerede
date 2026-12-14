@@ -9,7 +9,7 @@
 #   scripts/demo/run.sh router                part 4: zero-shot intent
 #   scripts/demo/run.sh runtimes [specs]      part 5: torch vs LiteRT (default: torch litert litert:gpu)
 #   scripts/demo/run.sh app | litert          part 6: web app on :8000 with torch or LiteRT
-#   scripts/demo/run.sh warm                  the talk: web app with torch, every model loads at startup
+#   scripts/demo/run.sh warm | talk           the talk: every model loads at startup, slides at :8000/talk/, app at :8000
 #   scripts/demo/run.sh container             part 6: build and run the LiteRT image on :8080 (podman or docker)
 #   scripts/demo/run.sh browser               part 6: static demo on :8001, the model comes from the internet
 #   scripts/demo/run.sh photos [photo|dir]    part 7: search by photo, or text search over a folder of photos
@@ -33,7 +33,7 @@ demo() {
     router) uv run workshop/05_router.py ;;
     runtimes) uv run workshop/06_runtimes.py "$@" ;;
     app) uv run uvicorn app.main:app --port "$PORT" ;;
-    warm) NEREDE_WARMUP=1 uv run uvicorn app.main:app --port "$PORT" ;;
+    warm | talk) NEREDE_WARMUP=1 uv run uvicorn app.main:app --port "$PORT" ;;
     litert) NEREDE_BACKEND=litert uv run uvicorn app.main:app --port "$PORT" ;;
     container)
       local engine
