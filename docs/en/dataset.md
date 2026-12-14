@@ -7,6 +7,7 @@ All data lives in `data/` as JSON Lines: one record per line, easy to read, diff
 | `istanbul.jsonl` | 107 | places, food, transport and tips (55 Turkish, 52 English) |
 | `devfest.jsonl` | 16 | DevFest İstanbul 2026 and GDG İstanbul (8 TR, 8 EN), and the 4 entries about 2025 set `"collection": "devfest2025"` |
 | `embeddinggemma.jsonl` | 24 | notes about the model (12 TR, 12 EN) |
+| `devfest_talks.jsonl` | 22 | the talks of DevFest İstanbul 2026, one per speaker (10 TR, 12 EN), collection `talks`, with `speaker`, `company`, `track` and `spoken` |
 | `images.jsonl` + `images/` | 106 | one photo for almost every place, with author and license |
 | `query_images.jsonl` + `query_images/` | 27 | a second photo of some places, used as image-search queries ([details](workshop/7-photos.md#by-photo)) |
 | `eval_queries.jsonl` | 72 | questions with the id of the right answer |
@@ -44,6 +45,8 @@ other way round, which is exactly what a multilingual embedding model is for.
 - **DevFest**: only facts from [devfest.istanbul](https://devfest.istanbul/) and its archive, plus a Webrazzi article
   for the 2025 date. Dates, venue and ticket prices were re-checked on 28 October 2026 against the site and Kommunity. Prices may change.
 - **EmbeddingGemma**: only facts from the model cards and Google's announcement posts.
+- **Talks**: titles, speakers, tracks and summaries from [devfest.istanbul/speakers](https://devfest.istanbul/speakers).
+  Each record links its speaker page in `source`.
 
 !!! warning "Please double-check before quoting"
     The data was prepared for a workshop demo. If you spot a mistake, fix the line and rebuild the index.

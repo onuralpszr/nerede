@@ -22,6 +22,8 @@ index: torch:cpu   queries: torch:cpu   n=72
 
 - **recall@1**: how often the right answer is first. **recall@3**: in the top three.
 - **MRR**: mean reciprocal rank, 1.0 means always first, 0.5 means usually second.
+- The eval runs on the 147-document guide (`places`, `devfest`, `devfest2025`, `gemma`). The DevFest talk program
+  is a separate collection (`talks`), so it is left out of these numbers.
 
 ## Matryoshka: smaller vectors, almost the same answers
 

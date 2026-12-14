@@ -21,6 +21,8 @@ index: torch:cpu   queries: torch:cpu   n=72
 
 - **recall@1**: doğru cevap ne sıklıkla birinci. **recall@3**: ilk üçte.
 - **MRR**: ortalama karşılıklı sıra. 1,0 her zaman birinci, 0,5 genelde ikinci demek.
+- Ölçüm 147 belgelik rehberde yapılıyor (`places`, `devfest`, `devfest2025`, `gemma`). DevFest konuşma programı ayrı
+  bir koleksiyon (`talks`), bu yüzden bu sayılara dahil değil.
 
 ## Matryoshka: daha küçük vektör, neredeyse aynı cevaplar
 

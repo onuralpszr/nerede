@@ -27,7 +27,8 @@ Windows'ta `NEREDE_BACKEND` değişkenini [Kurulum](../setup.md#windows) sayfas�
 Fotoğraf, ses ve nesne modelleri ilk kullanımda yüklenir. Canlı demo için `scripts/demo/run.sh warm` (`NEREDE_WARMUP=1`) ile başlat: tüm modeller arka planda yaklaşık 15 saniyede yüklenir, `/api/health` her birini önce `loading`, sonra `ready` olarak gösterir.
 
 Filtre düğmeleri birleştirilebilir: **Hepsi** her şeyi açar, diğer düğmeler o koleksiyonu dahil eder ya da çıkarır,
-**Fotoğraflar** da eşleşen fotoğrafları bir şerit olarak ekler. Bağlantılar paylaşılabilir: `/?q=kaç kişi geldi&only=devfest,devfest2025`.
+**Fotoğraflar** da eşleşen fotoğrafları bir şerit olarak ekler. **Konuşmalar** bugünün 22 DevFest konuşmasını konuşmacısı ve kategorisiyle arar.
+Bağlantılar paylaşılabilir: `/?q=kaç kişi geldi&only=devfest,devfest2025` ya da `/?q=Flutter&only=talks`.
 
 ## Konteyner kur
 

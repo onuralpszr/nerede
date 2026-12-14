@@ -7,6 +7,7 @@ Tüm veri `data/` altında JSON Lines biçiminde: her satırda bir kayıt. Okuma
 | `istanbul.jsonl` | 107 | yerler, yemekler, ulaşım ve ipuçları (55 Türkçe, 52 İngilizce) |
 | `devfest.jsonl` | 16 | DevFest İstanbul 2026 ve GDG İstanbul (8 TR, 8 EN), 2025 ile ilgili 4 kayıt `"collection": "devfest2025"` kullanıyor |
 | `embeddinggemma.jsonl` | 24 | model hakkında notlar (12 TR, 12 EN) |
+| `devfest_talks.jsonl` | 22 | DevFest İstanbul 2026 konuşmaları, her konuşmacıdan bir tane (10 TR, 12 EN), `talks` koleksiyonu, `speaker`, `company`, `track` ve `spoken` alanlarıyla |
 | `images.jsonl` + `images/` | 106 | neredeyse her yer için bir fotoğraf, yazarı ve lisansıyla |
 | `query_images.jsonl` + `query_images/` | 27 | bazı yerlerin ikinci bir fotoğrafı, fotoğrafla aramada sorgu olarak ([ayrıntılar](workshop/7-photos.md#by-photo)) |
 | `eval_queries.jsonl` | 72 | doğru cevabın kimliğiyle birlikte sorular |
@@ -44,6 +45,8 @@ zorunda. Çok dilli bir embedding modeli tam olarak bunun için var.
 - **DevFest**: yalnızca [devfest.istanbul](https://devfest.istanbul/) ve arşivindeki bilgiler ve 2025 tarihi için bir Webrazzi
   haberi. Tarih, mekân ve bilet fiyatları 28 Ekim 2026'da site ve Kommunity ile yeniden kontrol edildi. Fiyatlar değişebilir.
 - **EmbeddingGemma**: yalnızca model kartları ve Google'ın duyuru yazılarındaki bilgiler.
+- **Konuşmalar**: başlıklar, konuşmacılar, kategoriler ve özetler [devfest.istanbul/speakers](https://devfest.istanbul/speakers) sayfasından.
+  Her kayıt `source` alanında konuşmacının sayfasına bağlanıyor.
 
 !!! warning "Alıntılamadan önce bir daha kontrol et"
     Veri bir atölye demosu için hazırlandı. Bir hata görürsen satırı düzelt ve indeksi yeniden kur.

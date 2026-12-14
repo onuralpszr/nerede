@@ -20,6 +20,7 @@ A hands-on workshop proposal for GDG DevFest İstanbul 2026 · 19 December · Wy
 Ask *"nerede balık ekmek yenir?"*, *"when is DevFest?"* or *"how big is the model?"* and get answers from
 three small collections, matched by meaning rather than keywords: **Istanbul places** (with photos), **DevFest İstanbul 2026**
 and **EmbeddingGemma 2** itself. Turkish questions find English answers, and English questions find Turkish ones.
+A separate **talks** collection holds today's 22 DevFest talks from [devfest.istanbul/speakers](https://devfest.istanbul/speakers).
 
 <div class="grid cards" markdown>
 
@@ -65,7 +66,7 @@ You only need [uv](https://docs.astral.sh/uv/getting-started/installation/), it 
 git clone https://github.com/onuralpszr/nerede && cd nerede
 # downloads the models, run it at home
 uv run workshop/00_setup_check.py
-# embeds 147 docs, keeps the shipped photo vectors
+# embeds 169 docs, keeps the shipped photo vectors
 uv run workshop/02_build_index.py --no-images
 NEREDE_BACKEND=litert uv run uvicorn app.main:app
 ```

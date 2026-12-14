@@ -20,6 +20,7 @@ GDG DevFest İstanbul 2026 için uygulamalı atölye önerisi · 19 Aralık · W
 *"nerede balık ekmek yenir?"*, *"when is DevFest?"* ya da *"model ne kadar büyük?"* diye sor, cevaplar anahtar
 kelimeyle değil **anlamla** üç küçük koleksiyondan gelsin: **İstanbul'daki yerler** (fotoğraflarıyla), **DevFest İstanbul 2026**
 ve **EmbeddingGemma 2**'nin kendisi. Türkçe soru İngilizce cevabı, İngilizce soru Türkçe cevabı bulur.
+Ayrı bir **talks** koleksiyonunda [devfest.istanbul/speakers](https://devfest.istanbul/speakers) sayfasındaki bugünün 22 DevFest konuşması var.
 
 <div class="grid cards" markdown>
 
@@ -65,7 +66,7 @@ Sadece [uv](https://docs.astral.sh/uv/getting-started/installation/) gerekiyor, 
 git clone https://github.com/onuralpszr/nerede && cd nerede
 # modelleri indirir, evde çalıştır
 uv run workshop/00_setup_check.py
-# 147 belgeyi gömer, hazır fotoğraf vektörlerini korur
+# 169 belgeyi gömer, hazır fotoğraf vektörlerini korur
 uv run workshop/02_build_index.py --no-images
 NEREDE_BACKEND=litert uv run uvicorn app.main:app
 ```

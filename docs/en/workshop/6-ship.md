@@ -27,7 +27,8 @@ Open <http://127.0.0.1:8000>. The page has two modes:
 Photo, sound and object models load on first use. For a live demo, start with `scripts/demo/run.sh warm` (`NEREDE_WARMUP=1`): every model loads in the background in about 15 seconds, and `/api/health` shows each one as `loading` and then `ready`.
 
 The filter buttons combine: **All** turns everything on, any other button includes or excludes that collection, and
-**Photos** adds a strip of matching photos. Links are shareable: `/?q=kaç kişi geldi&only=devfest,devfest2025`.
+**Photos** adds a strip of matching photos. **Talks** searches today's 22 DevFest talks, each with its speaker and track.
+Links are shareable: `/?q=kaç kişi geldi&only=devfest,devfest2025` or `/?q=Flutter&only=talks`.
 
 ## Build a container
 

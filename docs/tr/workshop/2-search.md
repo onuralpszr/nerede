@@ -4,11 +4,13 @@ Her belgeyi **bir kez** göm, vektörleri sakla, sorgu anında sadece soruyu gö
 Anlamsal arama indeksi bundan ibaret.
 
 ```bash
-# 147 belge, dizüstü CPU'da ~15 sn
+# 169 belge, dizüstü CPU'da ~15 sn
 uv run workshop/02_build_index.py --no-images
 # Türkçe ya da İngilizce sor
 uv run workshop/03_search.py
 uv run workshop/03_search.py --collection devfest devfest2025
+# yalnızca bugünün DevFest konuşmaları
+uv run workshop/03_search.py --collection talks
 # fotoğrafları kelimelerle ara (fotoğraf indeksi gerekir)
 uv run workshop/03_search.py --photos
 ```
@@ -22,7 +24,7 @@ uv run workshop/03_search.py --photos
 
 ```python
 texts = [document(d["text"], title=d["title"]) for d in docs]
-# (147, 768), birim uzunlukta
+# (169, 768), birim uzunlukta
 vectors = embedder.embed(texts)
 
 q = embedder.embed([query("balık ekmek nerede yenir")])[0]
@@ -30,6 +32,10 @@ q = embedder.embed([query("balık ekmek nerede yenir")])[0]
 scores = vectors @ q
 best = scores.argsort()[::-1][:5]
 ```
+
+İndekste dört koleksiyon var: İstanbul rehberi (`places`), DevFest İstanbul 2026 (`devfest` ve `devfest2025`),
+model hakkında notlar (`gemma`) ve `talks`: [devfest.istanbul/speakers](https://devfest.istanbul/speakers) sayfasındaki
+bugünün 22 DevFest konuşması, her konuşmacıdan bir tane. İlk üçü, 3. adımın ölçtüğü 147 belgelik rehber.
 
 `nerede/index.py` bunun üstüne üç şey ekliyor: koleksiyon filtresi, fotoğraf vektörleri ve Matryoshka kesmesi.
 On binlerce belge için bu yeterince hızlı. Milyonlarca vektör, kalıcılık ya da zengin filtreleme gerektiğinde

@@ -33,6 +33,8 @@ GDG DevFest İstanbul 2026 için uygulamalı atölye önerisi · Wyndham Grand �
 *"Nerede balık ekmek yenir?"*, *"how do I get to the DevFest venue?"* ya da *"model kaç dil biliyor?"* diye sor. Cevaplar
 anahtar kelimeyle değil anlamla eşleşen üç küçük koleksiyondan gelir: **106 fotoğraflı 107 İstanbul mekânı**,
 **DevFest İstanbul 2026** ve **EmbeddingGemma 2**'nin kendisi. Türkçe sorular İngilizce cevapları, İngilizce sorular da Türkçe cevapları bulur.
+Ayrı bir `talks` koleksiyonunda [devfest.istanbul/speakers](https://devfest.istanbul/speakers) sayfasındaki bugünün 22 DevFest konuşması var,
+yani *"ajanlar hakkında konuşmalar"* ya da *"Flutter talk"* diye de sorabilirsin.
 
 ## Tek model, üç runtime
 
