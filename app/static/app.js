@@ -52,6 +52,13 @@ const T = {
       experience: "deneyim",
       devfest: "DevFest",
       ai: "yapay zekâ",
+      // collection categories that are not router intents
+      community: "topluluk",
+      event: "etkinlik",
+      tickets: "bilet",
+      model: "model",
+      prompts: "istemler",
+      runtime: "çalışma ortamı",
     },
     // connection pill
     checking: "Sunucu aranıyor…",
@@ -926,7 +933,7 @@ function card(r, i = 0) {
       : "";
   return `<li class="card" style="--i:${i}">${img}<div class="body">
     <h2>${esc(r.title)}</h2>
-    <div class="meta"><span class="lang">${esc(r.lang).toUpperCase()}</span>${where}<span class="c-${esc(r.collection)}">${esc(r.category)}</span></div>
+    <div class="meta"><span class="lang">${esc(r.lang).toUpperCase()}</span>${where}<span class="c-${esc(r.collection)}">${esc(t().intents[r.category] || r.category)}</span></div>
     <p>${esc(r.text)}</p>
     <div class="foot"><span class="score"><i style="--w:${Math.max(0, Math.min(100, r.score * 110)).toFixed(0)}%"></i>${r.score.toFixed(3)}</span>${map}${src}</div>
   </div></li>`;
