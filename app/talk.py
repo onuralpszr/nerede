@@ -145,7 +145,7 @@ def _projection():
     return _lazy("projection", build)
 
 
-def _to_3d(vector: np.ndarray) -> list[float] | None:
+def to_3d(vector: np.ndarray) -> list[float] | None:
     if (projection := _projection()) is None:
         return None
     mean, axes, fit = projection
@@ -278,7 +278,7 @@ def remix(body: Remix):
         "terms": [{"weight": w, "label": label} for w, _, label in terms],
         "dim": body.dim,
         "ms": _ms(start),
-        "query_vector_3d": _to_3d(vector),
+        "query_vector_3d": to_3d(vector),
         "results": [_place(s, d) for s, d in places],
         "photos": [_photo(s, i) for s, i in index.search_images(vector, k=12, dim=body.dim)],
     }
@@ -324,7 +324,7 @@ async def search_audio(
     vector = bundled["vectors"][preset] if preset else (await run_in_threadpool(_embed_audio, [wave]))[0]
     if center:
         vector = _centered(vector, bundled)
-    if q:
+    if q and q.strip():
         vector = _normalize(vector + (await run_in_threadpool(main.embedder.embed, [query(q)]))[0])
     places = main.index.search(vector, k=k, dim=dim, collection="places")
     return {
@@ -335,7 +335,7 @@ async def search_audio(
         "clip": preset,
         "seconds": None if wave is None else round(len(wave) / 16000, 2),
         "centered": center,
-        "query_vector_3d": _to_3d(vector),
+        "query_vector_3d": to_3d(vector),
         "results": [_place(s, d) for s, d in places],
         "photos": [_photo(s, i) for s, i in main.index.search_images(vector, k=12, dim=dim)],
     }

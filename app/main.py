@@ -24,7 +24,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import talk
-from app.talk import mount_talk, talk_health
+from app.talk import mount_talk, talk_health, to_3d
 from app.talk import router as talk_router
 from nerede import Index, get_embedder, query
 from nerede.index import DATA
@@ -121,9 +121,11 @@ def search(
     dim: int = Dim,
     collection: list[Literal["all", "places", "devfest", "devfest2025", "gemma"]] = Query(["all"]),
     mode: Literal["hybrid", "vector"] = "hybrid",
+    point: bool = False,
 ):
     """Repeat `collection` to search several (?collection=places&collection=gemma). Hybrid adds small intent and
-    keyword boosts for one- or two-word queries; longer ones are pure vector search."""
+    keyword boosts for one- or two-word queries; longer ones are pure vector search. point=true adds the query's
+    position in the talk's 3D galaxy (query_vector_3d, null when the deck is not installed)."""
     start = time.perf_counter()
     vector = embedder.embed([query(q)])[0]
     intent = router.route(q)
@@ -137,6 +139,7 @@ def search(
         "dim": dim,
         "ms": round((time.perf_counter() - start) * 1000, 1),
         "results": [{"score": round(score, 4), **doc, "photo": photo_of.get(doc["id"])} for score, doc in hits],
+        **({"query_vector_3d": to_3d(vector)} if point else {}),
     }
 
 

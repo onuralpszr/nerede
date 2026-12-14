@@ -26,6 +26,12 @@ def test_search_shape(client):
     assert {"score", "id", "title", "text", "collection", "photo"} <= set(top)
 
 
+def test_search_point_only_when_asked(client):
+    assert "query_vector_3d" not in client.get("/api/search", params={"q": "baklava"}).json()
+    point = client.get("/api/search", params={"q": "baklava", "point": "true"}).json()["query_vector_3d"]
+    assert point is None or len(point) == 3
+
+
 @pytest.mark.parametrize("collections", [["places"], ["gemma"], ["devfest", "devfest2025"], ["places", "gemma"]])
 def test_search_collections(client, collections):
     body = client.get("/api/search", params={"q": "nerede", "k": 20, "collection": collections}).json()
