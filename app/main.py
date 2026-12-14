@@ -4,25 +4,32 @@
     NEREDE_BACKEND=litert uv run uvicorn app.main:app         # what the container runs
 
 Search by photo (POST /api/search/image) needs PyTorch for the vision encoder, so it works in local runs but not in
-the LiteRT container. The encoder loads on the first photo query.
+the LiteRT container. The encoder loads on the first photo query, or at startup with NEREDE_WARMUP=1:
+
+    NEREDE_WARMUP=1 uv run uvicorn app.main:app                # load every model in the background, see /api/health
 """
 
 import importlib.util
 import io
 import os
-import threading
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
+from app import talk
+from app.talk import mount_talk, talk_health
+from app.talk import router as talk_router
 from nerede import Index, get_embedder, query
 from nerede.index import DATA
 from nerede.router import Router
+from nerede.warmup import Models, NotReady
 
 index = Index.load()
 embedder = get_embedder()
@@ -30,24 +37,63 @@ router = Router(embedder)
 default_dim = int(os.environ.get("NEREDE_DIM", "768"))
 photo_of = {img["id"]: img for img in index.images}
 has_vision = importlib.util.find_spec("torch") is not None and len(index.images) > 0
-_vision, _vision_lock = None, threading.Lock()
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
+
+# Off by default: a workshop laptop running `--reload` should not load ~2 GB of models it may never use on every
+# save. The talk turns it on (NEREDE_WARMUP=1) so no demo waits for a model on stage.
+warmup = os.environ.get("NEREDE_WARMUP", "0") == "1"
+models = Models(wait_s=float(os.environ.get("NEREDE_WAIT_S", "20")))
+models.add("text")
+models.add("vision", has_vision)
+models.add("detector", talk.has_cv and has_vision)
+models.add("audio", talk.has_audio)
+models.add("clips", talk.has_audio)
+models.add("projection")
 
 
 def vision():
-    """The text + vision model (440M), loaded once, on the first photo query."""
-    global _vision
-    with _vision_lock:
-        if _vision is None:
-            from nerede.embedders import TorchEmbedder
+    """The text + vision model (440M), loaded once: at startup with warm-up, else on the first photo query."""
+    from nerede.embedders import TorchEmbedder
 
-            _vision = TorchEmbedder(modalities=("text", "image"))
-    return _vision
+    return models.get("vision", lambda: TorchEmbedder(modalities=("text", "image")))
 
 
-app = FastAPI(title="Nerede?", description="Ask Istanbul anything, in Turkish or English.")
+def warm_text():
+    return models.get("text", lambda: embedder.embed([query("Kız Kulesi")]))
 
-Text = Query(..., min_length=1, max_length=500)
+
+if not warmup:
+    warm_text()  # the text model loaded with the module, so it is ready
+
+
+@asynccontextmanager
+async def lifespan(app):
+    if warmup:
+        # The server answers requests while this runs. A request that needs a model still loading waits for it.
+        models.warm_up(
+            [
+                ("text", warm_text),
+                ("vision", vision),
+                ("detector", talk.detector),
+                ("audio", talk.audio_model),
+                ("clips", talk.clip_vectors),
+                ("projection", talk._projection),
+            ]
+        )
+    yield
+
+
+app = FastAPI(title="Nerede?", description="Ask Istanbul anything, in Turkish or English.", lifespan=lifespan)
+
+
+@app.exception_handler(NotReady)
+def not_ready(request: Request, e: NotReady):
+    return JSONResponse({"detail": e.message}, 503, headers={"Retry-After": "5"} if e.loading else None)
+
+
+app.include_router(talk_router)
+
+Text = Query(..., min_length=1, max_length=500, pattern=r"\S")  # at least one non-space character
 Dim = Query(default_dim, ge=128, le=768)
 
 
@@ -63,6 +109,8 @@ def health():
         "collections": collections,
         "photos": len(index.images),
         "vision": has_vision,
+        **talk_health(),
+        **models.status(),
     }
 
 
@@ -121,9 +169,11 @@ async def search_image(
         raise HTTPException(501, "search by photo needs PyTorch (the LiteRT container is text only)")
     from PIL import Image  # comes with PyTorch's image stack, the LiteRT container does not install it
 
-    body = await request.body()
-    if len(body) > MAX_PHOTO_BYTES:
-        raise HTTPException(413, "photo is larger than 10 MB")
+    body = b""
+    async for chunk in request.stream():  # stop reading at the limit, a huge upload never sits in memory whole
+        body += chunk
+        if len(body) > MAX_PHOTO_BYTES:
+            raise HTTPException(413, "photo is larger than 10 MB")
     try:
         image = Image.open(io.BytesIO(body)).convert("RGB")
     except Exception:
@@ -132,7 +182,7 @@ async def search_image(
     model = await run_in_threadpool(vision)
     start = time.perf_counter()
     vector = (await run_in_threadpool(model.embed_images, [image]))[0]
-    if q:  # photo + words: one query vector, normalize(photo + text)
+    if q and q.strip():  # photo + words: one query vector, normalize(photo + text)
         text = (await run_in_threadpool(embedder.embed, [query(q)]))[0]
         vector = (vector + text) / np.linalg.norm(vector + text)
     places = index.search_by_photo(vector, k=k, dim=dim)
@@ -147,6 +197,7 @@ async def search_image(
     }
 
 
+mount_talk(app)
 if (DATA / "images").exists():
     app.mount("/images", StaticFiles(directory=DATA / "images"), name="images")
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="static")
