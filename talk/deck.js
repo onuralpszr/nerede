@@ -1,4 +1,4 @@
-/* 12-stop EmbeddingGemma 2 + Nerede talk deck: cover, 12 stops, closing. Numbers come from live.json or the live API. */
+/* 12-stop EmbeddingGemma 2 + Nerede talk deck: cover, 12 stops, Ask DevFest, full code, closing. Numbers come from live.json or the live API. */
 
 import { CAMERA_STOPS, IstanbulWorld3D, LANDMARK_ANNOTATIONS } from "./world3d.js";
 
@@ -312,7 +312,7 @@ const STOPS = [
     photo: "yeni-cami",
     title: "Nerede? Semantic search for Istanbul",
     points: [
-      "Turkish and English search over <strong>147 docs and 106 photos</strong> with EmbeddingGemma 2.",
+      "Turkish and English search over <strong>169 docs and 106 photos</strong> with EmbeddingGemma 2.",
       "The two questions below share <strong>0 words</strong>, yet both find the same place first.",
     ],
     code: { block: 9, lines: 19 },
@@ -351,12 +351,12 @@ const STOPS = [
     photo: "camlica",
     title: "Building and searching a tiny vector index",
     points: [
-      "All <strong>147 docs and 106 photos</strong> live in one NumPy matrix.",
-      "Morph the vectors from map coordinates into their 256d PCA neighborhoods.",
+      "All <strong>169 docs and 106 photos</strong> live in one NumPy matrix.",
+      "Morph the 147 guide docs and their photos from map coordinates into 256d PCA neighborhoods.",
     ],
     code: { block: 4 },
     notes:
-      "All 147 docs and 106 photos sit in one NumPy matrix in nerede/index.py. Click 'Morph to Meaning' to watch the 253 real EmbeddingGemma 2 vectors fly from Bosphorus geography into semantic neighborhoods!",
+      "All 169 docs (the 147-doc guide plus today's 22 talks) and 106 photos sit in one NumPy matrix in nerede/index.py. Click 'Morph to Meaning' to watch the guide's 253 real EmbeddingGemma 2 vectors fly from Bosphorus geography into semantic neighborhoods!",
   },
   {
     time: "11:30",
@@ -481,11 +481,22 @@ const COVER_NOTES =
   "Introduce yourself and the plan: a walk across Istanbul in 12 stops, each with a live demo from the Nerede repo. Press Enter to start.";
 const CODE_NOTES =
   "The whole talk in one file. Each colored block is the code from one slide. Point at the run command and the Copy button, then press Next for the closing.";
+const ASK_NOTES =
+  "Ask the DevFest program: the same model and index search today's talks (the talks collection) in Turkish or English. Take a question or a suggestion from the audience, type it and press Ask. Then press Next for the full code.";
+// Suggestion chips on the Ask screen. scripts/data/export_talk_cache.py records an answer for each one into live.json.
+const ASK_SUGGESTIONS = [
+  "ajanlar hakkında konuşmalar",
+  "Flutter talk",
+  "RAG ve vektör arama",
+  "TPU ile fine-tuning",
+  "cost of running LLMs",
+  "kodlama benchmark",
+];
 const END_NOTES = "Thank the audience, point to the repo, the docs and the app, then take questions.";
 
 const state = {
-  pos: -1, // -1 cover, 0..11 stops, 12 full code, 13 closing
-  screen: "cover", // "cover" | "stop" | "code" | "end"
+  pos: -1, // -1 cover, 0..11 stops, 12 ask, 13 full code, 14 closing
+  screen: "cover", // "cover" | "stop" | "ask" | "code" | "end"
   stop: 0,
   codeTab: false,
   world: null,
@@ -500,6 +511,7 @@ const state = {
   statusMsg: { sim: "", audio: "", vision: "", remix: "", search: "" },
   liveOut: { sim: null, audio: null, vision: null, remix: null, search: null },
   searchQuery: "nerede devfest?",
+  ask: { query: ASK_SUGGESTIONS[0], busy: false, status: "", out: null },
   activeAudioEl: null,
   semanticMode: false,
   galaxyMorph: 0,
@@ -694,18 +706,21 @@ function buildMetroRail() {
     dot.addEventListener("click", () => goToStop(i));
     rail.appendChild(dot);
   });
+  rail.appendChild(cap(ASK_POS, "Ask", "Ask the DevFest program"));
   rail.appendChild(cap(CODE_POS, "Code", "The full code in one file"));
   rail.appendChild(cap(END_POS, "End", "Thank you"));
 }
 
-const CODE_POS = STOPS.length;
-const END_POS = STOPS.length + 1;
+const ASK_POS = STOPS.length;
+const CODE_POS = STOPS.length + 1;
+const END_POS = STOPS.length + 2;
+const SCREEN_AT = { [ASK_POS]: "ask", [CODE_POS]: "code", [END_POS]: "end" };
 
 function goToStop(idx, instant = false) {
   const pos = Math.max(-1, Math.min(END_POS, idx));
   const prevStop = state.screen === "stop" ? state.stop : null;
   state.pos = pos;
-  state.screen = pos < 0 ? "cover" : pos === CODE_POS ? "code" : pos === END_POS ? "end" : "stop";
+  state.screen = pos < 0 ? "cover" : SCREEN_AT[pos] || "stop";
   const camIdx = Math.max(0, Math.min(STOPS.length - 1, pos));
   state.stop = camIdx;
   if (prevStop !== camIdx || state.screen !== "stop") state.codeTab = false;
@@ -719,6 +734,7 @@ function goToStop(idx, instant = false) {
   document.body.classList.toggle("on-cover", state.screen === "cover");
   document.body.classList.toggle("on-end", state.screen === "end");
   document.body.classList.toggle("on-code", state.screen === "code");
+  document.body.classList.toggle("on-ask", state.screen === "ask");
   document.body.classList.toggle("on-stop", state.screen === "stop");
   if (state.screen !== "stop") document.body.classList.remove("code-open");
 
@@ -730,12 +746,22 @@ function goToStop(idx, instant = false) {
           ? "End"
           : state.screen === "code"
             ? "Code"
-            : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
+            : state.screen === "ask"
+              ? "Ask"
+              : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
   }
   $("btnPrev").disabled = pos <= -1;
   $("btnNext").disabled = pos >= END_POS;
   $("nextLabel").textContent =
-    state.screen === "cover" ? "Start" : pos === STOPS.length - 1 ? "Full code" : pos === CODE_POS ? "Finish" : "Next";
+    state.screen === "cover"
+      ? "Start"
+      : pos === STOPS.length - 1
+        ? "Ask DevFest"
+        : pos === ASK_POS
+          ? "Full code"
+          : pos === CODE_POS
+            ? "Finish"
+            : "Next";
 
   document.querySelectorAll("#metroRail [data-pos]").forEach((el) => {
     const p = Number(el.dataset.pos);
@@ -750,8 +776,8 @@ function goToStop(idx, instant = false) {
     $("storyCard").dataset.stop = "";
     renderStopCard(camIdx);
   } else {
-    const titles = { cover: "Cover", code: "Full code", end: "Closing" };
-    const notes = { cover: COVER_NOTES, code: CODE_NOTES, end: END_NOTES };
+    const titles = { cover: "Cover", ask: "Ask DevFest", code: "Full code", end: "Closing" };
+    const notes = { cover: COVER_NOTES, ask: ASK_NOTES, code: CODE_NOTES, end: END_NOTES };
     $("notesTitle").textContent = titles[state.screen];
     $("notesText").textContent = notes[state.screen];
     renderScreen(state.screen);
@@ -806,6 +832,8 @@ function renderScreen(kind) {
         </div>
       </div>`;
     $("btnCoverStart").addEventListener("click", () => goToStop(0));
+  } else if (kind === "ask") {
+    renderAskScreen(el);
   } else if (kind === "code") {
     renderCodeScreen(el);
   } else {
@@ -846,6 +874,218 @@ function renderScreen(kind) {
       </div>`;
     $("btnEndFinale").addEventListener("click", () => window.IstanbulAudio.playFinale());
     $("btnEndBack").addEventListener("click", () => goToStop(CODE_POS));
+  }
+}
+
+/* ---------- Ask DevFest screen: search today's talks (the "talks" collection) live, or show recorded answers ---------- */
+const SPOKEN = { en: "English", tr: "Türkçe" };
+
+function talkCount() {
+  return state.liveCache?.ask?.talks?.length || 22;
+}
+
+function initials(name) {
+  return String(name || "?")
+    .replace(/^Dr\.\s*/, "")
+    .split(/\s+/)
+    .map((w) => w[0])
+    .slice(0, 2)
+    .join("");
+}
+
+function talkLangs(t) {
+  return (t.spoken || [t.lang || "en"])
+    .map((l) => `<span class="badge ${l === "tr" ? "tr" : "en"}">${escapeHtml(SPOKEN[l] || l)}</span>`)
+    .join("");
+}
+
+function answerCard(t, right) {
+  const link = t.source
+    ? `<a class="ask-link" href="${escapeHtml(t.source)}" target="_blank" rel="noopener">${escapeHtml(t.source.replace(/^https?:\/\//, ""))}</a>`
+    : "";
+  return `
+    <article class="ask-answer">
+      <div class="ask-answer-top"><span class="ask-kicker">Best match</span>${right}</div>
+      <h2>${escapeHtml(t.title)}</h2>
+      <div class="ask-who"><span class="ask-avatar" aria-hidden="true">${escapeHtml(initials(t.speaker))}</span><span><strong>${escapeHtml(t.speaker || "")}</strong>${t.company ? `<small>${escapeHtml(t.company)}</small>` : ""}</span></div>
+      <div class="ask-tags">${t.track ? `<span class="badge">${escapeHtml(t.track)}</span>` : ""}<span class="badge">30 min</span>${talkLangs(t)}</div>
+      ${link}
+    </article>`;
+}
+
+function talkRow(t, right) {
+  const sub = [t.speaker, t.company, t.track].filter(Boolean).join(" · ");
+  return `
+    <a class="hit hit-btn" href="${escapeHtml(t.source || "#")}" target="_blank" rel="noopener">
+      <span class="row-thumb empty talks" aria-hidden="true">${escapeHtml(initials(t.speaker))}</span>
+      <span class="hit-text"><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(sub)}</small></span>
+      <span class="badge score">${right}</span>
+    </a>`;
+}
+
+/* A typed question with no server and no recording: rank the talks by shared words, so the screen still answers. */
+function keywordPreview(q) {
+  const fold = (x) =>
+    String(x || "")
+      .toLocaleLowerCase("tr")
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .replace(/ı/g, "i");
+  const words = fold(q)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2);
+  return (state.liveCache?.ask?.talks || [])
+    .map((t) => {
+      const hay = fold(`${t.title} ${t.speaker} ${t.company} ${t.track} ${t.text}`);
+      return { ...t, hits: words.filter((w) => hay.includes(w.slice(0, Math.max(4, w.length - 2)))).length };
+    })
+    .filter((t) => t.hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 4);
+}
+
+function recordedAsk(q) {
+  const queries = state.liveCache?.ask?.queries || {};
+  const key = Object.keys(queries).find((k) => k.toLocaleLowerCase("tr") === q.toLocaleLowerCase("tr"));
+  if (key) return { kind: "recorded", query: key, results: queries[key].results };
+  const preview = keywordPreview(q);
+  return { kind: "preview", query: q, results: preview };
+}
+
+function askOutHtml() {
+  const out = state.ask.out;
+  if (!out) return '<div class="muted ask-empty">Pick a suggestion or type a question.</div>';
+  if (!out.results.length) {
+    return `<div class="muted ask-empty">${
+      out.kind === "preview"
+        ? "No recorded answer for this question. Start the FastAPI server to search the talks by meaning."
+        : "No talk matched. Try other words."
+    }</div>`;
+  }
+  const score = (t, i) => (out.kind === "preview" ? `#${i + 1}` : Number(t.score).toFixed(3));
+  const [best, ...rest] = out.results;
+  const foot =
+    out.kind === "live"
+      ? `Live · ${out.ms} ms · ${escapeHtml(out.backend)} · collection=talks`
+      : out.kind === "recorded"
+        ? `Recorded from the live server${state.liveCache?.meta?.date ? ` on ${escapeHtml(state.liveCache.meta.date.slice(0, 10))}` : ""} · collection=talks`
+        : "Keyword preview without the model · start the server for semantic search";
+  return `
+    ${answerCard(best, `<span class="badge score">${score(best, 0)}</span>`)}
+    ${
+      rest.length
+        ? `<div class="sub-head"><span>Next matches</span></div>
+    <div class="hits ask-rest">${rest
+      .slice(0, 3)
+      .map((t, i) => talkRow(t, score(t, i + 1)))
+      .join("")}</div>`
+        : ""
+    }
+    <div class="credit-line align-right">${foot}</div>`;
+}
+
+function askSourceBadge() {
+  const kind = state.ask.out?.kind;
+  if (!kind) return "";
+  return kind === "preview" ? '<span class="badge gold">Preview</span>' : sourceBadge(kind === "live");
+}
+
+function updateAsk() {
+  if (state.screen !== "ask" || !$("askOut")) return;
+  $("askOut").innerHTML = askOutHtml();
+  $("askOut").classList.toggle("stale", state.ask.busy);
+  $("askSrc").innerHTML = askSourceBadge();
+  $("askStatus").textContent = state.ask.status;
+  $("btnAsk").disabled = state.ask.busy;
+  $("btnAsk").textContent = state.ask.busy ? "Working" : "Ask";
+  document.querySelectorAll("[data-ask]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.ask === state.ask.out?.query);
+  });
+}
+
+function renderAskScreen(el) {
+  el.innerHTML = `
+    <div class="screen-card ask-screen">
+      <div class="ask-side">
+        <div class="screen-event">
+          <span class="gdg-dots" aria-hidden="true"><span style="background:#4285f4"></span><span style="background:#ea4335"></span><span style="background:#fbbc04"></span><span style="background:#34a853"></span></span>
+          Ask DevFest · ${talkCount()} talks today
+        </div>
+        <h1 class="end-title">Ask the DevFest program</h1>
+        <p class="ask-lead">It searches the ${talkCount()} talks of today in Turkish or English, with the same model and the same index.</p>
+        <form class="ask-bar" id="askForm" role="search">
+          <input id="askQuery" type="text" value="${escapeHtml(state.ask.query)}" placeholder="Ask about a topic, a tool or a speaker" aria-label="Question about the DevFest talks" autocomplete="off" enterkeyhint="search" />
+          <button class="btn blue lg" id="btnAsk" type="submit">Ask</button>
+        </form>
+        <div class="ask-chips" aria-label="Suggestions">
+          ${ASK_SUGGESTIONS.map((q) => `<button class="btn sm ask-chip" data-ask="${escapeHtml(q)}" type="button">${escapeHtml(q)}</button>`).join("")}
+        </div>
+      </div>
+      <div class="ask-main" aria-live="polite">
+        <div class="ask-head"><span class="demo-status" id="askStatus"></span><span id="askSrc"></span></div>
+        <div class="ask-out" id="askOut"></div>
+      </div>
+    </div>`;
+  $("askForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    runAsk($("askQuery").value);
+  });
+  el.querySelectorAll("[data-ask]").forEach((b) => {
+    b.addEventListener("click", () => {
+      $("askQuery").value = b.dataset.ask;
+      runAsk(b.dataset.ask);
+    });
+  });
+  updateAsk();
+  if (!state.ask.out) runAsk(state.ask.query);
+}
+
+async function runAsk(q) {
+  const text = (q || "").trim();
+  if (state.ask.busy) return;
+  if (!text) {
+    state.ask.status = "Type a question first, or pick a suggestion.";
+    updateAsk();
+    $("askQuery")?.focus();
+    return;
+  }
+  state.ask.query = text;
+  if (state.serverState !== "live") {
+    state.ask.out = recordedAsk(text);
+    state.ask.status = "";
+    updateAsk();
+    return;
+  }
+  state.ask.busy = true;
+  state.ask.status = "Searching the talks...";
+  updateAsk();
+  const started = performance.now();
+  const ticker = setInterval(() => {
+    const el = $("askStatus");
+    if (el && state.ask.busy)
+      el.textContent = `Searching the talks... ${((performance.now() - started) / 1000).toFixed(1)}s`;
+  }, 200);
+  try {
+    const res = await fetch(`/api/search?q=${encodeURIComponent(text)}&k=4&collection=talks`);
+    if (res.status === 503) {
+      state.ask.out = recordedAsk(text);
+      state.ask.status = "Text model warming up, try again in a few seconds.";
+    } else if (!res.ok) {
+      state.ask.out = recordedAsk(text);
+      state.ask.status = `Server returned ${res.status}, showing what was recorded.`;
+    } else {
+      const data = await res.json();
+      state.ask.out = { kind: "live", query: text, results: data.results || [], ms: data.ms, backend: data.backend };
+      state.ask.status = "";
+      window.IstanbulAudio.playPluck(text.length);
+    }
+  } catch {
+    state.ask.out = recordedAsk(text);
+    state.ask.status = "Server unreachable, showing what was recorded.";
+  } finally {
+    clearInterval(ticker);
+    state.ask.busy = false;
+    updateAsk();
   }
 }
 
@@ -1784,6 +2024,7 @@ async function pollHealth() {
 
       if (!wasLive && state.liveOut.search && !state.liveOut.search.live) state.liveOut.search = null;
       renderStopCard(state.stop);
+      if (!wasLive && state.screen === "ask" && !state.ask.out?.live) runAsk(state.ask.query);
       if (stillWarming) setTimeout(pollHealth, 2000);
       return;
     }
@@ -1791,6 +2032,7 @@ async function pollHealth() {
     state.serverState = "offline";
     $("apiChip").classList.remove("live");
     $("apiText").textContent = "Recorded";
+    setTimeout(pollHealth, 10000); // a server started later (or a slow first answer) still turns the demos live
   }
 }
 
@@ -1919,6 +2161,7 @@ async function init() {
   const hash = window.location.hash.replace("#", "");
   const hashStop = Number(hash);
   if (hash === "end") goToStop(END_POS, true);
+  else if (hash === "ask") goToStop(ASK_POS, true);
   else if (hash === "code") goToStop(CODE_POS, true);
   else if (hash && hashStop >= 1 && hashStop <= STOPS.length) goToStop(hashStop - 1, true);
   else goToStop(-1, true);
