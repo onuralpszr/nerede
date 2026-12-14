@@ -39,9 +39,12 @@
     `localhost` may resolve to IPv6 `::1`, which rootless podman does not forward. Use `127.0.0.1`.
 
 ??? question "Browser mode is slow or does not start"
-    The first run downloads about 175 MB with WebGPU. Without WebGPU (check `chrome://gpu`) the page uses WASM with the
-    fp16 model, about 543 MB, because the q4 and q8 files use `GatherBlockQuantized`, which the WASM backend lacks
+    The first run downloads about 207 MB with WebGPU (the 175 MB model plus the tokenizer). Without WebGPU (check
+    `chrome://gpu`) the page uses WASM with the fp16 model, about 575 MB in total, because the q4 and q8 files use `GatherBlockQuantized`, which the WASM backend lacks
     (`Could not find an implementation for GatherBlockQuantized`). On WebGPU, keep each batch under about 2,700 tokens.
+    Browsers only allow WebGPU and the download cache on `https` or `localhost`. A page opened as `http://<LAN IP>`
+    falls back to WASM and downloads the model again on every visit, so share an `https` link or use Server mode.
+    On phones the page asks before it downloads and shows the size.
 
 ??? question "LiteRT prints lots of log lines"
     `LiteRTEmbedder` sets the log level to ERROR. In your own code, call

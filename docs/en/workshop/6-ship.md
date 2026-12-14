@@ -12,8 +12,8 @@ Open <http://127.0.0.1:8000>. The page has two modes:
 
 - **Server**: the browser calls `/api/search` and `/api/photos`, and LiteRT embeds the query on the server.
 - **Browser**: the page downloads the model (cached afterwards) and searches `index.json` locally.
-  The question never leaves the device. With WebGPU it uses the 4-bit model (~175 MB). Without WebGPU it falls back
-  to WASM with fp16 (~543 MB), because the 4-bit and 8-bit files need a kernel the WASM backend does not have.
+  The question never leaves the device. With WebGPU it uses the 4-bit model (~207 MB with the tokenizer). Without WebGPU it falls back
+  to WASM with fp16 (~575 MB), because the 4-bit and 8-bit files need a kernel the WASM backend does not have.
   Add `?device=wasm` to the URL to try the fallback.
 
 | Endpoint | Example |

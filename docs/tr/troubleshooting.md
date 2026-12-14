@@ -40,9 +40,12 @@
     `localhost` IPv6 `::1` adresine çözülebiliyor ve rootless podman bunu yönlendirmiyor. `127.0.0.1` kullan.
 
 ??? question "Tarayıcı modu yavaş ya da açılmıyor"
-    WebGPU ile ilk çalıştırma yaklaşık 175 MB indiriyor. WebGPU yoksa (`chrome://gpu` ile kontrol et) sayfa fp16 modelle
-    WASM kullanır, yaklaşık 543 MB, çünkü q4 ve q8 dosyaları WASM tarafında olmayan `GatherBlockQuantized` işlemini kullanıyor
+    WebGPU ile ilk çalıştırma yaklaşık 207 MB indiriyor (175 MB model ve tokenizer). WebGPU yoksa (`chrome://gpu` ile
+    kontrol et) sayfa fp16 modelle WASM kullanır, toplam yaklaşık 575 MB, çünkü q4 ve q8 dosyaları WASM tarafında olmayan `GatherBlockQuantized` işlemini kullanıyor
     (`Could not find an implementation for GatherBlockQuantized`). WebGPU'da her batch'i yaklaşık 2.700 token'ın altında tut.
+    Tarayıcılar WebGPU'yu ve indirme önbelleğini yalnızca `https` ya da `localhost` üzerinde açar. `http://<yerel IP>` ile
+    açılan sayfa WASM'a geçer ve modeli her ziyarette yeniden indirir, bu yüzden `https` bağlantısı paylaş ya da Sunucu
+    modunu kullan. Telefonda sayfa indirmeden önce sorar ve boyutu gösterir.
 
 ??? question "LiteRT çok fazla log basıyor"
     `LiteRTEmbedder` log seviyesini ERROR yapıyor. Kendi kodunda motoru oluşturmadan önce

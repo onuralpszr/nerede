@@ -12,7 +12,7 @@ Windows'ta `NEREDE_BACKEND` değişkenini [Kurulum](../setup.md#windows) sayfas�
 
 - **Sunucu**: tarayıcı `/api/search` ve `/api/photos` uçlarını çağırır, sorguyu sunucuda LiteRT gömer.
 - **Tarayıcı**: sayfa modeli indirir (sonra önbellekten gelir) ve `index.json` üzerinde yerel olarak arar.
-  Soru cihazdan hiç çıkmaz. WebGPU varsa 4 bitlik modeli (~175 MB) kullanır. WebGPU yoksa fp16 ile WASM'a (~543 MB) geçer,
+  Soru cihazdan hiç çıkmaz. WebGPU varsa 4 bitlik modeli (tokenizer ile ~207 MB) kullanır. WebGPU yoksa fp16 ile WASM'a (~575 MB) geçer,
   çünkü 4 ve 8 bitlik dosyalar WASM tarafında olmayan bir çekirdeğe ihtiyaç duyuyor. Bu yolu denemek için adrese
   `?device=wasm` ekle.
 
