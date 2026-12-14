@@ -5,7 +5,7 @@
 const TRANSFORMERS = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 const MODEL = "onnx-community/embeddinggemma-2-ONNX";
 // Filters can be combined: "all" turns every one on, a click on any other includes or excludes it.
-const FILTERS = ["places", "photos", "devfest", "devfest2025", "gemma"];
+const FILTERS = ["places", "photos", "devfest", "talks", "devfest2025", "gemma"];
 
 // Download sizes in MB, from the model repo, so the page can say what it will fetch before it starts.
 // The text model also needs tokenizer.json (32 MB). The vision encoder is only fetched for search by photo.
@@ -33,6 +33,7 @@ const T = {
       places: "İstanbul",
       photos: "Fotoğraflar",
       devfest: "DevFest 2026",
+      talks: "Konuşmalar",
       devfest2025: "DevFest 2025",
       gemma: "EmbeddingGemma",
     },
@@ -59,6 +60,7 @@ const T = {
       model: "model",
       prompts: "istemler",
       runtime: "çalışma ortamı",
+      talk: "konuşma",
     },
     // connection pill
     checking: "Sunucu aranıyor…",
@@ -137,6 +139,7 @@ const T = {
       ],
       photos: ["kubbeli cami ve minareler", "deniz kenarında kule", "köprü ve Boğaz", "saray ve bahçe"],
       devfest: ["konferans ne zaman", "metroyla nasıl gidilir", "bilet fiyatları", "konuşmacı başvurusu"],
+      talks: ["ajanlar hakkında konuşmalar", "Flutter ile ses", "RAG nasıl kurulur", "TPU ile fine-tuning"],
       devfest2025: ["2025'te kaç kişi geldi", "salonların adları", "geçen yılın sponsorları", "2025 oturumları"],
       gemma: ["model kaç parametreli", "tarayıcıda çalışır mı", "vektörü küçültürsem ne olur", "arama için hangi önek"],
     },
@@ -156,6 +159,7 @@ const T = {
       places: "Istanbul",
       photos: "Photos",
       devfest: "DevFest 2026",
+      talks: "Talks",
       devfest2025: "DevFest 2025",
       gemma: "EmbeddingGemma",
     },
@@ -175,6 +179,7 @@ const T = {
       experience: "experience",
       devfest: "DevFest",
       ai: "AI",
+      talk: "talk",
     },
     checking: "Looking for the server…",
     connServer: (b) => `Server connected · ${b}`,
@@ -257,6 +262,7 @@ const T = {
       ],
       photos: ["domes and minarets", "a tower by the sea", "bridge over the Bosphorus", "palace with a garden"],
       devfest: ["when is the conference", "how do I get to the venue", "Gold Pass perks", "company invoice"],
+      talks: ["talks about AI agents", "Flutter and audio", "how to build RAG", "TPU fine-tuning"],
       devfest2025: ["how many people came in 2025", "room names last year", "who sponsored", "2025 sessions"],
       gemma: ["how big is the model", "does it run in the browser", "Matryoshka dimensions", "which prefix for search"],
     },
@@ -783,7 +789,7 @@ async function hybridBoosts(b, q) {
     label === "ai"
       ? d.collection === "gemma"
       : label === "devfest"
-        ? d.collection.startsWith("devfest")
+        ? d.collection.startsWith("devfest") || d.collection === "talks"
         : d.collection === "places" && d.category === label;
   const kw = keywordScores(b, q),
     top = Math.max(...kw);
@@ -916,7 +922,12 @@ function card(r, i = 0) {
     ? `<figure class="shot" data-missing="${esc(t().noPhoto)}"><img src="images/${esc(r.photo.file)}" alt="${esc(r.title)}" loading="lazy">
       <figcaption class="credit">${credit(r.photo)}</figcaption></figure>`
     : "";
-  const where = r.district && r.district !== "Everywhere" ? `<span>${esc(r.district)}</span>` : "";
+  // a talk shows who gives it and the track where a place shows its district
+  const where = r.speaker
+    ? `<span class="who">${esc([r.speaker, r.company].filter(Boolean).join(" · "))}</span>${r.track ? `<span>${esc(r.track)}</span>` : ""}`
+    : r.district && r.district !== "Everywhere"
+      ? `<span>${esc(r.district)}</span>`
+      : "";
   const link = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
   const gmaps = (q) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
   // places with coordinates get a pin on both maps; dishes and tips without one get a Google Maps search

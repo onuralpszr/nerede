@@ -119,7 +119,7 @@ def search(
     q: str = Text,
     k: int = Query(6, ge=1, le=20),
     dim: int = Dim,
-    collection: list[Literal["all", "places", "devfest", "devfest2025", "gemma"]] = Query(["all"]),
+    collection: list[Literal["all", "places", "devfest", "devfest2025", "gemma", "talks"]] = Query(["all"]),
     mode: Literal["hybrid", "vector"] = "hybrid",
     point: bool = False,
 ):

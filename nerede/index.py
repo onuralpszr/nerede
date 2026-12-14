@@ -16,12 +16,16 @@ DATA = ROOT / "data"
 PLACES = DATA / "istanbul.jsonl"
 INDEX = ROOT / "index" / "istanbul.npz"
 
-# collection name -> file. Places are the Istanbul guide, the other two are small knowledge bases.
+# collection name -> file. Places are the Istanbul guide, devfest and gemma are small knowledge bases, and talks is
+# the DevFest İstanbul 2026 program (one talk per speaker, from devfest.istanbul/speakers).
 COLLECTIONS = {
     "places": DATA / "istanbul.jsonl",
     "devfest": DATA / "devfest.jsonl",  # DevFest 2026; entries about 2025 set their own "collection": "devfest2025"
     "gemma": DATA / "embeddinggemma.jsonl",
+    "talks": DATA / "devfest_talks.jsonl",
 }
+# The guide: what the published evaluation (step 4) measures. The talk program is kept out of it.
+GUIDE = ["places", "devfest", "devfest2025", "gemma"]
 IMAGES = DATA / "images.jsonl"
 
 # Hybrid search for short queries. A query of one or two words ("tatlı", "müze") carries little meaning, so every
@@ -58,11 +62,11 @@ def load_images() -> list[dict]:
 
 
 def in_intent(doc: dict, label: str) -> bool:
-    """Router labels are place categories, plus "devfest" and "ai" for the two knowledge bases."""
+    """Router labels are place categories, plus "devfest" (the DevFest notes and talks) and "ai" (Gemma notes)."""
     if label == "ai":
         return doc["collection"] == "gemma"
     if label == "devfest":
-        return doc["collection"] in ("devfest", "devfest2025")
+        return doc["collection"] in ("devfest", "devfest2025", "talks")
     return doc["collection"] == "places" and doc.get("category") == label
 
 

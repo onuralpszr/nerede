@@ -820,6 +820,14 @@ select {
   color: var(--ink);
   border: 2px dashed var(--gold);
 }
+.meta .c-talks {
+  background: var(--g-green);
+  color: #14213d;
+  border-color: var(--line);
+}
+.meta .who {
+  color: var(--ink);
+}
 .meta .c-gemma {
   background: var(--sky);
   color: #14213d;

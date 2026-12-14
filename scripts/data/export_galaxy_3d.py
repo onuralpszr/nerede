@@ -1,7 +1,8 @@
 """Export a 3D PCA projection of EmbeddingGemma 2 vectors for the interactive talk deck.
 
-Reads app/static/index.json (147 docs + 106 photos, 256d real vectors) and writes
-talk/data/galaxy_3d.json with both geographic Istanbul coordinates and 3D semantic coordinates.
+Reads app/static/index.json (256d real vectors) and writes talk/data/galaxy_3d.json with both geographic Istanbul
+coordinates and 3D semantic coordinates for the guide: 147 docs + 106 photos. The DevFest talk program ("talks") is
+left out, the deck searches it on its own screen.
 """
 
 from __future__ import annotations
@@ -45,8 +46,9 @@ def geo_to_3d(doc: dict, idx: int) -> list[float]:
 
 def main() -> None:
     raw = json.loads(INDEX_JSON.read_text(encoding="utf-8"))
-    docs = raw["docs"]
-    doc_vecs = np.asarray(raw["vectors"], dtype=np.float32)
+    keep = [i for i, d in enumerate(raw["docs"]) if d.get("collection") != "talks"]
+    docs = [raw["docs"][i] for i in keep]
+    doc_vecs = np.asarray(raw["vectors"], dtype=np.float32)[keep]
     images = raw.get("images", [])
     img_vecs = np.asarray(raw.get("image_vectors", []), dtype=np.float32)
 

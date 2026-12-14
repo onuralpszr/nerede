@@ -1,7 +1,16 @@
 import numpy as np
 import pytest
 
-from nerede.index import INTENT_BOOST, INTENT_MIN_CONFIDENCE, KEYWORD_BOOST, Index, in_intent, load_corpus, truncate
+from nerede.index import (
+    GUIDE,
+    INTENT_BOOST,
+    INTENT_MIN_CONFIDENCE,
+    KEYWORD_BOOST,
+    Index,
+    in_intent,
+    load_corpus,
+    truncate,
+)
 
 DOCS = [
     {"id": "baklava", "title": "Baklava", "text": "Layers of pastry with pistachio.", "category": "food"},
@@ -107,8 +116,28 @@ def test_intent_boost_needs_confidence(index):
 def test_in_intent():
     assert in_intent({"collection": "gemma"}, "ai")
     assert in_intent({"collection": "devfest2025"}, "devfest")
+    assert in_intent({"collection": "talks", "category": "talk"}, "devfest")
+    assert not in_intent({"collection": "talks", "category": "talk"}, "ai")
     assert in_intent({"collection": "places", "category": "food"}, "food")
     assert not in_intent({"collection": "gemma", "category": "food"}, "food")
+
+
+def test_talks_are_a_separate_collection(fake):
+    talk = {
+        "id": "talk-x",
+        "title": "Agents in your cluster",
+        "text": "A talk about AI agents on Kubernetes.",
+        "collection": "talks",
+        "category": "talk",
+    }
+    index = Index.build(fake, [{"collection": "places", **d} for d in DOCS] + [talk])
+    q = fake.embed(["agents kubernetes talk"])[0]
+    assert ids(index.search(q, k=10, collection="talks")) == ["talk-x"]
+    assert "talk-x" in ids(index.search(q, k=10, collection="all"))
+    assert ids(index.search(q, k=1))[0] == "talk-x"
+    assert "talk-x" not in ids(index.search(q, k=10, collection=GUIDE))
+    # the Router's devfest intent boosts the talks too
+    assert index.boosts("zzz", intent=("devfest", INTENT_MIN_CONFIDENCE))[-1] == pytest.approx(INTENT_BOOST)
 
 
 def test_images_and_photo_search(index, fake):
@@ -137,7 +166,10 @@ def test_save_and_load(index, tmp_path):
 def test_corpus_tags_collections():
     docs = load_corpus()
     names = {d["collection"] for d in docs}
-    assert names == {"places", "devfest", "devfest2025", "gemma"}
+    assert names == {*GUIDE, "talks"}
+    talks = load_corpus(["talks"])
+    assert len(talks) == 22
+    assert all(t["category"] == "talk" and t["source"].startswith("https://devfest.istanbul/speakers/") for t in talks)
     assert len({d["id"] for d in docs}) == len(docs), "ids must be unique"
     assert {d["collection"] for d in load_corpus(["gemma"])} == {"gemma"}
 

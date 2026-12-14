@@ -12,7 +12,7 @@ def test_health(client, api):
     body = client.get("/api/health").json()
     assert body["ok"] is True
     assert body["backend"] == "fake"
-    assert set(body["collections"]) == {"places", "devfest", "devfest2025", "gemma"}
+    assert set(body["collections"]) == {"places", "devfest", "devfest2025", "gemma", "talks"}
     assert body["photos"] == len(api.index.images)
 
 
@@ -32,7 +32,9 @@ def test_search_point_only_when_asked(client):
     assert point is None or len(point) == 3
 
 
-@pytest.mark.parametrize("collections", [["places"], ["gemma"], ["devfest", "devfest2025"], ["places", "gemma"]])
+@pytest.mark.parametrize(
+    "collections", [["places"], ["gemma"], ["devfest", "devfest2025"], ["places", "gemma"], ["talks"]]
+)
 def test_search_collections(client, collections):
     body = client.get("/api/search", params={"q": "nerede", "k": 20, "collection": collections}).json()
     assert body["results"]

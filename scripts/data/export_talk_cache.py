@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+TALKS = ROOT / "data" / "devfest_talks.jsonl"
 K = 4
 
 PAIRS = [  # Slide "Why normalize?": the pairs the deck lists, plus the opening hook
@@ -37,6 +38,16 @@ REMIX = {
     "ferry+music": {"base_place_id": "bogaz-turu", "add_audio_preset": "fasil"},
     "bazaar+rain": {"base_place_id": "kapalicarsi", "add_text": "yağmur"},
 }
+# Screen "Ask DevFest": suggestion chips, searched in the talk program only (the "talks" collection)
+ASK = [
+    "ajanlar hakkında konuşmalar",
+    "Flutter talk",
+    "RAG ve vektör arama",
+    "TPU ile fine-tuning",
+    "cost of running LLMs",
+    "kodlama benchmark",
+]
+TALK_FIELDS = ("id", "title", "speaker", "company", "track", "spoken", "lang", "source")
 # Not in the deck yet: presets that give clearly good real results, picked by trying them against the server.
 SUGGESTED = {
     "router": {"vapur-turu": "vapur turu", "kahvalti": "kahvaltı", "bilet": "bilet", "manzara": "manzara"},
@@ -97,6 +108,10 @@ def place(hit: dict) -> dict:
     return {**keep, "score": round(hit["score"], 3)}
 
 
+def talk(hit: dict) -> dict:
+    return {k: hit[k] for k in TALK_FIELDS if hit.get(k)} | {"score": round(hit["score"], 3)}
+
+
 def photo(hit: dict) -> dict:
     return {"id": hit["id"], "file": hit["file"], "score": round(hit["score"], 3)}
 
@@ -121,6 +136,10 @@ def vision(response: dict, source: str) -> dict:
             for d in response["detections"]
         ],
     }
+
+
+def read_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
 def git_commit() -> str:
@@ -192,6 +211,15 @@ def main():
             continue
         r = call(url, "/api/remix", body={**body, "k": K})
         out["remix"][key] = {"request": body, "formula": r["formula"], "results": hits(r), "photos": photos(r)}
+    print("ask")
+    out["ask"] = {
+        "queries": {},
+        # every talk with its text, so the deck can still match a typed question by keywords without a server
+        "talks": [{k: t[k] for k in (*TALK_FIELDS, "text") if t.get(k)} for t in read_jsonl(TALKS)],
+    }
+    for q in ASK:
+        r = call(url, "/api/search", {"q": q, "k": K, "collection": "talks"})
+        out["ask"]["queries"][q] = {"intent": r["intent"], "results": [talk(h) for h in r["results"]]}
     out["suggested"] = {kind: list(names) for kind, names in SUGGESTED.items()}  # keys of the entries above
     out["measured"] = MEASURED
 
