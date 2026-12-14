@@ -10,6 +10,7 @@ Run them from the repository root.
 | `data/` | `fetch_query_images.py` | downloads a second photo of some places, used as image-search queries |
 | `docs/` | `build_docs.py` | builds the English and Turkish docs, optionally with the browser demo |
 | `demo/` | `run.sh` | starts each talk demo by name, and checks them all with `check` |
+| `demo/` | `nerede_in_one_file.py` | the whole talk in one runnable file, in 9 blocks (`--photo`, `--audio` for more) |
 
 ```bash
 uv run scripts/draw/make_skyline.py
