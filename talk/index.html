@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Nerede? Walk Through 3D Istanbul Meaning Space (DevFest Istanbul 2026)</title>
+    <title>Nerede? Semantic search for Istanbul with EmbeddingGemma 2 (DevFest İstanbul 2026)</title>
     <link rel="icon" href="../img/icon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="deck.css" />
   </head>
-  <body>
+  <body class="on-cover">
     <!-- Full-Viewport Continuous Realistic 3D Istanbul World -->
     <canvas id="worldCanvas" aria-label="Interactive 3D architectural walk across Istanbul"></canvas>
 
@@ -16,16 +16,14 @@
 
     <!-- Landmark Explainer Popover (opens when clicking any 3D callout pin) -->
     <aside class="ann-popover" id="annPopover" aria-live="polite">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+      <div class="pop-head">
         <span class="badge gold" id="annPopSub">Istanbul Landmark</span>
-        <button class="copy-btn" id="btnClosePop" type="button" style="color: var(--ink); border-color: var(--line)">
-          Close
-        </button>
+        <button class="btn sm" id="btnClosePop" type="button">Close</button>
       </div>
-      <h3 id="annPopTitle" style="margin: 6px 0 4px; font-size: 1.05rem"></h3>
-      <p id="annPopDesc" style="margin: 0 0 8px; font-size: 0.86rem; line-height: 1.44; color: var(--muted)"></p>
-      <div class="formula-pill" id="annPopRole" style="margin-bottom: 10px"></div>
-      <button class="btn sm blue" id="btnWalkToPin" type="button">Walk to This Spot</button>
+      <h3 id="annPopTitle"></h3>
+      <p id="annPopDesc"></p>
+      <div class="formula-pill" id="annPopRole"></div>
+      <button class="btn blue" id="btnWalkToPin" type="button">Walk to this spot</button>
     </aside>
 
     <!-- Top Modern GDG x DevFest Istanbul 2026 Bar -->
@@ -38,9 +36,7 @@
           <span style="background: #34a853"></span>
         </span>
         <span><span class="brace">{</span> Nerede<span class="qmark">?</span> <span class="brace">}</span></span>
-        <span id="areaPill" style="color: var(--sea); font-family: var(--mono); font-size: 0.78rem; font-weight: 700">
-          Eminönü · Fatih
-        </span>
+        <span id="areaPill" class="area-pill">Eminönü · Fatih</span>
       </div>
 
       <div class="top-right">
@@ -51,8 +47,8 @@
           title="Jump straight to Wyndham Grand Istanbul Levent (DevFest 2026 Venue)"
         >
           <span class="conf-dot"></span>
-          <span class="hide-sm">Conf Point: Levent</span>
-          <span class="show-sm">Conf</span>
+          <span class="hide-sm">Venue: Levent</span>
+          <span class="show-sm">Venue</span>
         </button>
         <div class="chip" id="apiChip" title="Automatically connects to local FastAPI when running">
           <span class="status-dot"></span>
@@ -62,13 +58,16 @@
           Labels: On
         </button>
         <button class="chip chip-btn" id="btnToggleHud" type="button" title="Hide or collapse slide card (H)">
-          <span class="hide-sm">Hide Card (H)</span>
+          <span class="hide-sm">Hide card (H)</span>
           <span class="show-sm">Card</span>
         </button>
       </div>
     </header>
 
-    <!-- Floating Tactile Slide Panel (Left Column, Selectable Text & Real Code) -->
+    <!-- Cover and closing screens (rendered by deck.js) -->
+    <section class="stage-screen" id="stageScreen" aria-live="polite"></section>
+
+    <!-- Slide card (left column on desktop, bottom sheet on phones) -->
     <section class="story-panel" aria-live="polite">
       <div class="story-card" id="storyCard"></div>
     </section>
@@ -80,35 +79,30 @@
     </aside>
 
     <!-- Free-Walk Controls Hint -->
-    <div class="walk-hint">Drag to look · W A S D walk · Click pins to inspect · L labels</div>
+    <div class="walk-hint" id="walkHint">Drag to look · W A S D to walk · Click pins to inspect · L for labels</div>
 
     <!-- Bottom Istanbul Metro Line Progress Rail & Controls -->
     <nav class="metro-dock" aria-label="3D Istanbul walk navigation">
       <div class="metro-controls">
-        <button class="btn sm" id="btnPrev" type="button" title="Walk back (Left Arrow)">Back</button>
-        <span class="mobile-counter show-sm" id="mobileCounter">01 / 12</span>
-        <button class="btn sm blue" id="btnNext" type="button" title="Walk forward (Right Arrow or Space)">
-          <span class="hide-sm">Walk Next</span><span class="show-sm">Next</span>
+        <button class="btn" id="btnPrev" type="button" title="Walk back (Left Arrow)">Back</button>
+        <span class="mobile-counter show-sm" id="mobileCounter">Start</span>
+        <button class="btn blue" id="btnNext" type="button" title="Walk forward (Right Arrow or Space)">
+          <span id="nextLabel">Next</span>
         </button>
       </div>
 
-      <div class="metro-rail" id="metroRail" role="tablist" aria-label="12 stops along the Bosphorus"></div>
+      <div class="metro-rail" id="metroRail" role="tablist" aria-label="Cover, 12 stops and closing"></div>
 
       <div class="metro-controls">
-        <button class="btn sm hide-sm" id="btnTimer" type="button" title="Start or pause 30-minute stage timer">
+        <button class="btn hide-sm" id="btnTimer" type="button" title="Start or pause 30-minute stage timer">
           30:00
         </button>
-        <button
-          class="btn sm hide-sm"
-          id="btnAmbient"
-          type="button"
-          title="Toggle gentle background Bosphorus music (B)"
-        >
+        <button class="btn hide-sm" id="btnAmbient" type="button" title="Toggle gentle background music (B)">
           Music: Off
         </button>
-        <button class="btn sm sky" id="btnSound" type="button" title="Toggle audio effects (M)">SFX: On</button>
-        <button class="btn sm" id="btnNotes" type="button" title="Speaker notes (N)">Notes</button>
-        <button class="btn sm hide-sm" id="btnFull" type="button" title="Fullscreen (F)">Full</button>
+        <button class="btn sky hide-sm" id="btnSound" type="button" title="Toggle audio effects (M)">SFX: On</button>
+        <button class="btn" id="btnNotes" type="button" title="Speaker notes (N)">Notes</button>
+        <button class="btn hide-sm" id="btnFull" type="button" title="Fullscreen (F)">Full</button>
       </div>
     </nav>
 
