@@ -1257,7 +1257,9 @@ async function pollHealth() {
       const states = Object.values(state.models);
       const stillWarming = states.some((v) => v === "loading" || v === "waiting");
       $("apiChip").classList.add("live");
-      $("apiText").textContent = stillWarming ? `Live (warming...)` : `Live (${state.backendName})`;
+      $("apiText").innerHTML = stillWarming
+        ? `Live <span class="api-detail">(warming...)</span>`
+        : `Live <span class="api-detail">(${escapeHtml(state.backendName)})</span>`;
 
       renderStopCard(state.stop);
       bindCopyButtons();

@@ -881,6 +881,10 @@ body.hud-hidden .story-panel {
 }
 
 @media (max-width: 760px) {
+  /* the backend name stays in the tooltip, the chip keeps one line on phones */
+  .api-detail {
+    display: none;
+  }
   .hide-sm {
     display: none !important;
   }
