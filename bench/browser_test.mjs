@@ -46,6 +46,8 @@ console.log("server toggle hidden:", serverHidden);
 const t0 = Date.now();
 // only Browser mode has a model to wait for
 while ((forceBrowser || serverHidden) && Date.now() - t0 < 300000) {
+  // on a small window or without WebGPU the page asks before it downloads the model: say yes
+  await js(`document.querySelector('#status .actions .primary')?.click()`);
   const s = await js(`document.getElementById('status').innerText`);
   if (/ready|hazır|wrong|ters/i.test(s)) {
     console.log("status:", s);
