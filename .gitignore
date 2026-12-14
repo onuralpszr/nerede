@@ -44,3 +44,6 @@ PROPOSAL.md
 *.swp
 .DS_Store
 Thumbs.db
+
+# Local screenshots from UI checks
+.shots/
