@@ -117,7 +117,7 @@ bench/      ölçümler ve hata yeniden üretimleri
 Belgeleri `uv run --group docs scripts/docs/build_docs.py --with-demo --serve` ile derleyip <http://127.0.0.1:8001> adresinden önizle (uygulama 8000 portunu kullanmaya devam eder).
 
 Biçimlendirme: Python için, belgelerdeki kod blokları dahil, `uv run --group dev ruff check --fix . && uv run --group dev ruff format .`,
-JS, CSS ve HTML için `npx prettier@3.9.9 --write .`. CI ikisini de kontrol eder.
+JS, CSS ve HTML için `npx prettier@3.9.9 --write .`. CI ikisini de kontrol eder. Testler: `uv run --group dev pytest`, gerçek modellerle çalıştırmak için `-m slow` ekle.
 
 ## Teşekkürler
 

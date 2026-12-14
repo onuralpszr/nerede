@@ -21,7 +21,10 @@ Windows'ta `NEREDE_BACKEND` değişkenini [Kurulum](../setup.md#windows) sayfas�
 | `GET /api/search` | `/api/search?q=balık ekmek&collection=places&dim=256&k=6`, birden çok koleksiyon için `collection`'ı tekrarla |
 | `GET /api/photos` | `/api/photos?q=kubbeli cami&k=12` |
 | `POST /api/search/image` | fotoğrafı gövde olarak gönder: `curl --data-binary @foto.jpg -H 'Content-Type: image/jpeg' …/api/search/image?q=kule`, `q` isteğe bağlı, sunucuda PyTorch gerekir |
-| `GET /api/health` | backend, koleksiyon boyutları, fotoğraf sayısı |
+| `GET /api/health` | backend, koleksiyon boyutları, fotoğraf sayısı ve her modelin durumu |
+| konuşma demoları | `POST /api/similarity`, `/api/remix`, `/api/search/audio?preset=tea`, `/api/vision/analyze?preset=kediler`, sunucuda PyTorch gerekir |
+
+Fotoğraf, ses ve nesne modelleri ilk kullanımda yüklenir. Canlı demo için `scripts/demo/run.sh warm` (`NEREDE_WARMUP=1`) ile başlat: tüm modeller arka planda yaklaşık 15 saniyede yüklenir, `/api/health` her birini önce `loading`, sonra `ready` olarak gösterir.
 
 Filtre düğmeleri birleştirilebilir: **Hepsi** her şeyi açar, diğer düğmeler o koleksiyonu dahil eder ya da çıkarır,
 **Fotoğraflar** da eşleşen fotoğrafları bir şerit olarak ekler. Bağlantılar paylaşılabilir: `/?q=kaç kişi geldi&only=devfest,devfest2025`.

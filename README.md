@@ -117,7 +117,7 @@ bench/      measurements and reproductions
 Build and preview the docs with `uv run --group docs scripts/docs/build_docs.py --with-demo --serve`, then open <http://127.0.0.1:8001> (the app keeps port 8000).
 
 Formatting: `uv run --group dev ruff check --fix . && uv run --group dev ruff format .` for Python, including the code
-blocks in the docs, and `npx prettier@3.9.9 --write .` for JS, CSS and HTML. CI checks both.
+blocks in the docs, and `npx prettier@3.9.9 --write .` for JS, CSS and HTML. CI checks both. Tests: `uv run --group dev pytest`, add `-m slow` to run them on the real models.
 
 ## Credits
 
