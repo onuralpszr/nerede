@@ -24,6 +24,18 @@ const PHOTOS = {
   ayasofya: { title: "Ayasofya", author: "Adli Wahid", license: "CC BY-SA 3.0", pos: "50% 50%" },
 };
 
+/* Speaker details as published on devfest.istanbul/speakers/onuralp-sezer. */
+const SPEAKER = {
+  name: "Onuralp Sezer",
+  role: "Senior Machine Learning Engineer, Ultralytics",
+  links: [
+    { label: "GitHub", url: "github.com/onuralpszr" },
+    { label: "X", url: "x.com/onuralpszr" },
+    { label: "LinkedIn", url: "linkedin.com/in/osezer" },
+  ],
+};
+const SPEAKER_AVATAR = '<img class="avatar" src="img/speaker.jpg" alt="Onuralp Sezer" width="480" height="480" />';
+
 const COVER_PHOTOS = ["yeni-cami", "galata-kulesi", "kiz-kulesi", "bogazici-koprusu"];
 const END_PHOTOS = ["bogaz-turu", "balat", "levent"];
 
@@ -94,6 +106,205 @@ const ROUTER_KEYS = [
   { id: "bilet", label: "bilet" },
 ];
 
+/* The whole talk in one runnable file: a copy of scripts/demo/nerede_in_one_file.py. The Python has no backticks
+   and no dollar braces, so String.raw keeps it byte for byte. Each stop's Code tab shows one of its blocks. */
+const ONE_FILE_PATH = "scripts/demo/nerede_in_one_file.py";
+const ONE_FILE_RUN = "HF_HUB_OFFLINE=1 uv run --no-sync python scripts/demo/nerede_in_one_file.py";
+// one-file:start
+const ONE_FILE = String.raw`"""Nerede in one file: Turkish and English semantic search for Istanbul with EmbeddingGemma 2.
+
+The talk builds this file one block at a time. Run it from the repository root:
+
+    HF_HUB_OFFLINE=1 uv run --no-sync python scripts/demo/nerede_in_one_file.py
+    HF_HUB_OFFLINE=1 uv run --no-sync python scripts/demo/nerede_in_one_file.py --photo --audio
+"""
+
+import argparse
+import re
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+
+from nerede.audio import AUDIO, RATE, decode, load_clips
+from nerede.embedders import pick_torch_device
+from nerede.index import DATA, INTENT_BOOST, INTENT_MIN_CONFIDENCE, KEYWORD_BOOST, in_intent, load_corpus, load_images
+from nerede.keywords import Keywords, keyword_text, tokens
+from nerede.router import CATEGORIES
+
+
+# Block 1: load the model. Text only is 270M parameters.
+# The vision and audio encoders load only when asked for.
+def load_model(photo=False, audio=False) -> SentenceTransformer:
+    config_kwargs = {}
+    if not photo:
+        config_kwargs["vision_config"] = None
+    if not audio:
+        config_kwargs["audio_config"] = None
+    return SentenceTransformer(
+        "google/embeddinggemma-2",
+        device=pick_torch_device(),
+        config_kwargs=config_kwargs,
+    )
+
+
+# Block 2: task prompts. Queries and documents get different
+# prefixes. Photos and sounds get no prompt at all.
+MEDIA = re.compile(r"<\|(image|video|audio)\|>")  # defuse in text
+
+
+def plain(text: str) -> str:
+    return MEDIA.sub(r"<\1>", text.strip())
+
+
+def query(text: str, task: str = "search result") -> str:
+    return f"task: {task} | query: {plain(text)}"
+
+
+def document(text: str, title: str = "none") -> str:
+    return f"title: {plain(title)} | text: {plain(text)}"
+
+
+# Block 3: embed and L2 normalize. For unit vectors,
+# cosine similarity is a plain dot product: a @ b.
+def normalize(v: np.ndarray) -> np.ndarray:
+    return v / np.linalg.norm(v, axis=-1, keepdims=True)
+
+
+def embed(model: SentenceTransformer, items: list) -> np.ndarray:
+    return normalize(model.encode(items, convert_to_numpy=True))
+
+
+# Block 4: build the index. One row per document in a NumPy matrix.
+def build_index(model: SentenceTransformer):
+    # data/istanbul.jsonl, devfest.jsonl and embeddinggemma.jsonl
+    docs = load_corpus()
+    texts = [document(d["text"], title=d["title"]) for d in docs]
+    return docs, embed(model, texts)
+
+
+# Block 5: search. Matryoshka: keep the first dim values,
+# then normalize again, or the ranking gets worse.
+def truncate(v: np.ndarray, dim: int) -> np.ndarray:
+    return normalize(v[..., :dim])
+
+
+def search(q, docs, vectors, k=3, dim=256, boost=0.0, places=False):
+    scores = truncate(vectors, dim) @ truncate(q, dim) + boost
+    if places:  # only the Istanbul guide, no DevFest or model facts
+        other = [d.get("collection") != "places" for d in docs]
+        scores[other] = -np.inf
+    top = np.argsort(-scores)[:k]
+    return [(float(scores[i]), docs[i]) for i in top]
+
+
+# Block 6: search with a photo, then a photo plus a word.
+def photo_demo(model, docs, vectors):
+    images = load_images()  # one photo per place, in data/images
+    paths = [str(DATA / "images" / i["file"]) for i in images]
+    photos = embed(model, [{"image": p} for p in paths])
+    kunefe = DATA / "query_images" / "kunefe.jpg"  # not in the index
+    q = embed(model, [{"image": str(kunefe)}])[0]
+    show("photo: query_images/kunefe.jpg", search(q, images, photos))
+    galata = photos[[i["id"] for i in images].index("galata-kulesi")]
+    mix = normalize(galata + embed(model, [query("cami")])[0])
+    hits = search(mix, docs, vectors, k=4, places=True)
+    hits = [h for h in hits if h[1]["id"] != "galata-kulesi"]
+    show('photo of Galata Kulesi + "cami"', hits[:3])
+
+
+# Block 7: search with a sound. All clips share one "this is
+# audio" direction, so subtract the mean clip vector first.
+def audio_demo(model, docs, vectors):
+    clips = load_clips()  # data/audio/*.wav, read at 16 kHz mono
+    waves = [decode((AUDIO / c["file"]).read_bytes()) for c in clips]
+    items = [{"array": w, "sampling_rate": RATE} for w in waves]
+    sounds = embed(model, items)
+    centered = normalize(sounds - sounds.mean(axis=0))
+    for clip, v in zip(clips, centered, strict=True):
+        hits = search(v, docs, vectors, k=2, places=True)
+        show(f"sound: {clip['label']}", hits)
+
+
+# Block 8: short queries. For one or two words, a zero-shot
+# router adds an intent boost and BM25 adds a keyword boost.
+def short_boost(model, text, docs, labels, keywords):
+    boost = np.zeros(len(docs), np.float32)
+    if len(tokens(text)) > 2:  # longer queries keep plain vectors
+        return boost
+    scores = labels @ embed(model, [query(text, "classification")])[0]
+    best = int(np.argmax(scores))
+    if scores[best] >= INTENT_MIN_CONFIDENCE:
+        hit = [in_intent(d, list(CATEGORIES)[best]) for d in docs]
+        boost += INTENT_BOOST * np.array(hit, np.float32)
+    bm25 = keywords.scores(text)
+    if bm25.max() > 0:
+        boost += KEYWORD_BOOST * bm25 / bm25.max()
+    return boost
+
+
+# Block 9: run it. The first two questions share no words.
+QUESTIONS = [
+    "nerede balık ekmek yenir?",
+    "best fish sandwich near the bridge",
+    "nerede devfest?",
+    "tatlı",
+]
+
+
+def main(photo: bool, audio: bool) -> None:
+    model = load_model(photo=photo, audio=audio)
+    docs, vectors = build_index(model)
+    topics = [query(c, "classification") for c in CATEGORIES.values()]
+    labels = embed(model, topics)
+    keywords = Keywords([keyword_text(d) for d in docs])
+    for text in QUESTIONS:
+        q = embed(model, [query(text)])[0]
+        boost = short_boost(model, text, docs, labels, keywords)
+        show(text, search(q, docs, vectors, boost=boost))
+    if photo:
+        photo_demo(model, docs, vectors)
+    if audio:
+        audio_demo(model, docs, vectors)
+
+
+def show(title: str, hits: list) -> None:
+    print(title)
+    for score, d in hits:
+        print(f"  {score:.3f}  {d['title']}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Nerede in one file")
+    parser.add_argument("--photo", action="store_true", help="also search with a photo")
+    parser.add_argument("--audio", action="store_true", help="also search with sounds")
+    args = parser.parse_args()
+    main(args.photo, args.audio)
+`;
+// one-file:end
+
+const ONE_LINES = ONE_FILE.replace(/\n+$/, "").split("\n");
+const BLOCK_COLORS = ["#4285f4", "#ea4335", "#fbbc04", "#34a853"];
+
+/* "# Block 3: embed and L2 normalize. ..." starts block 3. A block's lines are [start, end), trailing blanks cut. */
+const BLOCKS = (() => {
+  const heads = [];
+  ONE_LINES.forEach((line, i) => {
+    const m = line.match(/^# Block (\d+): ([^.]+)/);
+    if (m) heads.push({ n: Number(m[1]), title: m[2], start: i });
+  });
+  return heads.map((b, k) => {
+    const next = k + 1 < heads.length ? heads[k + 1].start : ONE_LINES.length;
+    let end = next;
+    while (end > b.start && !ONE_LINES[end - 1].trim()) end -= 1;
+    return { ...b, end, next, color: BLOCK_COLORS[(b.n - 1) % BLOCK_COLORS.length] };
+  });
+})();
+
+function blockSource(n, count = Infinity) {
+  const b = BLOCKS[n - 1];
+  return ONE_LINES.slice(b.start, Math.min(b.end, b.start + count)).join("\n");
+}
+
 const STOPS = [
   {
     time: "00:00",
@@ -104,19 +315,9 @@ const STOPS = [
       "Turkish and English search over <strong>147 docs and 106 photos</strong> with EmbeddingGemma 2.",
       "The two questions below share <strong>0 words</strong>, yet both find the same place first.",
     ],
-    code: {
-      file: "workshop/01_hello_embeddings.py",
-      src: `model = SentenceTransformer(
-    "google/embeddinggemma-2",
-    device=pick_torch_device(),
-    config_kwargs={"vision_config": None, "audio_config": None},
-)
-doc_emb = model.encode(documents, prompt_name="Document")
-query_emb = model.encode(queries, prompt_name="SearchQuery")
-scores = model.similarity(query_emb, doc_emb)`,
-    },
+    code: { block: 9, lines: 19 },
     notes:
-      "Welcome to DevFest Istanbul 2026! Click Music: On for soft ambient Bosphorus chords. Start with our real recorded hook from live.json: 'nerede balik ekmek yenir?' and 'best fish sandwich near the bridge' share zero words, yet cosine similarity is 0.745 and both find Balik ekmek first (0.827 and 0.760)!",
+      "Welcome to DevFest Istanbul 2026! Press M (or click Sound) for short effects and soft Bosphorus chords. Start with our real recorded hook from live.json: 'nerede balik ekmek yenir?' and 'best fish sandwich near the bridge' share zero words, yet cosine similarity is 0.745 and both find Balik ekmek first (0.827 and 0.760)!",
   },
   {
     time: "02:30",
@@ -127,19 +328,7 @@ scores = model.similarity(query_emb, doc_emb)`,
       "A <strong>270M</strong> text encoder reads 100+ languages in an <strong>8,192 token</strong> window.",
       "Attention blends context, then pooling and L2 normalization give one <strong>768d</strong> unit vector.",
     ],
-    code: {
-      file: "nerede/embedders.py",
-      src: `def _normalize(v: np.ndarray) -> np.ndarray:
-    v = np.asarray(v, dtype=np.float32)
-    return v / np.linalg.norm(v, axis=-1, keepdims=True)
-
-# Setting an encoder config to None skips loading it: text-only is 270M params, not 740M.
-config_kwargs = {}
-if "image" not in modalities:
-    config_kwargs["vision_config"] = None
-if "audio" not in modalities:
-    config_kwargs["audio_config"] = None`,
-    },
+    code: { block: 3 },
     notes:
       "Walk onto Galata Bridge. EmbeddingGemma 2 (270M text encoder, 8,192 tokens, 100+ languages) splits text into subword tokens, blends context across layers via self-attention, then mean-pools and L2-normalizes into 768 floats.",
   },
@@ -152,14 +341,7 @@ if "audio" not in modalities:
       "Retrieval is asymmetric: queries and documents get different prefixes, media gets none.",
       "Unit length vectors turn cosine similarity into one dot product, <code>a @ b</code>.",
     ],
-    code: {
-      file: "nerede/prompts.py",
-      src: `def query(text: str, task: str = "search result") -> str:
-    return f"task: {task} | query: {_plain(text)}"
-
-def document(text: str, title: str = "none") -> str:
-    return f"title: {_plain(title)} | text: {_plain(text)}"`,
-    },
+    code: { block: 2 },
     notes:
       "Two practical rules from nerede/prompts.py: retrieval is asymmetric (query prefix vs document prefix), and L2-normalization turns cosine similarity into one dot product (a @ b). Real 768d pairs: Galata Kulesi + Kiz Kulesi 0.847, Ayasofya + Blue Mosque 0.751, Balik ekmek + Simit 0.717, Balik ekmek + Topkapi Palace 0.611.",
   },
@@ -172,14 +354,7 @@ def document(text: str, title: str = "none") -> str:
       "All <strong>147 docs and 106 photos</strong> live in one NumPy matrix.",
       "Morph the vectors from map coordinates into their 256d PCA neighborhoods.",
     ],
-    code: {
-      file: "nerede/index.py",
-      src: `scores = truncate(self.vectors, dim) @ truncate(query_vector, dim)
-if text is not None:
-    scores = scores + self.boosts(text, intent)
-scores[~keep] = -np.inf
-order = np.argsort(-scores)[: min(k, int(keep.sum()))]`,
-    },
+    code: { block: 4 },
     notes:
       "All 147 docs and 106 photos sit in one NumPy matrix in nerede/index.py. Click 'Morph to Meaning' to watch the 253 real EmbeddingGemma 2 vectors fly from Bosphorus geography into semantic neighborhoods!",
   },
@@ -192,15 +367,7 @@ order = np.argsort(-scores)[: min(k, int(keep.sum()))]`,
       "Load only the encoders you need. Every encoder writes into the same 768d space.",
       "Images, audio and video go in raw, with no text prefix. Apache 2.0.",
     ],
-    code: {
-      file: "nerede/embedders.py",
-      src: `config_kwargs = {}
-if "image" not in modalities:
-    config_kwargs["vision_config"] = None
-if "audio" not in modalities:
-    config_kwargs["audio_config"] = None
-self.model = SentenceTransformer(MODEL_ID, device=self.device, config_kwargs=config_kwargs)`,
-    },
+    code: { block: 1 },
     notes:
       "Load only the encoders you need: 270M text, +170M vision (280 tokens/img), +300M audio (16 kHz, 25 tok/s, 5.5 min), or all 740M with video. Every encoder writes to the same 768d sphere, and media takes no text prefix.",
   },
@@ -213,16 +380,7 @@ self.model = SentenceTransformer(MODEL_ID, device=self.device, config_kwargs=con
       "Real clips go in at <strong>16 kHz</strong>, encoded at <strong>25 tokens per second</strong>.",
       "Subtracting the mean clip vector (<code>center=True</code>) brings out what is unique to each sound.",
     ],
-    code: {
-      file: "app/talk.py",
-      src: `def _centered(vector: np.ndarray, bundled: dict) -> np.ndarray:
-    return vector if bundled["mean"] is None else _normalize(vector - bundled["mean"])
-
-vector = bundled["vectors"][preset] if preset else (await run_in_threadpool(_embed_audio, [wave]))[0]
-if center:
-    vector = _centered(vector, bundled)
-places = main.index.search(vector, k=k, dim=dim, collection="places")`,
-    },
+    code: { block: 7 },
     notes:
       "Real CC0/CC-BY clips from data/audio/. Highlight the modality gap insight from app/talk.py: raw audio embeddings cluster tightly around one shared 'this is audio' direction, so subtracting the mean clip vector (center=True) surfaces what is unique to each sound. Keep focus on saz semaisi, tea pour, and tram bell!",
   },
@@ -235,12 +393,7 @@ places = main.index.search(vector, k=k, dim=dim, collection="places")`,
       "27 unseen Istanbul photos score <strong>0.74 top-1</strong> and <strong>0.85 top-3</strong>.",
       "COCO calls simit a donut, yet EmbeddingGemma 2 still ranks <strong>Simit</strong> first.",
     ],
-    code: {
-      file: "app/talk.py",
-      src: `found = await run_in_threadpool(find, image, min_conf, max_boxes)
-detect_ms = _ms(start)
-vectors = await run_in_threadpool(model.embed_images, [image, *(crop(image, d["box"]) for d in found)])`,
-    },
+    code: { block: 6 },
     notes:
       "Unseen photos from data/query_images/ (not in the index, so not circular!): on kediler.jpg the COCO detector finds cat (0.999) and EmbeddingGemma 2 finds Istanbul'un kedileri. On simit.jpg, COCO calls it a 'donut', yet EmbeddingGemma 2 still matches Simit first!",
   },
@@ -253,13 +406,7 @@ vectors = await run_in_threadpool(model.embed_images, [image, *(crop(image, d["b
       "Shipping in <code>app/main.py</code>: add a photo vector and a word vector, then re-normalize.",
       "Galata plus <em>cami</em> lands on Süleymaniye. Ferry plus <em>tren</em> lands on Tünel and Marmaray.",
     ],
-    code: {
-      file: "app/main.py",
-      src: `if q and q.strip():  # photo + words: one query vector, normalize(photo + text)
-    text = (await run_in_threadpool(embedder.embed, [query(q)]))[0]
-    vector = (vector + text) / np.linalg.norm(vector + text)
-places = index.search_by_photo(vector, k=k, dim=dim)`,
-    },
+    code: { block: 6 },
     notes:
       "Shipping in app/main.py: add a photo vector and a word vector at weight 1.0, then re-normalize. Real outputs: Galata + 'cami' lands on Suleymaniye, Rustem Pasa, and Blue Mosque! Ferry + 'tren' lands on Tunel, Golden Horn Metro Bridge, and Marmaray!",
   },
@@ -272,13 +419,7 @@ places = index.search_by_photo(vector, k=k, dim=dim)`,
       "Coarse meaning sits in the first dimensions. <strong>256d keeps 0.97 recall@3</strong> at a third of the size.",
       "Always re-normalize right after slicing, or ranking degrades.",
     ],
-    code: {
-      file: "nerede/index.py",
-      src: `def truncate(vectors: np.ndarray, dim: int) -> np.ndarray:
-    """Matryoshka: keep the first \`dim\` values, then re-normalize (skipping this silently hurts ranking)."""
-    v = vectors[..., :dim]
-    return v / np.linalg.norm(v, axis=-1, keepdims=True)`,
-    },
+    code: { block: 5 },
     notes:
       "Measured on our 72 bilingual queries (docs/en/workshop/3-measure.md): 768d recall@3 is 0.97, 512d is 0.99, 256d stays 0.97 at one-third the storage (1,024 B/doc), and 128d is 0.86. Always re-normalize right after slicing!",
   },
@@ -291,16 +432,7 @@ places = index.search_by_photo(vector, k=k, dim=dim)`,
       "One-word queries score <strong>0.68</strong> precision@5 with plain vectors.",
       "A zero-shot <code>Router</code> and a small BM25 boost lift it to <strong>0.83</strong> (0.86 with LiteRT).",
     ],
-    code: {
-      file: "nerede/router.py",
-      src: `class Router:
-    def route(self, text: str) -> tuple[str, float]:
-        scores = self.vectors @ self.embedder.embed(
-            [classification(text)]
-        )[0]
-        best = int(np.argmax(scores))
-        return self.labels[best], float(scores[best])`,
-    },
+    code: { block: 8 },
     notes:
       "One-word queries drop to 0.68 precision@5 with plain vectors. Zero-shot Router (task: classification) + small BM25 boost for 1 to 2 words lifts precision@5 to 0.83 with PyTorch (0.86 with LiteRT). Try 'manzara', 'bilet', or 'vapur turu'!",
   },
@@ -314,9 +446,12 @@ places = index.search_by_photo(vector, k=k, dim=dim)`,
       "Cosine against PyTorch stays between <strong>0.985 and 1.00</strong> with unchanged recall.",
     ],
     code: {
-      file: "Start the warmed up talk server",
-      src: `scripts/demo/run.sh warm          # sets NEREDE_WARMUP=1
+      block: 3,
+      extra: {
+        file: "Start the warmed up talk server",
+        src: `scripts/demo/run.sh warm          # sets NEREDE_WARMUP=1
 NEREDE_BACKEND=litert uv run uvicorn app.main:app`,
+      },
     },
     notes:
       "Build once with PyTorch; query via OpenVINO GPU (6.6 ms), LiteRT GPU (17 ms), PyTorch CPU (23 ms), Browser WebGPU fp16 (31 ms) or q4 (160 ms, $0 server), or LiteRT CPU container (40 ms, 165 MB int4, 200 MB RAM, 1.1s cold start). Cosine vs PyTorch stays 0.985 to 1.00!",
@@ -333,8 +468,9 @@ NEREDE_BACKEND=litert uv run uvicorn app.main:app`,
     code: {
       file: "Build it today · Apache 2.0",
       src: `git clone https://github.com/onuralpszr/nerede && cd nerede
-uv run workshop/00_setup_check.py
-scripts/demo/run.sh warm`,
+uv run workshop/00_setup_check.py      # once, downloads the model
+${ONE_FILE_RUN}
+${ONE_FILE_RUN} --photo --audio`,
     },
     notes:
       "We arrive at Wyndham Grand Istanbul Levent (19 Dec 2026, direct indoor M2/M6 Levent Metro access). Test a live Turkish or English question, share the Apache 2.0 repo, and play the finale chord!",
@@ -343,11 +479,13 @@ scripts/demo/run.sh warm`,
 
 const COVER_NOTES =
   "Introduce yourself and the plan: a walk across Istanbul in 12 stops, each with a live demo from the Nerede repo. Press Enter to start.";
+const CODE_NOTES =
+  "The whole talk in one file. Each colored block is the code from one slide. Point at the run command and the Copy button, then press Next for the closing.";
 const END_NOTES = "Thank the audience, point to the repo, the docs and the app, then take questions.";
 
 const state = {
-  pos: -1, // -1 cover, 0..11 stops, 12 closing
-  screen: "cover", // "cover" | "stop" | "end"
+  pos: -1, // -1 cover, 0..11 stops, 12 full code, 13 closing
+  screen: "cover", // "cover" | "stop" | "code" | "end"
   stop: 0,
   codeTab: false,
   world: null,
@@ -393,7 +531,7 @@ function escapeHtml(str) {
 function highlightPython(code) {
   const escaped = String(code).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const pattern =
-    /(#[^\n]*|"[^"\n]*"|'[^'\n]*'|\b(?:from|import|def|return|if|for|in|as|class|None|True|False)\b|\b\d+(?:\.\d+)?\b)/g;
+    /(#[^\n]*|"[^"\n]*"|'[^'\n]*'|\b(?:from|import|def|return|if|elif|else|for|while|in|not|and|or|as|with|class|None|True|False)\b|\b\d+(?:\.\d+)?\b)/g;
   return escaped.replace(pattern, (match) => {
     if (match.startsWith("#")) return `<span class="tok-cm">${match}</span>`;
     if (match.startsWith('"') || match.startsWith("'")) return `<span class="tok-str">${match}</span>`;
@@ -412,6 +550,26 @@ function codeBlock(filename, rawCode, id = "codeMain") {
       <pre id="${id}"><code>${highlightPython(rawCode)}</code></pre>
     </div>
   `;
+}
+
+/* A stop's Code tab: one block of the one-file script (or a shell snippet), plus an optional second snippet. */
+function stopCode(i) {
+  const c = STOPS[i].code;
+  if (!c.block) return codeBlock(c.file, c.src);
+  const b = BLOCKS[c.block - 1];
+  const part = c.lines && c.lines < b.end - b.start ? `First ${c.lines} lines of block ${b.n}` : `Block ${b.n}`;
+  return `
+    <div class="code-card block-card" style="--bc:${b.color}">
+      <div class="code-head">
+        <span class="code-label" title="${part}: ${escapeHtml(b.title)}"><span class="block-tag">Block ${b.n} of ${BLOCKS.length}</span> · ${escapeHtml(ONE_FILE_PATH)}</span>
+        <span class="code-actions">
+          <button class="copy-btn" data-goto-block="${b.n}" type="button" title="Show this block in the full file">Full code</button>
+          <button class="copy-btn" data-copy="codeMain" type="button">Copy</button>
+        </span>
+      </div>
+      <pre id="codeMain"><code>${highlightPython(blockSource(b.n, c.lines))}</code></pre>
+    </div>
+    ${c.extra ? codeBlock(c.extra.file, c.extra.src, "codeExtra") : ""}`;
 }
 
 /* Real Istanbul photo with the server path first and the repo path as fallback. */
@@ -536,14 +694,18 @@ function buildMetroRail() {
     dot.addEventListener("click", () => goToStop(i));
     rail.appendChild(dot);
   });
-  rail.appendChild(cap(STOPS.length, "End", "Thank you"));
+  rail.appendChild(cap(CODE_POS, "Code", "The full code in one file"));
+  rail.appendChild(cap(END_POS, "End", "Thank you"));
 }
 
+const CODE_POS = STOPS.length;
+const END_POS = STOPS.length + 1;
+
 function goToStop(idx, instant = false) {
-  const pos = Math.max(-1, Math.min(STOPS.length, idx));
+  const pos = Math.max(-1, Math.min(END_POS, idx));
   const prevStop = state.screen === "stop" ? state.stop : null;
   state.pos = pos;
-  state.screen = pos < 0 ? "cover" : pos >= STOPS.length ? "end" : "stop";
+  state.screen = pos < 0 ? "cover" : pos === CODE_POS ? "code" : pos === END_POS ? "end" : "stop";
   const camIdx = Math.max(0, Math.min(STOPS.length - 1, pos));
   state.stop = camIdx;
   if (prevStop !== camIdx || state.screen !== "stop") state.codeTab = false;
@@ -556,7 +718,9 @@ function goToStop(idx, instant = false) {
 
   document.body.classList.toggle("on-cover", state.screen === "cover");
   document.body.classList.toggle("on-end", state.screen === "end");
+  document.body.classList.toggle("on-code", state.screen === "code");
   document.body.classList.toggle("on-stop", state.screen === "stop");
+  if (state.screen !== "stop") document.body.classList.remove("code-open");
 
   if ($("mobileCounter")) {
     $("mobileCounter").textContent =
@@ -564,11 +728,14 @@ function goToStop(idx, instant = false) {
         ? "Start"
         : state.screen === "end"
           ? "End"
-          : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
+          : state.screen === "code"
+            ? "Code"
+            : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
   }
   $("btnPrev").disabled = pos <= -1;
-  $("btnNext").disabled = pos >= STOPS.length;
-  $("nextLabel").textContent = state.screen === "cover" ? "Start" : pos === STOPS.length - 1 ? "Finish" : "Next";
+  $("btnNext").disabled = pos >= END_POS;
+  $("nextLabel").textContent =
+    state.screen === "cover" ? "Start" : pos === STOPS.length - 1 ? "Full code" : pos === CODE_POS ? "Finish" : "Next";
 
   document.querySelectorAll("#metroRail [data-pos]").forEach((el) => {
     const p = Number(el.dataset.pos);
@@ -583,11 +750,13 @@ function goToStop(idx, instant = false) {
     $("storyCard").dataset.stop = "";
     renderStopCard(camIdx);
   } else {
-    $("notesTitle").textContent = state.screen === "cover" ? "Cover" : "Closing";
-    $("notesText").textContent = state.screen === "cover" ? COVER_NOTES : END_NOTES;
+    const titles = { cover: "Cover", code: "Full code", end: "Closing" };
+    const notes = { cover: COVER_NOTES, code: CODE_NOTES, end: END_NOTES };
+    $("notesTitle").textContent = titles[state.screen];
+    $("notesText").textContent = notes[state.screen];
     renderScreen(state.screen);
   }
-  const hash = state.screen === "cover" ? "#start" : state.screen === "end" ? "#end" : `#${camIdx + 1}`;
+  const hash = state.screen === "stop" ? `#${camIdx + 1}` : state.screen === "cover" ? "#start" : `#${state.screen}`;
   window.history.replaceState(null, "", hash);
 
   if (state.screen === "stop" && camIdx === 10 && state.world) {
@@ -618,11 +787,16 @@ function renderScreen(kind) {
             <span class="gdg-dots" aria-hidden="true"><span style="background:#4285f4"></span><span style="background:#ea4335"></span><span style="background:#fbbc04"></span><span style="background:#34a853"></span></span>
             GDG DevFest İstanbul 2026
           </div>
-          <h1 class="cover-title"><span class="brace">{</span> Nerede<span class="qmark">?</span> <span class="brace">}</span></h1>
-          <p class="cover-sub">Semantic search for Istanbul with EmbeddingGemma 2</p>
+          <h1 class="cover-title">One Model, Three Runtimes: Build and Ship Multilingual Search with EmbeddingGemma 2</h1>
+          <p class="cover-sub"><span class="brace">{</span> Nerede<span class="qmark">?</span> <span class="brace">}</span> Semantic search for Istanbul</p>
+          <div class="session-tags"><span>AI &amp; ML</span><span>30 minutes</span><span>English and Türkçe</span></div>
           <div class="cover-meta">
-            <div class="speaker">Onuralp SEZER</div>
-            <div class="when">19 December 2026 · Wyndham Grand İstanbul Levent</div>
+            ${SPEAKER_AVATAR}
+            <div class="speaker-text">
+              <div class="speaker">${SPEAKER.name}</div>
+              <div class="role">${SPEAKER.role}</div>
+              <div class="when">19 December 2026 · Wyndham Grand İstanbul Levent</div>
+            </div>
           </div>
           <div class="cover-actions">
             <button class="btn blue lg" id="btnCoverStart" type="button">Start the walk</button>
@@ -632,6 +806,8 @@ function renderScreen(kind) {
         </div>
       </div>`;
     $("btnCoverStart").addEventListener("click", () => goToStop(0));
+  } else if (kind === "code") {
+    renderCodeScreen(el);
   } else {
     el.innerHTML = `
       <div class="screen-card">
@@ -651,16 +827,108 @@ function renderScreen(kind) {
             <a class="link-tile" href="https://onuralpszr.github.io/nerede/en/" target="_blank" rel="noopener"><small>Docs and workshop</small><strong>onuralpszr.github.io/<wbr />nerede</strong></a>
             <a class="link-tile" href="/" target="_blank" rel="noopener"><small>Try the app</small><strong>Open / on this server</strong></a>
           </div>
+          <div class="end-speaker">
+            ${SPEAKER_AVATAR}
+            <div class="speaker-text">
+              <div class="speaker">${SPEAKER.name}</div>
+              <div class="role">${SPEAKER.role}</div>
+            </div>
+            <div class="social">
+              ${SPEAKER.links.map((l) => `<a class="social-link" href="https://${l.url}" target="_blank" rel="noopener"><small>${l.label}</small><span>${l.url}</span></a>`).join("")}
+            </div>
+          </div>
           <div class="cover-actions">
             <button class="btn yellow" id="btnEndFinale" type="button">Play the finale</button>
-            <button class="btn" id="btnEndBack" type="button">Back to slide 12</button>
+            <button class="btn" id="btnEndBack" type="button">Back to the full code</button>
           </div>
           <div class="credit-line">${stripCredits(END_PHOTOS)}</div>
         </div>
       </div>`;
     $("btnEndFinale").addEventListener("click", () => window.IstanbulAudio.playFinale());
-    $("btnEndBack").addEventListener("click", () => goToStop(STOPS.length - 1));
+    $("btnEndBack").addEventListener("click", () => goToStop(CODE_POS));
   }
+}
+
+/* ---------- Full code screen: the one-file script with its blocks in the stops' colors ---------- */
+function codeLines(from, to, docState) {
+  let html = "";
+  for (let i = from; i < to; i += 1) {
+    const line = ONE_LINES[i];
+    const quotes = (line.match(/"""/g) || []).length;
+    let body;
+    if (docState.inDoc || quotes) {
+      body = `<span class="tok-cm">${escapeHtml(line)}</span>`;
+      if (quotes % 2 === 1) docState.inDoc = !docState.inDoc;
+    } else {
+      body = highlightPython(line);
+    }
+    html += `<span class="cl"><span class="ln">${i + 1}</span><span class="lc">${body || " "}</span></span>`;
+  }
+  return html;
+}
+
+function renderCodeScreen(el) {
+  const docState = { inDoc: false };
+  const slidesFor = (n) => STOPS.map((s, i) => (s.code.block === n ? i + 1 : null)).filter((x) => x != null);
+  const first = BLOCKS[0]?.start ?? ONE_LINES.length;
+  const sections = [
+    `<section class="cs-block cs-pre"><pre class="cs-code">${codeLines(0, first, docState)}</pre></section>`,
+    ...BLOCKS.map((b) => {
+      const slides = slidesFor(b.n);
+      const tag = slides.length ? `Slide${slides.length > 1 ? "s" : ""} ${slides.join(" and ")}` : "";
+      return `
+        <section class="cs-block" id="blk${b.n}" style="--bc:${b.color}">
+          <div class="cs-head"><span class="block-tag">Block ${b.n}</span><strong>${escapeHtml(b.title)}</strong><span class="cs-slides">${tag}</span></div>
+          <pre class="cs-code">${codeLines(b.start, b.next, docState)}</pre>
+        </section>`;
+    }),
+  ];
+  el.innerHTML = `
+    <div class="screen-card code-screen">
+      <div class="cs-top">
+        <div class="cs-title">
+          <div class="screen-event">The full code · ${BLOCKS.length} blocks · ${ONE_LINES.length} lines</div>
+          <h1 class="end-title">Nerede in one file</h1>
+        </div>
+        <button class="btn blue" id="btnCopyAll" type="button">Copy the file</button>
+      </div>
+      <div class="cs-run">
+        <span>Run it from the repository root. It works offline once the model is in the Hugging Face cache.</span>
+        <code>${escapeHtml(ONE_FILE_RUN)}</code>
+        <span>Add <code>--photo</code> to search with a photo and <code>--audio</code> to search with sounds.</span>
+      </div>
+      <nav class="cs-chips" aria-label="Blocks">
+        ${BLOCKS.map((b) => `<button class="cs-chip" data-blk="${b.n}" type="button" style="--bc:${b.color}"><span>${b.n}</span>${escapeHtml(b.title)}</button>`).join("")}
+      </nav>
+      <div class="cs-scroll" id="csScroll" tabindex="0" aria-label="${escapeHtml(ONE_FILE_PATH)}">${sections.join("")}</div>
+    </div>`;
+  $("btnCopyAll").addEventListener("click", async (e) => {
+    const btn = e.currentTarget;
+    try {
+      await navigator.clipboard.writeText(`${ONE_FILE.replace(/\n+$/, "")}\n`);
+      btn.textContent = "Copied";
+    } catch {
+      btn.textContent = "Select the text";
+    }
+    setTimeout(() => {
+      btn.textContent = "Copy the file";
+    }, 1400);
+  });
+  el.querySelectorAll("[data-blk]").forEach((chip) => {
+    chip.addEventListener("click", () => scrollToBlock(Number(chip.dataset.blk)));
+  });
+}
+
+function scrollToBlock(n) {
+  const box = $("csScroll");
+  const target = $(`blk${n}`);
+  if (box && target) box.scrollTo({ top: target.offsetTop - box.offsetTop - 4 });
+}
+
+/* From a stop's Code tab: open the full file at that block. */
+function openFullCode(n) {
+  goToStop(CODE_POS);
+  if (n) setTimeout(() => scrollToBlock(n), 60);
 }
 
 /* ---------- Slide Shell: photo header, kicker, title, bullets, demo and code tabs ---------- */
@@ -736,10 +1004,13 @@ function renderStopCard(i) {
   $("tabCode").setAttribute("aria-selected", String(state.codeTab));
 
   const demo = DEMOS[i]();
+  document.body.classList.toggle("code-open", state.codeTab);
   if (state.codeTab) {
-    const s = STOPS[i];
-    pane.innerHTML = codeBlock(s.code.file, s.code.src);
+    pane.innerHTML = stopCode(i);
     $("demoSrc").innerHTML = "";
+    pane.querySelectorAll("[data-goto-block]").forEach((btn) => {
+      btn.addEventListener("click", () => openFullCode(Number(btn.dataset.gotoBlock)));
+    });
   } else {
     pane.innerHTML = demo.html;
     $("demoSrc").innerHTML =
@@ -1254,17 +1525,17 @@ async function triggerSoundPad(id) {
   state.activeSound = id;
   const meta = AUDIO_META[id] || AUDIO_META.fasil;
 
-  if (state.serverState === "live" && state.apiCaps.audio && !window.IstanbulAudio.muted) {
-    try {
-      if (state.activeAudioEl) state.activeAudioEl.pause();
-      state.activeAudioEl = new Audio(`/audio/${id}.wav`);
-      state.activeAudioEl.volume = 0.65;
-      state.activeAudioEl.play().catch(() => window.IstanbulAudio.playIstanbulSound(id === "marti" ? "vapur" : id));
-    } catch {
-      window.IstanbulAudio.playIstanbulSound(id === "marti" ? "vapur" : id);
-    }
+  /* A click on a clip always plays the real recording (served from /audio/ by the app), whatever the Sound switch
+     says: the speaker asked for it. Without the server it falls back to a synthesized sketch, which only plays
+     when Sound is on. */
+  const sketch = () => window.IstanbulAudio.playIstanbulSound(id === "marti" ? "vapur" : id);
+  if (state.serverState === "live") {
+    if (state.activeAudioEl) state.activeAudioEl.pause();
+    state.activeAudioEl = new Audio(`/audio/${id}.wav`);
+    state.activeAudioEl.volume = 0.65;
+    state.activeAudioEl.play().catch(sketch);
   } else {
-    window.IstanbulAudio.playIstanbulSound(id === "marti" ? "vapur" : id);
+    sketch();
   }
 
   state.world?.emitFerrySoundRipple(meta.color);
@@ -1590,19 +1861,12 @@ async function init() {
     e.currentTarget.textContent = state.labelsOn ? "Labels: On" : "Labels: Off";
   });
   $("btnTimer")?.addEventListener("click", toggleTimer);
-  $("btnAmbient")?.addEventListener("click", (e) => {
-    const on = window.IstanbulAudio.toggleAmbient();
-    e.currentTarget.textContent = on ? "Music: On" : "Music: Off";
-    e.currentTarget.classList.toggle("green", on);
-  });
   $("btnSound").addEventListener("click", (e) => {
-    const muted = window.IstanbulAudio.toggleMute();
-    e.currentTarget.textContent = muted ? "SFX: Off" : "SFX: On";
-    e.currentTarget.classList.toggle("sky", !muted);
-    if (muted && $("btnAmbient")) {
-      $("btnAmbient").textContent = "Music: Off";
-      $("btnAmbient").classList.remove("green");
-    }
+    const on = window.IstanbulAudio.toggleSound();
+    const btn = e.currentTarget;
+    btn.textContent = on ? "Sound: On" : "Sound: Off";
+    btn.classList.toggle("sky", on);
+    btn.setAttribute("aria-pressed", String(on));
   });
   $("btnNotes").addEventListener("click", (e) => {
     const open = $("notesCard").classList.toggle("open");
@@ -1631,16 +1895,14 @@ async function init() {
     } else if (k === "Home") {
       goToStop(-1);
     } else if (k === "End") {
-      goToStop(STOPS.length);
+      goToStop(END_POS);
     } else if (k === "l" || k === "L") {
       $("btnLabels")?.click();
-    } else if (k === "b" || k === "B") {
-      $("btnAmbient")?.click();
     } else if (k === "h" || k === "H") {
       $("btnToggleHud").click();
     } else if (k === "n" || k === "N") {
       $("btnNotes").click();
-    } else if (k === "m" || k === "M") {
+    } else if (k === "m" || k === "M" || k === "b" || k === "B") {
       $("btnSound").click();
     } else if (k === "f" || k === "F") {
       $("btnFull")?.click();
@@ -1656,7 +1918,8 @@ async function init() {
 
   const hash = window.location.hash.replace("#", "");
   const hashStop = Number(hash);
-  if (hash === "end") goToStop(STOPS.length, true);
+  if (hash === "end") goToStop(END_POS, true);
+  else if (hash === "code") goToStop(CODE_POS, true);
   else if (hash && hashStop >= 1 && hashStop <= STOPS.length) goToStop(hashStop - 1, true);
   else goToStop(-1, true);
   pollHealth();

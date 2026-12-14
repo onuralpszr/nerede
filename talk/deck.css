@@ -87,6 +87,21 @@ code {
   white-space: nowrap;
 }
 
+/* no ligatures in code: "->" and "|>" stay as typed */
+code,
+pre,
+.cs-code {
+  font-variant-ligatures: none;
+}
+
+pre code {
+  font-size: inherit;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  white-space: inherit;
+}
+
 /* ---------- Full-viewport 3D canvas ---------- */
 #worldCanvas {
   position: fixed;
@@ -347,6 +362,8 @@ code {
 
 body.on-cover .story-panel,
 body.on-end .story-panel,
+body.on-code .story-panel,
+body.on-code .ann-layer,
 body.on-stop .stage-screen {
   display: none;
 }
@@ -617,6 +634,52 @@ body.hud-hidden .stage-screen {
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+/* a block of scripts/demo/nerede_in_one_file.py, in its block color */
+.block-card {
+  border-left: 6px solid var(--bc, var(--sky));
+}
+
+.code-label {
+  min-width: 0;
+}
+
+.block-card .code-head {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.code-actions {
+  display: flex;
+  gap: 6px;
+  flex: none;
+}
+
+.block-tag {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: var(--pill);
+  background: var(--bc, var(--sky));
+  color: var(--ink);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+/* Code tab open on a desktop: a wider card and a short photo, so a whole block fits without wrapping */
+@media (min-width: 761px) {
+  body.code-open .story-panel {
+    width: min(clamp(600px, 46vw, 980px), calc(100vw - 2 * var(--edge)));
+  }
+  body.code-open .slide-photo {
+    flex-basis: clamp(48px, 7vh, 96px);
+    min-height: 48px;
+  }
+  body.code-open .code-card pre {
+    font-size: clamp(13px, 0.86vw, 17px);
+    line-height: 1.38;
+    padding: 8px 14px;
+  }
 }
 
 .tok-kw {
@@ -1366,26 +1429,110 @@ body.hud-hidden .stage-screen {
 
 .cover-title {
   margin: 0;
-  font-size: clamp(56px, 5.4vw, 108px);
-  line-height: 0.95;
+  font-size: clamp(36px, 2.9vw, 58px);
+  line-height: 1.04;
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .cover-sub {
   margin: 0;
-  font-size: clamp(24px, 2vw, 40px);
+  font-size: clamp(20px, 1.6vw, 32px);
   line-height: 1.15;
   font-weight: 600;
   text-wrap: balance;
 }
 
-.cover-meta {
+.session-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.session-tags span {
+  padding: 3px 12px;
+  border-radius: var(--pill);
+  background: var(--tint);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.cover-meta,
+.end-speaker {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1vw, 18px);
+}
+
+.avatar {
+  flex: none;
+  width: clamp(64px, 5vw, 96px);
+  height: clamp(64px, 5vw, 96px);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 6px var(--g-yellow);
+}
+
+.speaker-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-left: 16px;
-  border-left: 4px solid var(--g-yellow);
+  gap: 2px;
+  min-width: 0;
+}
+
+.role {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.end-speaker .avatar {
+  width: 48px;
+  height: 48px;
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--g-yellow);
+}
+
+.end-speaker .speaker {
+  font-size: var(--fs-ui);
+}
+
+.end-speaker .role {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.social-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--pill);
+  background: var(--surface);
+  color: var(--sea);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.social-link small {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.social-link:hover {
+  background: var(--sky-soft);
 }
 
 .speaker {
@@ -1680,6 +1827,161 @@ body.hud-hidden:not(.walked) .walk-hint {
   text-align: center;
 }
 
+/* ---------- Full code screen ---------- */
+body.on-code .stage-screen {
+  width: min(1500px, calc(100vw - 2 * var(--edge)));
+}
+
+.code-screen {
+  height: 100%;
+  overflow: hidden;
+}
+
+.cs-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(16px, 2.4vh, 28px) clamp(20px, 2vw, 40px) 10px;
+  flex: none;
+}
+
+.cs-title {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-run {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0 clamp(20px, 2vw, 40px) 10px;
+  font-size: var(--fs-ui);
+  color: var(--muted);
+  flex: none;
+}
+
+.cs-run code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  color: var(--ink);
+  background: var(--tint);
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+
+.cs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 clamp(20px, 2vw, 40px) 12px;
+  flex: none;
+}
+
+.cs-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  border: 1px solid var(--hair);
+  border-radius: var(--pill);
+  background: var(--surface);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-chip span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bc);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-weight: 800;
+}
+
+.cs-chip:hover {
+  border-color: var(--bc);
+}
+
+/* the one place in the deck that scrolls */
+.cs-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 0 clamp(12px, 1.2vw, 24px) clamp(12px, 1.2vw, 24px);
+  border-radius: var(--r-md);
+  background: #0f1b33;
+  color: #edf3ff;
+  scrollbar-color: rgba(237, 243, 255, 0.35) transparent;
+}
+
+.cs-block {
+  border-left: 6px solid var(--bc, #2a3b5e);
+}
+
+.cs-block + .cs-block {
+  border-top: 1px solid rgba(237, 243, 255, 0.08);
+}
+
+.cs-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #172747;
+  color: #edf3ff;
+  font-size: var(--fs-ui);
+}
+
+.cs-head .block-tag {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+}
+
+.cs-slides {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  color: var(--sky);
+}
+
+.cs-code {
+  margin: 0;
+  padding: 8px 0 10px;
+  font-family: var(--mono);
+  font-size: clamp(15px, 1vw, 19px);
+  line-height: 1.5;
+}
+
+.cl {
+  display: grid;
+  grid-template-columns: 3.6em 1fr;
+}
+
+.ln {
+  padding-right: 1em;
+  text-align: right;
+  color: #6b7fa6;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lc {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-right: 16px;
+}
+
 /* ---------- Short desktop screens: keep everything on one card ---------- */
 @media (min-width: 761px) and (max-height: 800px) {
   :root {
@@ -1922,7 +2224,18 @@ body.hud-hidden:not(.walked) .walk-hint {
     height: 84px;
   }
   body.on-end .screen-strip {
-    height: 64px;
+    display: none;
+  }
+  body.on-end .link-tile small {
+    display: none;
+  }
+  body.on-end .link-tile {
+    min-height: 40px;
+    justify-content: center;
+  }
+  .end-speaker .avatar {
+    width: 40px;
+    height: 40px;
   }
   .screen-strip figcaption {
     display: none;
@@ -1932,7 +2245,71 @@ body.hud-hidden:not(.walked) .walk-hint {
     padding: 18px 18px 16px;
   }
   .cover-title {
-    font-size: 44px;
+    font-size: 26px;
+  }
+  .avatar {
+    width: 56px;
+    height: 56px;
+  }
+  .role {
+    font-size: 13px;
+  }
+  .session-tags span {
+    font-size: 12px;
+  }
+  .end-speaker {
+    flex-wrap: wrap;
+  }
+  .social {
+    margin-left: 0;
+  }
+  .social-link span {
+    display: none;
+  }
+  .social-link small {
+    color: var(--sea);
+    font-weight: 700;
+  }
+  .social-link {
+    min-height: 40px;
+    align-items: center;
+  }
+  .block-card {
+    border-left-width: 4px;
+  }
+  .block-card pre {
+    font-size: 12px;
+  }
+  .cs-top {
+    padding: 14px 16px 8px;
+    align-items: center;
+  }
+  .cs-run {
+    margin: 0 16px 8px;
+    font-size: 13px;
+  }
+  .cs-run > span {
+    display: none;
+  }
+  .cs-run code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .cs-chips {
+    display: none;
+  }
+  .cs-scroll {
+    margin: 0 8px 8px;
+  }
+  .cs-code {
+    font-size: 12px;
+  }
+  .cl {
+    grid-template-columns: 2.8em 1fr;
+  }
+  .cs-head {
+    font-size: 14px;
+    padding: 6px 10px;
   }
   .cover-sub {
     font-size: 21px;

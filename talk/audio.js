@@ -1,9 +1,11 @@
-/* Musical Web Audio synthesizer for the Nerede 30-minute Istanbul presentation. */
+/* Musical Web Audio synthesizer for the Nerede 30-minute Istanbul presentation.
+   One switch: sound on plays the short effects and a soft chord bed, sound off is silence. Off until the speaker
+   turns it on, since browsers block audio before the first click anyway. */
 
 class IstanbulAudioEngine {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    this.muted = true;
     this.analyser = null;
     this.master = null;
     this.ambientOn = false;
@@ -31,33 +33,37 @@ class IstanbulAudioEngine {
     return this.ctx;
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
-    if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(this.muted ? 0 : 0.34, this.ctx.currentTime, 0.04);
-    }
-    if (this.muted && this.ambientOn) {
+  /* Turn every sound on or off. On starts the soft chord bed too. Returns true when sound is on. */
+  setSound(on) {
+    this.muted = !on;
+    if (on) {
+      const ctx = this.ensure();
+      if (!ctx) {
+        this.muted = true;
+        return false;
+      }
+      this.master.gain.setTargetAtTime(0.34, ctx.currentTime, 0.04);
+      this.startAmbient();
+    } else {
       this.stopAmbient();
+      if (this.master && this.ctx) this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
     }
-    return this.muted;
+    return on;
+  }
+
+  toggleSound() {
+    return this.setSound(this.muted);
   }
 
   setMood(mood) {
     this.mood = mood || "morning";
   }
 
-  toggleAmbient() {
-    if (this.ambientOn) {
-      this.stopAmbient();
-      return false;
-    }
-    if (this.muted) this.toggleMute();
-    const ctx = this.ensure();
-    if (!ctx) return false;
+  startAmbient() {
+    if (this.ambientOn) return;
     this.ambientOn = true;
     this.playAmbientPulse();
     this.ambientTimer = setInterval(() => this.playAmbientPulse(), 3200);
-    return true;
   }
 
   stopAmbient() {

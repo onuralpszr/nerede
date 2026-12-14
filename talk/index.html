@@ -91,16 +91,21 @@
         </button>
       </div>
 
-      <div class="metro-rail" id="metroRail" role="tablist" aria-label="Cover, 12 stops and closing"></div>
+      <div class="metro-rail" id="metroRail" role="tablist" aria-label="Cover, 12 stops, full code and closing"></div>
 
       <div class="metro-controls">
         <button class="btn hide-sm" id="btnTimer" type="button" title="Start or pause 30-minute stage timer">
           30:00
         </button>
-        <button class="btn hide-sm" id="btnAmbient" type="button" title="Toggle gentle background music (B)">
-          Music: Off
+        <button
+          class="btn hide-sm"
+          id="btnSound"
+          type="button"
+          aria-pressed="false"
+          title="Sound on or off (M). On plays short effects and soft background chords. The real recordings on slide 6 play whenever you click a clip, even with sound off."
+        >
+          Sound: Off
         </button>
-        <button class="btn sky hide-sm" id="btnSound" type="button" title="Toggle audio effects (M)">SFX: On</button>
         <button class="btn" id="btnNotes" type="button" title="Speaker notes (N)">Notes</button>
         <button class="btn hide-sm" id="btnFull" type="button" title="Fullscreen (F)">Full</button>
       </div>
