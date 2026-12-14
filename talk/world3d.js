@@ -289,14 +289,18 @@ const B15 = SITE.bridge15;
 const RACE_X0 = -B15.half + 3;
 const RACE_X1 = B15.half - 3;
 
+// Pins over the 3D scene. desc is the popup text; stops lists the camera stops where the pin is in view.
+const ROLE_INDEXED = "Indexed in data/istanbul.jsonl (TR + EN)";
+const atTop = ([x, z], h) => [x, terrainHeight(x, z) + h, z];
+
 export const LANDMARK_ANNOTATIONS = [
   {
     id: "eminonu",
     name: "Eminönü Pier & Simit Cart",
     sub: "Fatih · Street Food & Balık Ekmek",
-    desc: "Historic Golden Horn waterfront where grilled fish sandwiches (balık ekmek) and sesame simit inspire our bilingual cross-lingual search hook.",
+    desc: "Eminönü is the busy waterfront at the mouth of the Golden Horn, where commuter ferries leave for the Asian shore. Boats moored at the quay grill mackerel for balık ekmek, and simit carts sell sesame bread rings.",
     talkRole: "Slide 01 · Cross-lingual query hook (TR + EN)",
-    pos: [SITE.cart[0], terrainHeight(...SITE.cart) + 3.6, SITE.cart[1]],
+    pos: atTop(SITE.cart, 6.2),
     stopId: 0,
     color: "#EA4335",
     stops: [0],
@@ -305,8 +309,8 @@ export const LANDMARK_ANNOTATIONS = [
   {
     id: "galata-bridge",
     name: "Galata Bridge",
-    sub: "Golden Horn · Two-Tier Bridge & Fishermen",
-    desc: "Spans the Golden Horn linking Eminönü and Karaköy with waterfront restaurants below and tram/pedestrians above.",
+    sub: "Golden Horn · Two-Level Bridge & Fishermen",
+    desc: "The bridge links Eminönü and Karaköy across the Golden Horn. The current bridge opened in 1994; fishermen line the upper rails, and fish restaurants fill the lower level.",
     talkRole: "Slide 02 · Tokens, Self-Attention & Mean Pooling",
     pos: [SITE.bridgeX, 5.2, 18.0],
     stopId: 1,
@@ -316,31 +320,86 @@ export const LANDMARK_ANNOTATIONS = [
   },
   {
     id: "suleymaniye",
-    name: "Süleymaniye & Historic Peninsula",
-    sub: "Fatih · 16th-Century Ottoman Skyline",
-    desc: "Mimar Sinan's cascading domes and four minarets crowning Istanbul's Third Hill, a top hit in our history and fasil audio clusters.",
-    talkRole: "Indexed in data/istanbul.jsonl (TR + EN)",
+    name: "Süleymaniye Mosque",
+    sub: "Fatih · Mimar Sinan · Completed 1557",
+    desc: "Mimar Sinan built it for Suleiman the Magnificent, and it was completed in 1557. It crowns the Third Hill with four minarets above the Golden Horn.",
+    talkRole: ROLE_INDEXED,
     pos: [SITE.suleymaniye[0], SULEYMANIYE_TOP + 9.0, SITE.suleymaniye[1]],
     stopId: 0,
     color: "#FBBC04",
     stops: [0, 1, 6],
   },
   {
-    id: "sultanahmet",
-    name: "Hagia Sophia & Blue Mosque",
-    sub: "Sultanahmet · Six Minarets & a 1,500-Year Dome",
-    desc: "Hagia Sophia's buttressed dome faces Sultan Ahmed Mosque, the only one in the city with six minarets, across Sultanahmet Square.",
-    talkRole: "Indexed in data/istanbul.jsonl (TR + EN)",
-    pos: [SITE.hagiaSophia[0] - 8, terrainHeight(...SITE.hagiaSophia) + 22, SITE.hagiaSophia[1] + 14],
-    stopId: 2,
+    id: "hagia-sophia",
+    name: "Hagia Sophia (Ayasofya)",
+    sub: "Sultanahmet · Completed 537",
+    desc: "Completed in 537 under Emperor Justinian I as the city's cathedral. It became a mosque in 1453, a museum in 1934 and a mosque again in 2020.",
+    talkRole: ROLE_INDEXED,
+    pos: atTop(SITE.hagiaSophia, 16.5),
+    stopId: 3,
     color: "#EA4335",
+    stops: [3],
+  },
+  {
+    id: "sultan-ahmed",
+    name: "Sultan Ahmed Mosque",
+    sub: "Sultanahmet · The Blue Mosque · Six Minarets",
+    desc: "Built between 1609 and 1616 for Sultan Ahmed I. It has six minarets, and the blue İznik tiles inside give it the name Blue Mosque.",
+    talkRole: ROLE_INDEXED,
+    pos: atTop(SITE.sultanAhmed, 18.0),
+    stopId: 6,
+    color: "#4285F4",
+    stops: [6],
+  },
+  {
+    id: "topkapi",
+    name: "Topkapı Palace",
+    sub: "Sarayburnu · Ottoman Palace",
+    desc: "Construction began in 1459 under Mehmed II, and it was the main residence of the Ottoman sultans until the mid-19th century. It has been a museum since 1924.",
+    talkRole: ROLE_INDEXED,
+    pos: atTop([-12, 52], 13.5),
+    stopId: 3,
+    color: "#34A853",
+    stops: [3],
+  },
+  {
+    id: "yeni-cami",
+    name: "Yeni Cami (New Mosque)",
+    sub: "Eminönü · Completed 1665",
+    desc: "Begun in 1597 by Safiye Sultan and finished in 1665 under Turhan Hatice Sultan. Its courtyard opens onto the Eminönü square by the Golden Horn.",
+    talkRole: ROLE_INDEXED,
+    pos: atTop(SITE.yeniCami, 14.5),
+    stopId: 0,
+    color: "#34A853",
+    stops: [0],
+  },
+  {
+    id: "spice-bazaar",
+    name: "Spice Bazaar (Mısır Çarşısı)",
+    sub: "Eminönü · Covered Market",
+    desc: "Built in the 1660s as part of the Yeni Cami complex, and its shop rents helped pay for the mosque. It is also called the Egyptian Bazaar and still sells spices, dried fruit and Turkish delight.",
+    talkRole: ROLE_INDEXED,
+    pos: atTop(SITE.spice, 6.5),
+    stopId: 0,
+    color: "#F9AB00",
+    stops: [0],
+  },
+  {
+    id: "grand-bazaar",
+    name: "Grand Bazaar (Kapalıçarşı)",
+    sub: "Beyazıt · Covered Market since the 1450s",
+    desc: "Construction began in 1455 under Mehmed II, soon after the conquest of the city. It is one of the oldest and largest covered markets in the world, with more than 60 covered streets.",
+    talkRole: ROLE_INDEXED,
+    pos: atTop(SITE.bazaar, 6.0),
+    stopId: 3,
+    color: "#F9AB00",
     stops: [3],
   },
   {
     id: "vapur",
     name: "Şehir Hatları Vapur Ferry",
     sub: "Bosphorus · Europe to Asia Crossing",
-    desc: "Iconic white Istanbul commuter ferry with yellow funnel and tea service. Its horn and gulls are real audio presets in data/audio/.",
+    desc: "City Lines (Şehir Hatları) ferries carry commuters across the Bosphorus between Europe and Asia, and tea is sold on board. The horn and gull sounds in this talk come from the clips in data/audio/.",
     talkRole: "Slide 06 · Audio Embeddings & Modality Gap",
     pos: [30.0, 6.2, 6.0],
     stopId: 5,
@@ -353,7 +412,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "kiz-kulesi",
     name: "Kız Kulesi (Maiden's Tower)",
     sub: "Üsküdar · Bosphorus Islet Lighthouse",
-    desc: "Medieval watchtower and lighthouse perched on a tiny rocky shoal off Salacak, scoring 0.847 cosine similarity with Galata Kulesi.",
+    desc: "A tower has stood on this small islet off Üsküdar since Byzantine times. The present building is largely an 18th-century rebuild and has long served as a lighthouse.",
     talkRole: "Slide 03 · Closest tower neighbor in 768d space",
     pos: [SITE.maiden[0], 9.6, SITE.maiden[1]],
     stopId: 2,
@@ -364,7 +423,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "galata-tower",
     name: "Galata Tower (1348)",
     sub: "Beyoğlu · Genoese Watchtower",
-    desc: "63-meter stone tower with panoramic 360-degree views over the Bosphorus and Golden Horn. Used in our live photo + text remix demo.",
+    desc: "The Genoese built it in 1348 as part of the walls of their Galata colony. The stone tower is about 63 m tall, and its top balcony looks over the Golden Horn and the Bosphorus.",
     talkRole: "Slide 08 · Photo + Words Vector Mixing",
     pos: [SITE.galataTower[0], GALATA_TOP + 1.2, SITE.galataTower[1]],
     stopId: 7,
@@ -376,7 +435,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "balat-tram",
     name: "Balat & İstiklal Red Tram",
     sub: "Beyoğlu / Fatih · Cumba Houses & Street Vision",
-    desc: "Colorful overhanging Ottoman timber bay windows (cumba) and the nostalgic red tramway along Beyoğlu.",
+    desc: "Balat, on the Golden Horn, is known for colorful Ottoman houses with cumba, the closed timber bay windows that hang over the street. The red nostalgic tram runs along İstiklal Avenue between Taksim and Tünel; this street borrows from both.",
     talkRole: "Slide 07 · Photo Search & Region Detection (CV)",
     pos: [SITE.street.x, streetHeight(-62) + 8.5, -62.0],
     stopId: 6,
@@ -388,7 +447,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "prompt-gates",
     name: "GDG Modality & Prompt Gates",
     sub: "270M Text · +170M Vision · +300M Audio",
-    desc: "Modular EmbeddingGemma 2 encoders: load only what you need, use task prompts for text, and pass images/audio in raw.",
+    desc: "Modular EmbeddingGemma 2 encoders: load only the parts you need, use task prompts for text, and pass images and audio in directly.",
     talkRole: "Slide 05 · Modular Checkpoint Architecture",
     pos: [SITE.gates[0], 9.4, SITE.gates[1]],
     stopId: 4,
@@ -400,7 +459,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "unit-sphere",
     name: "768D Unit Hypersphere (||v|| = 1)",
     sub: "L2-Normalized Vector Geometry",
-    desc: "Normalizing removes length bias so cosine similarity becomes one fast matrix dot product (a @ b).",
+    desc: "Normalizing removes length bias, so cosine similarity becomes one matrix dot product (a @ b).",
     talkRole: "Slide 03 · Prompts & Musical Cosine Harmony",
     pos: [SITE.sphere[0], SITE.sphere[1] + 6.4, SITE.sphere[2]],
     stopId: 2,
@@ -412,7 +471,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "galaxy-253",
     name: "253 Real EmbeddingGemma 2 Vectors",
     sub: "147 Docs + 106 Photos · Live 3D PCA",
-    desc: "Every glowing sphere is an actual document or photo vector from index.json morphing between Bosphorus lat/lon and semantic space.",
+    desc: "Each sphere is a document or photo vector from index.json. They move between their map positions on the Bosphorus and their places in semantic space.",
     talkRole: "Slide 04 · Real Vector Index Exploration",
     pos: [SITE.galaxy[0], 19.0, SITE.galaxy[2]],
     stopId: 3,
@@ -424,7 +483,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "matryoshka",
     name: "Matryoshka Glass Sanctuary",
     sub: "768d · 512d · 256d (Sweet Spot) · 128d",
-    desc: "Nested vector dimensions trained so slicing to 256d cuts storage 3x while preserving 0.97 recall@3 on our Istanbul benchmark.",
+    desc: "Nested vector dimensions trained so slicing to 256d cuts storage 3x while keeping 0.97 recall@3 on our Istanbul benchmark.",
     talkRole: "Slide 09 · Truncate & Re-Normalize",
     pos: [SITE.matryoshka[0], 15.0, SITE.matryoshka[1]],
     stopId: 8,
@@ -436,7 +495,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "router-hub",
     name: "Zero-Shot Hybrid Roundabout",
     sub: "Üsküdar Shore · Classification + BM25",
-    desc: "Reuses EmbeddingGemma 2 with task: classification plus a tiny BM25 boost for 1 to 2 word queries, lifting precision@5 from 0.68 to 0.83.",
+    desc: "Reuses EmbeddingGemma 2 with task: classification plus a small BM25 boost for 1 to 2 word queries, lifting precision@5 from 0.68 to 0.83.",
     talkRole: "Slide 10 · Fixing Short Queries",
     pos: [SITE.uskudarPlaza[0], 7.0, SITE.uskudarPlaza[1]],
     stopId: 9,
@@ -447,8 +506,8 @@ export const LANDMARK_ANNOTATIONS = [
   {
     id: "bosphorus-bridge",
     name: "15 July Martyrs Bridge",
-    sub: "Beşiktaş to Üsküdar · Runtime Viaduct",
-    desc: "Suspension bridge linking Europe and Asia, carrying our 5 live racing runtimes (OpenVINO 6.6 ms, LiteRT, PyTorch, Browser WebGPU).",
+    sub: "Ortaköy to Beylerbeyi · Runtime Viaduct",
+    desc: "Opened in 1973 as the first bridge across the Bosphorus, linking Ortaköy in Europe with Beylerbeyi in Asia. Its main span is 1,074 m.",
     talkRole: "Slide 11 · One Index, Every Runtime",
     pos: [B15.cx + 8, B15.deckY + 7, B15.z],
     stopId: 10,
@@ -460,7 +519,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "conf-point",
     name: "CONF POINT · Wyndham Grand Levent",
     sub: "GDG DevFest İstanbul 2026 · 19 Dec · Metro M2/M6",
-    desc: "Esentepe, Büyükdere Cd. No:177, Şişli. Direct indoor access from Levent Metro (M2 and M6). Home of today's live talk and hands-on workshop!",
+    desc: "Esentepe, Büyükdere Cd. No:177, Şişli. Direct indoor access from Levent Metro (M2 and M6). The talk and the hands-on workshop take place here.",
     talkRole: "Slide 12 · Conference Venue & Live Audience Demo",
     pos: [SITE.pavilion[0], PAVILION_Y + 11.0, SITE.pavilion[1]],
     stopId: 11,
@@ -629,50 +688,208 @@ function buildTextureLibrary() {
     4,
   );
 
-  // Light tile pattern, tinted per instance into terracotta tones.
+  // Barrel (alaturka) tiles in light gray, tinted per instance into terracotta tones.
+  const tileRand = mulberry32(99);
   const roof = createCanvasTexture(
     128,
     128,
     (ctx, w, h) => {
-      ctx.fillStyle = "#f2f2f2";
+      ctx.fillStyle = "#b9b9b9";
       ctx.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += 16) {
-        ctx.fillStyle = "#cfcfcf";
-        ctx.fillRect(0, y + 12, w, 4);
-        for (let x = (y / 16) % 2 ? 8 : 0; x < w; x += 16) {
-          ctx.fillStyle = "#dedede";
-          ctx.fillRect(x, y, 2, 12);
+      const cols = 8;
+      const rows = 8;
+      const cw = w / cols;
+      const rh = h / rows;
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const x = c * cw;
+          const y = r * rh;
+          const k = 0.9 + tileRand() * 0.12;
+          const g = ctx.createLinearGradient(x, 0, x + cw, 0);
+          const tone = (v) => {
+            const n = Math.min(255, Math.round(v * k));
+            return `rgb(${n},${n},${n})`;
+          };
+          g.addColorStop(0, tone(170));
+          g.addColorStop(0.35, tone(255));
+          g.addColorStop(0.7, tone(236));
+          g.addColorStop(1, tone(160));
+          ctx.fillStyle = g;
+          ctx.fillRect(x + 0.5, y, cw - 1, rh);
+          ctx.fillStyle = "rgba(40, 20, 10, 0.28)";
+          ctx.fillRect(x, y + rh - 2.5, cw, 2.5);
         }
       }
     },
-    2,
+    3,
     2,
   );
 
-  // House facade: white wall (tinted per instance) with a 2 x 3 window grid.
+  // House facade: white wall (tinted per instance) with a 2 x 3 grid of framed sash windows with sills.
   const drawFacade = (glow) => (ctx, w, h) => {
     ctx.fillStyle = glow ? "#000000" : "#ffffff";
     ctx.fillRect(0, 0, w, h);
+    if (!glow) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.07)";
+      ctx.fillRect(0, 2, w, 3);
+      ctx.fillRect(0, 44, w, 2);
+      ctx.fillRect(0, 84, w, 2);
+    }
     for (let r = 0; r < 3; r += 1) {
       for (let c = 0; c < 2; c += 1) {
-        const x = 14 + c * 56;
+        const x = 16 + c * 56;
         const y = 12 + r * 40;
         if (glow) {
           ctx.fillStyle = (r * 3 + c * 5) % 4 === 0 ? "#1a1408" : "#ffd27a";
-          ctx.fillRect(x, y, 22, 26);
+          ctx.fillRect(x, y, 20, 24);
         } else {
-          ctx.fillStyle = "#f7f3ea";
-          ctx.fillRect(x - 3, y - 3, 28, 32);
-          ctx.fillStyle = "#56606c";
-          ctx.fillRect(x, y, 22, 26);
-          ctx.fillStyle = "#7c8794";
-          ctx.fillRect(x, y, 22, 8);
+          ctx.fillStyle = "#6f665b";
+          ctx.fillRect(x - 3, y - 3, 26, 30);
+          ctx.fillStyle = "#3d4859";
+          ctx.fillRect(x, y, 20, 24);
+          ctx.fillStyle = "#71839a";
+          ctx.fillRect(x, y, 20, 7);
+          ctx.fillStyle = "#f3eee4";
+          ctx.fillRect(x + 9, y, 2, 24);
+          ctx.fillRect(x, y + 11, 20, 2);
+          ctx.fillStyle = "#faf8f2";
+          ctx.fillRect(x - 5, y + 27, 30, 3);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+          ctx.fillRect(x - 4, y + 30, 28, 2);
         }
       }
     }
   };
   const facade = createCanvasTexture(128, 128, drawFacade(false), 1, 1);
   const facadeGlow = createCanvasTexture(128, 128, drawFacade(true), 1, 1);
+
+  // Cumba: a timber bay with a row of three tall framed windows over a paneled base.
+  const drawCumba = (glow) => (ctx, w, h) => {
+    ctx.fillStyle = glow ? "#000000" : "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 3; i += 1) {
+      const x = 8 + i * 40;
+      if (glow) {
+        ctx.fillStyle = i === 1 ? "#1a1408" : "#ffd27a";
+        ctx.fillRect(x, 10, 32, 62);
+        continue;
+      }
+      ctx.fillStyle = "#6a5a48";
+      ctx.fillRect(x - 3, 7, 38, 68);
+      ctx.fillStyle = "#3d4859";
+      ctx.fillRect(x, 10, 32, 62);
+      ctx.fillStyle = "#74869c";
+      ctx.fillRect(x, 10, 32, 16);
+      ctx.fillStyle = "#f3eee4";
+      ctx.fillRect(x + 15, 10, 2, 62);
+      ctx.fillRect(x, 38, 32, 2);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.14)";
+      ctx.fillRect(x - 2, 86, 36, 30);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.fillRect(x + 2, 90, 30, 22);
+    }
+    if (!glow) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+      ctx.fillRect(0, 78, w, 4);
+    }
+  };
+  const cumba = createCanvasTexture(128, 128, drawCumba(false), 1, 1);
+  const cumbaGlow = createCanvasTexture(128, 128, drawCumba(true), 1, 1);
+
+  // Mosque hall walls: cut stone with two rows of arched windows. The top left corner stays plain for roof faces.
+  const mosqueHall = createCanvasTexture(
+    512,
+    256,
+    (ctx, w, h) => {
+      ctx.fillStyle = "#f4efe4";
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(120, 100, 70, 0.12)";
+      for (let y = 30; y < h; y += 22) ctx.fillRect(0, y, w, 2);
+      ctx.fillStyle = "rgba(120, 100, 70, 0.22)";
+      ctx.fillRect(0, 22, w, 5);
+      const arch = (x, y, ww, hh, fill) => {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(x, y + hh);
+        ctx.lineTo(x, y + ww / 2);
+        ctx.arc(x + ww / 2, y + ww / 2, ww / 2, Math.PI, 0);
+        ctx.lineTo(x + ww, y + hh);
+        ctx.closePath();
+        ctx.fill();
+      };
+      for (let i = 0; i < 7; i += 1) {
+        const x = 30 + i * 66;
+        arch(x - 4, 150, 36, 74, "#d9cfbd");
+        arch(x, 154, 28, 66, "#3f4757");
+        ctx.fillStyle = "#e9e2d2";
+        ctx.fillRect(x + 13, 160, 2, 60);
+      }
+      for (let i = 0; i < 9; i += 1) {
+        const x = 22 + i * 52;
+        arch(x - 3, 62, 26, 54, "#d9cfbd");
+        arch(x, 65, 20, 48, "#3f4757");
+      }
+      ctx.fillStyle = "#f4efe4";
+      ctx.fillRect(0, 0, 8, 8);
+    },
+    1,
+    1,
+  );
+
+  // Foam streaks for the ferry wake (scrolls along v) and a fade mask (fixed).
+  const wakeFoam = createCanvasTexture(
+    128,
+    128,
+    (ctx, w, h) => {
+      ctx.fillStyle = "#9fb8c8";
+      ctx.fillRect(0, 0, w, h);
+      const rnd = mulberry32(7);
+      for (let i = 0; i < 140; i += 1) {
+        const edge = rnd() < 0.7;
+        const x = edge ? (rnd() < 0.5 ? rnd() * 22 : w - rnd() * 22) : w * 0.5 + (rnd() - 0.5) * 34;
+        ctx.fillStyle = `rgba(255, 255, 255, ${0.45 + rnd() * 0.5})`;
+        ctx.fillRect(x, rnd() * h, 2 + rnd() * 5, 4 + rnd() * 14);
+      }
+    },
+    1,
+    2,
+  );
+  const wakeFade = createCanvasTexture(
+    64,
+    128,
+    (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#000000");
+      g.addColorStop(0.75, "#9a9a9a");
+      g.addColorStop(1, "#ffffff");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      const s = ctx.createLinearGradient(0, 0, w, 0);
+      s.addColorStop(0, "rgba(0,0,0,0.9)");
+      s.addColorStop(0.07, "rgba(0,0,0,0)");
+      s.addColorStop(0.93, "rgba(0,0,0,0)");
+      s.addColorStop(1, "rgba(0,0,0,0.9)");
+      ctx.fillStyle = s;
+      ctx.fillRect(0, 0, w, h);
+    },
+    1,
+    1,
+  );
+  wakeFade.colorSpace = THREE.NoColorSpace;
+
+  // Red and white umbrella panels for the simit cart.
+  const umbrella = createCanvasTexture(
+    256,
+    16,
+    (ctx, w, h) => {
+      for (let i = 0; i < 8; i += 1) {
+        ctx.fillStyle = i % 2 ? "#f7f3ea" : "#d93a2f";
+        ctx.fillRect((i * w) / 8, 0, w / 8, h);
+      }
+    },
+    1,
+    1,
+  );
 
   // Curtain wall glass for the Levent towers.
   const drawGlass = (glow) => (ctx, w, h) => {
@@ -705,8 +922,20 @@ function buildTextureLibrary() {
     (ctx, w, h) => {
       ctx.fillStyle = "#ece3d0";
       ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#ddd2bc";
+      for (let i = 0; i < 8; i += 1) ctx.fillRect(i * 32 + 26, 6, 4, h - 6);
+      ctx.fillStyle = "#cfc3ab";
+      ctx.fillRect(0, h - 9, w, 4);
       for (let i = 0; i < 8; i += 1) {
         const x = i * 32 + 10;
+        ctx.fillStyle = "#c9bca2";
+        ctx.beginPath();
+        ctx.moveTo(x - 3, h - 10);
+        ctx.lineTo(x - 3, 22);
+        ctx.arc(x + 6, 22, 9, Math.PI, 0);
+        ctx.lineTo(x + 15, h - 10);
+        ctx.closePath();
+        ctx.fill();
         ctx.fillStyle = "#4a5160";
         ctx.beginPath();
         ctx.moveTo(x, h - 12);
@@ -739,7 +968,24 @@ function buildTextureLibrary() {
     48,
   );
 
-  return { stone, cobble, wood, roof, facade, facadeGlow, glassTower, glassGlow, drum, waterBump };
+  return {
+    stone,
+    cobble,
+    wood,
+    roof,
+    facade,
+    facadeGlow,
+    cumba,
+    cumbaGlow,
+    mosqueHall,
+    wakeFoam,
+    wakeFade,
+    umbrella,
+    glassTower,
+    glassGlow,
+    drum,
+    waterBump,
+  };
 }
 
 function makeStudioEnv(renderer) {
@@ -785,6 +1031,283 @@ function gableRoofGeometry() {
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   geo.computeVertexNormals();
   return geo;
+}
+
+// Merge geometries into one indexed geometry (indices keep vertex reuse, which matters a lot on software GL). Each
+// part may carry a tint ([r, g, b] or a gray level) written into a color attribute, so a material with vertexColors
+// can show trim and detail in a single draw call. A part's own color attribute is kept and multiplied by its tint.
+function mergeGeometries(parts, withColor = false) {
+  const items = parts.map((p) => {
+    const g = p.geo ?? p;
+    if (!g.attributes.normal) g.computeVertexNormals();
+    return { g, tint: p.tint ?? 1 };
+  });
+  let vcount = 0;
+  let icount = 0;
+  items.forEach(({ g }) => {
+    vcount += g.attributes.position.count;
+    icount += g.index ? g.index.count : g.attributes.position.count;
+  });
+  const position = new Float32Array(vcount * 3);
+  const normal = new Float32Array(vcount * 3);
+  const uv = new Float32Array(vcount * 2);
+  const color = withColor ? new Float32Array(vcount * 3) : null;
+  const index = vcount > 65535 ? new Uint32Array(icount) : new Uint16Array(icount);
+  let voff = 0;
+  let ioff = 0;
+  items.forEach(({ g, tint }) => {
+    const n = g.attributes.position.count;
+    position.set(g.attributes.position.array, voff * 3);
+    normal.set(g.attributes.normal.array, voff * 3);
+    if (g.attributes.uv && g.attributes.uv.itemSize === 2) uv.set(g.attributes.uv.array, voff * 2);
+    if (color) {
+      const t = Array.isArray(tint) ? tint : [tint, tint, tint];
+      const src = g.attributes.color && g.attributes.color.itemSize === 3 ? g.attributes.color.array : null;
+      for (let i = 0; i < n; i += 1) {
+        const o = (voff + i) * 3;
+        color[o] = (src ? src[i * 3] : 1) * t[0];
+        color[o + 1] = (src ? src[i * 3 + 1] : 1) * t[1];
+        color[o + 2] = (src ? src[i * 3 + 2] : 1) * t[2];
+      }
+    }
+    if (g.index) {
+      const ia = g.index.array;
+      for (let k = 0; k < ia.length; k += 1) index[ioff + k] = ia[k] + voff;
+      ioff += ia.length;
+    } else {
+      for (let k = 0; k < n; k += 1) index[ioff + k] = voff + k;
+      ioff += n;
+    }
+    voff += n;
+  });
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  merged.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
+  merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  if (color) merged.setAttribute("color", new THREE.BufferAttribute(color, 3));
+  merged.setIndex(new THREE.BufferAttribute(index, 1));
+  merged.computeBoundingSphere();
+  return merged;
+}
+
+// Weld identical vertices of a non-indexed geometry (same position, normal, uv and color) into an indexed one.
+function indexGeometry(geo) {
+  const names = Object.keys(geo.attributes);
+  const count = geo.attributes.position.count;
+  const map = new Map();
+  const keep = [];
+  const index = [];
+  for (let i = 0; i < count; i += 1) {
+    let key = "";
+    names.forEach((nm) => {
+      const a = geo.attributes[nm];
+      for (let k = 0; k < a.itemSize; k += 1) key += `${Math.round(a.array[i * a.itemSize + k] * 1e4)},`;
+    });
+    if (!map.has(key)) {
+      map.set(key, keep.length);
+      keep.push(i);
+    }
+    index.push(map.get(key));
+  }
+  const out = new THREE.BufferGeometry();
+  names.forEach((nm) => {
+    const a = geo.attributes[nm];
+    const arr = new Float32Array(keep.length * a.itemSize);
+    keep.forEach((src, j) => {
+      for (let k = 0; k < a.itemSize; k += 1) arr[j * a.itemSize + k] = a.array[src * a.itemSize + k];
+    });
+    out.setAttribute(nm, new THREE.BufferAttribute(arr, a.itemSize));
+  });
+  out.setIndex(index);
+  out.computeBoundingSphere();
+  return out;
+}
+
+/*
+ * Hipped tile roof on a 1 x 1 footprint, eaves at y = 0 and the ridge along x at y = 1. A dark fascia and soffit
+ * under the eaves read as the overhang, and a raised ridge cap runs along the top. Vertex colors carry the trim
+ * tones, so the instance color only sets the tile tone.
+ */
+function hipRoofGeometry(ridge = 0.22) {
+  const pos = [];
+  const uv = [];
+  const col = [];
+  const tri = (a, b, c, ua, ub, uc, k) => {
+    pos.push(...a, ...b, ...c);
+    uv.push(...ua, ...ub, ...uc);
+    for (let i = 0; i < 3; i += 1) col.push(k, k, k);
+  };
+  const quad = (a, b, c, d, ua, ub, uc, ud, k) => {
+    tri(a, b, c, ua, ub, uc, k);
+    tri(a, c, d, ua, uc, ud, k);
+  };
+  const h = 0.5;
+  const r = ridge;
+  const f = 0.07;
+  const A = [-h, 0, h];
+  const B = [h, 0, h];
+  const C = [h, 0, -h];
+  const D = [-h, 0, -h];
+  const [A2, B2, C2, D2] = [A, B, C, D].map((p) => [p[0], -f, p[2]]);
+  const R1 = [-r, 1, 0];
+  const R2 = [r, 1, 0];
+  const v = 1.6;
+  // Tile slopes
+  quad(A, B, R2, R1, [0, 0], [1, 0], [0.5 + r, v], [0.5 - r, v], 1);
+  quad(C, D, R1, R2, [0, 0], [1, 0], [0.5 + r, v], [0.5 - r, v], 1);
+  tri(B, C, R2, [0, 0], [1, 0], [0.5, v], 0.94);
+  tri(D, A, R1, [0, 0], [1, 0], [0.5, v], 0.94);
+  // Fascia boards and the shaded soffit under the overhang
+  const plain = [0.02, 0.02];
+  quad(A2, B2, B, A, plain, plain, plain, plain, 0.42);
+  quad(C2, D2, D, C, plain, plain, plain, plain, 0.42);
+  quad(B2, C2, C, B, plain, plain, plain, plain, 0.42);
+  quad(D2, A2, A, D, plain, plain, plain, plain, 0.42);
+  tri(A2, D2, C2, plain, plain, plain, 0.3);
+  tri(A2, C2, B2, plain, plain, plain, 0.3);
+  // Ridge cap
+  if (r > 0.05) {
+    const e = 0.045;
+    const w = 0.06;
+    const P1 = [-r - 0.03, 1 + e, 0];
+    const P2 = [r + 0.03, 1 + e, 0];
+    const F1 = [-r - 0.03, 1 - 0.07, w];
+    const F2 = [r + 0.03, 1 - 0.07, w];
+    const K1 = [-r - 0.03, 1 - 0.07, -w];
+    const K2 = [r + 0.03, 1 - 0.07, -w];
+    quad(F1, F2, P2, P1, [0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2], 0.72);
+    quad(K2, K1, P1, P2, [0, 0.1], [1, 0.1], [1, 0.2], [0, 0.2], 0.72);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  return indexGeometry(geo);
+}
+
+// Flat roof for apartment blocks: slab with a low parapet around a terrace (absolute heights, footprint 1 x 1).
+// Built from quads only (26 triangles), no hidden faces.
+function flatRoofGeometry() {
+  const pos = [];
+  const col = [];
+  const quad = (a, b, c, d, k) => {
+    pos.push(...a, ...b, ...c, ...a, ...c, ...d);
+    for (let i = 0; i < 6; i += 1) col.push(k, k, k);
+  };
+  const h = 0.5;
+  const i = 0.45;
+  const top = 0.4;
+  const floor = 0.14;
+  const ring = (r, y) => [
+    [-r, y, r],
+    [r, y, r],
+    [r, y, -r],
+    [-r, y, -r],
+  ];
+  const o0 = ring(h, 0);
+  const o1 = ring(h, top);
+  const i1 = ring(i, top);
+  const i0 = ring(i, floor);
+  for (let k = 0; k < 4; k += 1) {
+    const n = (k + 1) % 4;
+    quad(o0[k], o0[n], o1[n], o1[k], 0.86);
+    quad(o1[k], o1[n], i1[n], i1[k], 1.05);
+    quad(i1[k], i1[n], i0[n], i0[k], 0.92);
+  }
+  quad(i0[0], i0[1], i0[2], i0[3], 0.8);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.computeVertexNormals();
+  return indexGeometry(geo);
+}
+
+/* ---------- Stylized people: shared part geometry (person faces +z, feet at y = 0, about 1.75 units tall) ---------- */
+const PERSON = { hipX: 0.095, hipY: 0.64, shoulderX: 0.27, shoulderY: 1.27, armLen: 0.56, headY: 1.56, headR: 0.24 };
+const SKIN_TONES = [0xf1c7a5, 0xe0ac85, 0xc98f68, 0xa8714f, 0xf5d3b8, 0x8d5a3b];
+const HAIR_TONES = [0x2b1d14, 0x4a3020, 0x1b1b1b, 0x6b4a2e, 0x8a8a8a, 0xb07a3c, 0x3b2a20];
+const SHIRT_TONES = [0x2d3e5c, 0x8b3a2e, 0xf4f2ec, 0x4f5a3b, 0x5b4a3a, 0x7a2f3b, 0x63c5f2, 0xe8a33d, 0x37474f];
+const PANTS_TONES = [0x2d3a4f, 0x3b3b3b, 0x5a4a3a, 0x40506a, 0x6b6250, 0x1f2a44];
+const HAT_TONES = [0x3a3f4a, 0x5b4a3a, 0x8b3a2e, 0x2d3e5c, 0xe9e4d8, 0x4f5a3b];
+
+function personGeometries() {
+  const R = PERSON.headR;
+  const leg = mergeGeometries(
+    [
+      { geo: new THREE.CylinderGeometry(0.078, 0.07, 0.6, 6).translate(0, -0.3, 0), tint: 1 },
+      { geo: new THREE.BoxGeometry(0.13, 0.07, 0.22).translate(0, -0.6, 0.04), tint: 0.28 },
+    ],
+    true,
+  );
+  const arm = new THREE.CylinderGeometry(0.062, 0.055, PERSON.armLen, 6).translate(0, -PERSON.armLen / 2, 0);
+  const hand = new THREE.SphereGeometry(0.07, 6, 4);
+  const torso = mergeGeometries(
+    [
+      { geo: new THREE.CapsuleGeometry(0.21, 0.36, 2, 8).scale(1, 1, 0.78).translate(0, 0.96, 0), tint: 1 },
+      // collar
+      { geo: new THREE.CylinderGeometry(0.1, 0.13, 0.08, 8).translate(0, 1.36, 0), tint: 0.82 },
+    ],
+    true,
+  );
+  const head = new THREE.SphereGeometry(R, 9, 6);
+  // Face: two eyes, a smile and soft cheeks. Vertex colors keep it to one draw call.
+  const eye = (x) => ({ geo: new THREE.SphereGeometry(0.036, 5, 3).translate(x, 0.025, R - 0.02), tint: 0.08 });
+  const smile = new THREE.TorusGeometry(0.075, 0.017, 3, 8, Math.PI);
+  smile.rotateZ(Math.PI);
+  smile.rotateX(0.32);
+  smile.translate(0, -0.055, R - 0.025);
+  const cheek = (x) => ({
+    geo: new THREE.SphereGeometry(0.042, 5, 3).scale(1, 0.7, 0.35).translate(x, -0.045, R - 0.04),
+    tint: [0.98, 0.6, 0.58],
+  });
+  const face = mergeGeometries(
+    [eye(-0.085), eye(0.085), { geo: smile, tint: [0.42, 0.14, 0.12] }, cheek(-0.135), cheek(0.135)],
+    true,
+  );
+  const hairCap = () => new THREE.SphereGeometry(R + 0.018, 9, 3, 0, Math.PI * 2, 0, Math.PI * 0.5).rotateX(-0.32);
+  const hairShort = mergeGeometries(
+    [
+      hairCap(),
+      new THREE.CylinderGeometry(R + 0.016, R + 0.01, 0.16, 10, 1, false, Math.PI / 2, Math.PI).translate(
+        0,
+        -0.02,
+        -0.02,
+      ),
+    ],
+    false,
+  );
+  const hairLong = mergeGeometries(
+    [
+      hairCap(),
+      new THREE.CylinderGeometry(R + 0.02, R + 0.05, 0.46, 10, 1, false, Math.PI * 0.55, Math.PI * 0.9).translate(
+        0,
+        -0.16,
+        -0.02,
+      ),
+    ],
+    false,
+  );
+  const hat = mergeGeometries(
+    [
+      { geo: new THREE.CylinderGeometry(0.235, R + 0.03, 0.11, 10).translate(0, 0.19, -0.02), tint: 1 },
+      { geo: new THREE.CylinderGeometry(0.03, 0.03, 0.03, 6).translate(0, 0.26, -0.02), tint: 0.8 },
+      { geo: new THREE.BoxGeometry(0.3, 0.025, 0.17).rotateX(0.16).translate(0, 0.15, R + 0.03), tint: 0.75 },
+    ],
+    true,
+  );
+  const rod = mergeGeometries(
+    [
+      { geo: new THREE.CylinderGeometry(0.012, 0.03, 3.6, 4).translate(0, 1.8, 0), tint: 1 },
+      {
+        geo: new THREE.CylinderGeometry(0.045, 0.045, 0.1, 6).rotateZ(Math.PI / 2).translate(0.05, 0.35, 0),
+        tint: 0.6,
+      },
+    ],
+    true,
+  );
+  return { leg, arm, hand, torso, head, face, hairShort, hairLong, hat, rod };
 }
 
 export class IstanbulWorld3D {
@@ -837,6 +1360,9 @@ export class IstanbulWorld3D {
     this.glowLevel = SKY_MOODS.morning.glow;
     this.clouds = [];
     this.gulls = [];
+    this.people = [];
+    this.boats = [];
+    this.peopleMeshes = null;
     this.waterGeo = null;
     this.waterMat = null;
     this.ferry = null;
@@ -996,6 +1522,10 @@ export class IstanbulWorld3D {
     this.buildBosphorusBridge();
     this.buildLeventSkylineAndDevFestConfPoint();
     this.buildCloudsAndGulls();
+    this.buildStreetLamps();
+    this.buildBoats();
+    this.placeTownsfolk();
+    this.buildPeople();
 
     // Live query beacon inside the galaxy
     this.queryBeacon = new THREE.Mesh(
@@ -1030,8 +1560,6 @@ export class IstanbulWorld3D {
       this.devfestGem,
       ...this.racePods.map((p) => p.mesh),
       ...[...this.matryoshkaTowers.values()].map((m) => m.group),
-      ...this.clouds,
-      ...this.gulls.map((g) => g.group),
     ]);
   }
 
@@ -1049,7 +1577,7 @@ export class IstanbulWorld3D {
       if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || isDynamic(o)) return;
       const key = `${o.material.uuid}|${o.castShadow ? 1 : 0}`;
       if (!buckets.has(key)) buckets.set(key, { mat: o.material, cast: o.castShadow, geos: [] });
-      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+      const g = o.geometry.clone();
       if (!g.attributes.normal) g.computeVertexNormals();
       g.applyMatrix4(o.matrixWorld);
       buckets.get(key).geos.push(g);
@@ -1057,27 +1585,8 @@ export class IstanbulWorld3D {
     });
     baked.forEach((o) => o.parent.remove(o));
     buckets.forEach(({ mat, cast, geos }) => {
-      let count = 0;
-      geos.forEach((g) => {
-        count += g.attributes.position.count;
-      });
-      const position = new Float32Array(count * 3);
-      const normal = new Float32Array(count * 3);
-      const uv = new Float32Array(count * 2);
-      let off = 0;
-      geos.forEach((g) => {
-        const n = g.attributes.position.count;
-        position.set(g.attributes.position.array, off * 3);
-        normal.set(g.attributes.normal.array, off * 3);
-        if (g.attributes.uv) uv.set(g.attributes.uv.array, off * 2);
-        off += n;
-        g.dispose();
-      });
-      const merged = new THREE.BufferGeometry();
-      merged.setAttribute("position", new THREE.BufferAttribute(position, 3));
-      merged.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
-      merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-      merged.computeBoundingSphere();
+      const merged = mergeGeometries(geos, !!mat.vertexColors);
+      geos.forEach((g) => g.dispose());
       const mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = cast && !this.isMobile;
       mesh.receiveShadow = true;
@@ -1171,21 +1680,26 @@ export class IstanbulWorld3D {
     const chunks = new Map();
     const getChunk = (x, z) => {
       const key = `${Math.floor(x / chunkSize)}:${Math.floor(z / chunkSize)}`;
-      if (!chunks.has(key)) chunks.set(key, { body: [], gable: [], hip: [], flat: [], cumba: [] });
+      if (!chunks.has(key)) chunks.set(key, { body: [], hip: [], pyramid: [], flat: [], cumba: [] });
       return chunks.get(key);
     };
+    // Near-stop details are few, so they live in a handful of shared instanced meshes.
+    const extra = { chimney: [], door: [], kit: [] };
     const wallPalette = [
       0xefe3cc, 0xe8d5b0, 0xf2e8d8, 0xe9c9a3, 0xdfb48f, 0xf0d9b5, 0xe3c7b8, 0xd8d6c8, 0xd9c2a0, 0xf5efe2, 0xe6b98f,
       0xcfae8c, 0xe8cfa0, 0xd7b9a8,
     ];
     const woodPalette = [0xa9c1c9, 0xd98c6a, 0xe8c36a, 0xb7c99a, 0xc98b7b];
-    const roofPalette = [0xb8573a, 0xc4653f, 0xa84b33, 0xcf7348, 0x9e4a35, 0xb96446, 0xc25a3c];
+    const roofPalette = [0xa9563b, 0xb4603f, 0x9b4a34, 0xbb6744, 0x8f4632, 0xa85f45, 0xb0573a];
     const flatPalette = [0xbdb3a3, 0xc9bfae, 0xa9a194, 0xd2c7b4];
+    const chimneyPalette = [0xb5654a, 0xc9b9a0, 0xa65d48, 0xd8ccb8];
     const q = new THREE.Quaternion();
     const yAxis = new THREE.Vector3(0, 1, 0);
     const pos = new THREE.Vector3();
     const scl = new THREE.Vector3();
     const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+    const roofColor = () =>
+      new THREE.Color(pick(roofPalette)).offsetHSL((rand() - 0.5) * 0.02, (rand() - 0.5) * 0.1, (rand() - 0.5) * 0.07);
     const step = 3.5;
 
     for (let gx = -270; gx <= 270; gx += step) {
@@ -1198,11 +1712,12 @@ export class IstanbulWorld3D {
         const asia = isAsia(x, z);
         const pen = isPeninsula(x, z);
         const north = !asia && !pen && z < -150;
+        const beyoglu = !asia && !pen && !north;
         let w = 2.2 + rand() * 1.3;
         let d = 2.2 + rand() * 1.2;
         let h = 1.8 + rand() * 1.7;
-        let roofType = rand() < 0.62 ? "gable" : "hip";
-        if (!asia && !pen && !north) {
+        let roofType = rand() < 0.7 ? "hip" : "pyramid";
+        if (beyoglu) {
           h = 2.3 + rand() * 2.6;
           if (rand() < 0.32) roofType = "flat";
         } else if (asia) {
@@ -1214,7 +1729,12 @@ export class IstanbulWorld3D {
           if (rand() < 0.65) roofType = "flat";
         } else if (rand() < 0.12) roofType = "flat";
 
-        const yaw = Math.floor(rand() * 4) * (Math.PI / 2) + (rand() - 0.5) * 0.5 + x * 0.004;
+        let yaw = Math.floor(rand() * 4) * (Math.PI / 2) + (rand() - 0.5) * 0.5 + x * 0.004;
+        // Ridge along the long side
+        if (d > w) {
+          [w, d] = [d, w];
+          yaw += Math.PI / 2;
+        }
         const r = Math.hypot(w, d) * 0.5;
         let minH = Infinity;
         let maxH = -Infinity;
@@ -1232,12 +1752,16 @@ export class IstanbulWorld3D {
         if (minH < 1.05) continue;
         const base = minH - 0.6;
         const top = maxH + h;
-        const roofH = roofType === "flat" ? 0.3 : Math.min(w, d) * (0.34 + rand() * 0.14);
+        const roofH = roofType === "flat" ? 0.4 : Math.min(w, d) * (0.36 + rand() * 0.12);
         if (!this.clearOfPaths(pathGrid, x, z, top + roofH, r)) continue;
 
+        const near = nearestStopDist(x, z);
+        const eye = CAMERA_STOPS.reduce((m, st) => Math.min(m, Math.hypot(x - st.pos[0], z - st.pos[2])), Infinity);
         const chunk = getChunk(x, z);
         q.setFromAxisAngle(yAxis, yaw);
-        const wood = (pen || (!asia && !north)) && rand() < 0.16;
+        const fwd = [Math.sin(yaw), Math.cos(yaw)];
+        const side = [Math.cos(yaw), -Math.sin(yaw)];
+        const wood = (pen || beyoglu) && rand() < 0.16;
         const wallColor = new THREE.Color(wood ? pick(woodPalette) : pick(wallPalette));
         chunk.body.push({
           m: new THREE.Matrix4().compose(pos.set(x, base, z), q, scl.set(w, top - base, d)),
@@ -1245,24 +1769,74 @@ export class IstanbulWorld3D {
         });
         if (roofType === "flat") {
           chunk.flat.push({
-            m: new THREE.Matrix4().compose(pos.set(x, top, z), q, scl.set(w * 1.02, 0.3, d * 1.02)),
+            m: new THREE.Matrix4().compose(pos.set(x, top, z), q, scl.set(w * 1.02, 1, d * 1.02)),
             c: new THREE.Color(pick(flatPalette)),
           });
+          // Roof terraces: a stair hut and a water tank on many Beyoğlu blocks
+          if (near < 80 && rand() < 0.38) {
+            extra.kit.push({
+              m: new THREE.Matrix4().compose(pos.set(x, top + 0.1, z), q, scl.set(1, 1, 1)),
+              c: wallColor.clone().multiplyScalar(0.95),
+            });
+          }
         } else {
+          const roofW = w * 1.16;
+          const roofD = d * 1.18;
           chunk[roofType].push({
-            m: new THREE.Matrix4().compose(pos.set(x, top - 0.02, z), q, scl.set(w * 1.12, roofH, d * 1.1)),
-            c: new THREE.Color(pick(roofPalette)),
+            m: new THREE.Matrix4().compose(pos.set(x, top + 0.02, z), q, scl.set(roofW, roofH, roofD)),
+            c: roofColor(),
           });
-          if (rand() < (pen ? 0.18 : 0.24) && h > 2.2) {
-            const fx = Math.sin(yaw) * (d * 0.5 + 0.32);
-            const fz = Math.cos(yaw) * (d * 0.5 + 0.32);
-            chunk.cumba.push({
+          if (near < 70 && rand() < 0.22) {
+            // Chimney on one slope; the slope height at depth fraction f below the ridge is roofH * (1 - 2f).
+            const f = 0.2;
+            const sx = (rand() < 0.5 ? -1 : 1) * roofW * 0.18;
+            const sz = (rand() < 0.5 ? -1 : 1) * roofD * f;
+            const surf = top + roofH * (1 - 2 * f);
+            extra.chimney.push({
               m: new THREE.Matrix4().compose(
-                pos.set(x + fx, top - h * 0.62, z + fz),
+                pos.set(x + side[0] * sx + fwd[0] * sz, surf - 0.25, z + side[1] * sx + fwd[1] * sz),
                 q,
-                scl.set(w * 0.56, h * 0.42, 0.64),
+                scl.set(1, roofH * 0.45 + 0.55, 1),
               ),
+              c: new THREE.Color(pick(chimneyPalette)),
+            });
+          }
+          if (rand() < (pen ? 0.2 : 0.24) && h > 2.2) {
+            const fx = fwd[0] * (d * 0.5 + 0.32);
+            const fz = fwd[1] * (d * 0.5 + 0.32);
+            const cy = top - h * 0.62;
+            const ch = h * 0.42;
+            chunk.cumba.push({
+              m: new THREE.Matrix4().compose(pos.set(x + fx, cy, z + fz), q, scl.set(w * 0.56, ch, 0.64)),
               c: wallColor.clone().multiplyScalar(0.92),
+            });
+            chunk.hip.push({
+              m: new THREE.Matrix4().compose(
+                pos.set(x + fx + fwd[0] * 0.08, cy + ch + 0.06, z + fz + fwd[1] * 0.08),
+                q,
+                scl.set(w * 0.56 + 0.3, 0.32, 0.9),
+              ),
+              c: roofColor(),
+            });
+          }
+        }
+
+        // Street doors on the houses the near stops can see
+        if (eye < 36 && rand() < 0.55) {
+          const off = (rand() - 0.5) * w * 0.4;
+          const dx = x + fwd[0] * (d * 0.5 + 0.03) + side[0] * off;
+          const dz = z + fwd[1] * (d * 0.5 + 0.03) + side[1] * off;
+          const gy = terrainHeight(dx, dz);
+          if (gy > base + 0.2 && gy < top - 1.4) {
+            const tone = [
+              [1, 1, 1],
+              [0.75, 1.05, 0.95],
+              [0.8, 0.95, 1.15],
+              [1.15, 0.85, 0.8],
+            ][Math.floor(rand() * 4)];
+            extra.door.push({
+              m: new THREE.Matrix4().compose(pos.set(dx, gy, dz), q, scl.set(1, 1, 1)),
+              c: new THREE.Color(...tone),
             });
           }
         }
@@ -1270,9 +1844,16 @@ export class IstanbulWorld3D {
     }
 
     const bodyGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-    const gableGeo = gableRoofGeometry();
-    const hipGeo = new THREE.ConeGeometry(Math.SQRT1_2, 1, 4, 1).rotateY(Math.PI / 4).translate(0, 0.5, 0);
-    const flatGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+    const hipGeo = hipRoofGeometry(0.24);
+    const pyramidGeo = hipRoofGeometry(0.03);
+    const flatGeo = flatRoofGeometry();
+    const cumbaGeo = mergeGeometries(
+      [
+        { geo: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), tint: 1 },
+        { geo: new THREE.BoxGeometry(1.08, 0.07, 1.1).translate(0, 0.0, 0.02), tint: 0.78 },
+      ],
+      true,
+    );
     const wallMat = this.addNightMaterial(
       new THREE.MeshStandardMaterial({
         map: this.textures.facade,
@@ -1283,25 +1864,27 @@ export class IstanbulWorld3D {
       }),
       1.1,
     );
-    const roofMat = new THREE.MeshStandardMaterial({ map: this.textures.roof, roughness: 0.82 });
-    const flatMat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+    const roofMat = new THREE.MeshStandardMaterial({ map: this.textures.roof, vertexColors: true, roughness: 0.8 });
+    const flatMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
     const cumbaMat = this.addNightMaterial(
       new THREE.MeshStandardMaterial({
-        map: this.textures.facade,
+        map: this.textures.cumba,
+        vertexColors: true,
         emissive: 0xffc46b,
-        emissiveMap: this.textures.facadeGlow,
+        emissiveMap: this.textures.cumbaGlow,
         emissiveIntensity: 0,
         roughness: 0.85,
       }),
       1.1,
     );
     const shadows = !this.isMobile;
-    const make = (list, geo, mat, cast) => {
-      if (!list.length) return;
+    const make = (list, geo, mat, cast, chunked = true, name = "") => {
+      if (!list.length) return null;
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+      mesh.name = name;
       list.forEach((it, i) => {
-        mesh.setMatrixAt(i, it.m);
-        mesh.setColorAt(i, it.c);
+        mesh.setMatrixAt(i, it.m ?? it);
+        if (it.c) mesh.setColorAt(i, it.c);
       });
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
@@ -1309,18 +1892,71 @@ export class IstanbulWorld3D {
       mesh.castShadow = cast && shadows;
       mesh.receiveShadow = true;
       this.scene.add(mesh);
-      this.cityChunks.push(mesh);
+      if (chunked) this.cityChunks.push(mesh);
+      return mesh;
     };
     this.cityChunks = [];
     this.houseCount = 0;
     chunks.forEach((c) => {
       this.houseCount += c.body.length;
-      make(c.body, bodyGeo, wallMat, true);
-      make(c.gable, gableGeo, roofMat, true);
-      make(c.hip, hipGeo, roofMat, true);
-      make(c.flat, flatGeo, flatMat, false);
-      make(c.cumba, bodyGeo, cumbaMat, false);
+      make(c.body, bodyGeo, wallMat, true, true, "body");
+      make(c.hip, hipGeo, roofMat, false, true, "hip");
+      make(c.pyramid, pyramidGeo, roofMat, false, true, "pyramid");
+      make(c.flat, flatGeo, flatMat, false, true, "flat");
+      make(c.cumba, cumbaGeo, cumbaMat, false, true, "cumba");
     });
+
+    // Shared near-stop details
+    const chimneyGeo = mergeGeometries(
+      [
+        {
+          geo: new THREE.CylinderGeometry(0.19, 0.19, 1, 4, 1, true).rotateY(Math.PI / 4).translate(0, 0.5, 0),
+          tint: 1,
+        },
+        { geo: new THREE.CylinderGeometry(0.26, 0.26, 0.07, 4).rotateY(Math.PI / 4).translate(0, 1.0, 0), tint: 0.62 },
+      ],
+      true,
+    );
+    make(extra.chimney, chimneyGeo, flatMat, false, false, "chimney");
+    // Door: white frame, lintel and step around a two-leaf wooden door. The hues live in vertex colors and the
+    // instance color only tints them, so every door is a single draw.
+    // Front-facing quads only (doors are only seen from the street side): frame, two leaves, knob, lintel, step.
+    const plate = (w, h, x, y, z) => new THREE.PlaneGeometry(w, h).translate(x, y, z);
+    const doorGeo = mergeGeometries(
+      [
+        { geo: plate(0.62, 1.02, 0, 0.51, 0.0), tint: [0.95, 0.93, 0.88] },
+        { geo: plate(0.24, 0.88, -0.125, 0.54, 0.02), tint: [0.42, 0.27, 0.17] },
+        { geo: plate(0.24, 0.88, 0.125, 0.54, 0.02), tint: [0.37, 0.24, 0.15] },
+        { geo: plate(0.05, 0.05, 0.03, 0.55, 0.03), tint: [1.0, 0.85, 0.45] },
+        { geo: new THREE.BoxGeometry(0.78, 0.08, 0.14).translate(0, 1.06, 0.03), tint: [0.95, 0.93, 0.88] },
+        {
+          geo: new THREE.PlaneGeometry(0.8, 0.3).rotateX(-Math.PI / 2).translate(0, 0.1, 0.15),
+          tint: [0.8, 0.78, 0.74],
+        },
+        { geo: plate(0.8, 0.1, 0, 0.05, 0.3), tint: [0.72, 0.7, 0.66] },
+      ],
+      true,
+    );
+    make(
+      extra.door,
+      doorGeo,
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }),
+      false,
+      false,
+      "door",
+    );
+    // Roof terrace kit: a stair hut with a slab cap and a water tank beside it
+    const kitGeo = mergeGeometries(
+      [
+        { geo: new THREE.BoxGeometry(0.85, 0.8, 0.8).translate(0.5, 0.4, -0.25), tint: 1 },
+        {
+          geo: new THREE.CylinderGeometry(0.26, 0.26, 0.5, 6, 1, true).translate(-0.62, 0.3, 0.22),
+          tint: [1.15, 1.17, 1.2],
+        },
+      ],
+      true,
+    );
+    make(extra.kit, kitGeo, flatMat, false, false, "kit");
   }
 
   // Samples along the straight camera path between consecutive stops (goToStop interpolates on that line).
@@ -1366,6 +2002,7 @@ export class IstanbulWorld3D {
     const rand = mulberry32(1923);
     const pathGrid = this.buildPathGrid();
     const round = [];
+    const roundNear = [];
     const cypress = [];
     const trunks = [];
     const q = new THREE.Quaternion();
@@ -1393,7 +2030,7 @@ export class IstanbulWorld3D {
         } else {
           const r = 1.0 + rand() * 0.8;
           q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI);
-          round.push({
+          (nearestStopDist(x, z) < 50 ? roundNear : round).push({
             m: new THREE.Matrix4().compose(pos.set(x, y + hgt + r * 0.6, z), q, scl.set(r, r * 0.85, r)),
             c: new THREE.Color(crownColors[Math.floor(rand() * crownColors.length)]),
           });
@@ -1403,27 +2040,48 @@ export class IstanbulWorld3D {
     }
     const shadows = !this.isMobile;
     const cypressMesh = new THREE.InstancedMesh(
-      new THREE.ConeGeometry(0.5, 1, 7).translate(0, 0.5, 0),
-      new THREE.MeshStandardMaterial({ color: 0x2f5236, roughness: 0.9 }),
+      mergeGeometries([
+        new THREE.ConeGeometry(0.5, 0.75, 7).translate(0, 0.375, 0),
+        new THREE.ConeGeometry(0.4, 0.6, 7).translate(0, 0.68, 0),
+      ]),
+      new THREE.MeshStandardMaterial({ color: 0x2f5236, roughness: 0.9, flatShading: true }),
       cypress.length,
     );
     cypress.forEach((m, i) => cypressMesh.setMatrixAt(i, m));
-    const roundMesh = new THREE.InstancedMesh(
-      new THREE.IcosahedronGeometry(1, 0),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }),
-      round.length,
-    );
-    round.forEach((it, i) => {
-      roundMesh.setMatrixAt(i, it.m);
-      roundMesh.setColorAt(i, it.c);
+    const crownMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: 0.9,
+      flatShading: true,
     });
+    const crownMesh = (geo, list) => {
+      const mesh = new THREE.InstancedMesh(geo, crownMat, list.length);
+      list.forEach((it, i) => {
+        mesh.setMatrixAt(i, it.m);
+        mesh.setColorAt(i, it.c);
+      });
+      return mesh;
+    };
+    const roundMesh = crownMesh(mergeGeometries([new THREE.IcosahedronGeometry(1, 0)], true), round);
+    // Near the stops a crown is a cluster of lobes, darker underneath and lighter on top.
+    const roundNearMesh = crownMesh(
+      mergeGeometries(
+        [
+          { geo: new THREE.IcosahedronGeometry(0.85, 0).translate(0, 0.12, 0), tint: [1.08, 1.1, 1.0] },
+          { geo: new THREE.IcosahedronGeometry(0.62, 0).translate(0.55, -0.22, 0.25), tint: 0.82 },
+          { geo: new THREE.IcosahedronGeometry(0.6, 0).translate(-0.5, -0.2, -0.3), tint: 0.78 },
+        ],
+        true,
+      ),
+      roundNear,
+    );
     const trunkMesh = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.12, 0.17, 1, 5).translate(0, 0.5, 0),
+      new THREE.CylinderGeometry(0.12, 0.17, 1, 5, 1, true).translate(0, 0.5, 0),
       new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.9 }),
       trunks.length,
     );
     trunks.forEach((m, i) => trunkMesh.setMatrixAt(i, m));
-    [cypressMesh, roundMesh, trunkMesh].forEach((mesh) => {
+    [cypressMesh, roundMesh, roundNearMesh, trunkMesh].forEach((mesh) => {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       mesh.computeBoundingSphere();
@@ -1431,7 +2089,7 @@ export class IstanbulWorld3D {
       mesh.receiveShadow = true;
       this.scene.add(mesh);
     });
-    this.treeCount = cypress.length + round.length;
+    this.treeCount = cypress.length + round.length + roundNear.length;
   }
 
   /* ---------- Mosques ---------- */
@@ -1449,6 +2107,8 @@ export class IstanbulWorld3D {
         side: THREE.DoubleSide,
       }),
       gold: new THREE.MeshStandardMaterial({ color: 0xe0b44a, metalness: 0.8, roughness: 0.3 }),
+      stoneHall: new THREE.MeshStandardMaterial({ color: 0xf3ead8, map: this.textures.mosqueHall, roughness: 0.86 }),
+      pinkHall: new THREE.MeshStandardMaterial({ color: 0xe2a993, map: this.textures.mosqueHall, roughness: 0.86 }),
       drum: new THREE.MeshStandardMaterial({ color: 0xf3ead8, map: drumTex, roughness: 0.85 }),
       pinkDrum: new THREE.MeshStandardMaterial({ color: 0xe2a993, map: drumTex, roughness: 0.85 }),
     };
@@ -1474,7 +2134,13 @@ export class IstanbulWorld3D {
       add(new THREE.CylinderGeometry(r * 1.75, r * 1.75, 0.28, 12, 1, true), mat, y + h * 0.015 + 0.2);
     }
     add(new THREE.ConeGeometry(r * 1.02, h * 0.17, 12), M.lead, h * 0.84 + h * 0.085);
-    add(new THREE.CylinderGeometry(0.04, 0.06, h * 0.05, 6), M.gold, h * 1.035);
+    // Alem finial: gilded rod, two knobs and a crescent
+    add(new THREE.CylinderGeometry(0.035, 0.05, h * 0.06, 6), M.gold, h * 1.035);
+    add(new THREE.SphereGeometry(0.085, 8, 6), M.gold, h * 1.025);
+    add(new THREE.SphereGeometry(0.06, 8, 6), M.gold, h * 1.055);
+    const crescent = add(new THREE.TorusGeometry(0.13, 0.03, 5, 12, Math.PI * 1.5), M.gold, h * 1.065 + 0.14);
+    crescent.rotation.z = Math.PI * 0.75;
+    crescent.castShadow = false;
     return m;
   }
 
@@ -1495,7 +2161,12 @@ export class IstanbulWorld3D {
       return mesh;
     };
     add(new THREE.BoxGeometry(hallW + 1, 3, hallD + 1), wall, 0, -1.3, 0, false);
-    add(new THREE.BoxGeometry(hallW, hallH, hallD), wall, 0, hallH / 2, 0);
+    // Main hall with two rows of arched windows; its top and bottom faces sample the plain corner of the texture.
+    const hallGeo = new THREE.BoxGeometry(hallW, hallH, hallD);
+    const huv = hallGeo.attributes.uv;
+    for (let i = 8; i < 16; i += 1) huv.setXY(i, 0.005, 0.995);
+    const hallMat = wall === M.pink ? M.pinkHall : wall === M.stone ? M.stoneHall : wall;
+    add(hallGeo, hallMat, 0, hallH / 2, 0);
     add(new THREE.BoxGeometry(hallW + 0.4, 0.3, hallD + 0.4), wall, 0, hallH, 0, false);
 
     // Weight turrets at the corners
@@ -1842,12 +2513,27 @@ export class IstanbulWorld3D {
     body.castShadow = true;
     const vitrine = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.9, 0.9), glassMat);
     vitrine.position.y = 1.88;
-    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.8, 12, 1, false, 0, Math.PI), redMat);
-    canopy.rotation.z = Math.PI / 2;
-    canopy.rotation.x = Math.PI / 2;
-    canopy.scale.set(1, 1, 0.42);
-    canopy.position.y = 2.35;
-    cart.add(body, vitrine, canopy);
+    const roofCap = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.1, 1.0), redMat);
+    roofCap.position.y = 2.38;
+    const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.04, 0.84), brassMat);
+    shelf.position.y = 1.86;
+    // Red and white umbrella over the cart
+    const umbPole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 6), brassMat);
+    umbPole.position.set(0, 3.1, 0);
+    const umbMat = new THREE.MeshStandardMaterial({
+      map: this.textures.umbrella,
+      roughness: 0.7,
+      side: THREE.DoubleSide,
+    });
+    const umb = new THREE.Mesh(new THREE.ConeGeometry(1.55, 0.55, 8, 1, true), umbMat);
+    umb.position.y = 4.05;
+    umb.castShadow = true;
+    const umbTip = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), brassMat);
+    umbTip.position.y = 4.36;
+    // Scalloped valance around the rim
+    const valance = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.14, 8, 1, true), umbMat);
+    valance.position.y = 3.72;
+    cart.add(body, vitrine, roofCap, shelf, umbPole, umb, umbTip, valance);
     [
       [-0.76, -0.43],
       [0.76, -0.43],
@@ -1861,14 +2547,30 @@ export class IstanbulWorld3D {
       wheel.position.set(px * 0.8, 0.32, pz * 1.15);
       cart.add(wheel);
     });
-    const simitMat = new THREE.MeshStandardMaterial({ color: 0xd9923b, roughness: 0.78 });
-    for (let sx = -0.45; sx <= 0.45; sx += 0.3) {
-      for (let sy = 0; sy < 3; sy += 1) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.048, 8, 14), simitMat);
-        ring.rotation.x = Math.PI / 2;
-        ring.position.set(sx, 1.54 + sy * 0.11, 0);
-        cart.add(ring);
+    // Simit rings standing in two rows behind the glass, with a stack on top of the case
+    const simitMat = new THREE.MeshStandardMaterial({ color: 0xc27a33, roughness: 0.85 });
+    const sesameMat = new THREE.MeshStandardMaterial({ color: 0xf0d9a0, roughness: 0.9 });
+    const ringGeo = new THREE.TorusGeometry(0.15, 0.055, 6, 12);
+    [-0.24, 0.24].forEach((rz) => {
+      for (let i = 0; i < 4; i += 1) {
+        [1.62, 2.07].forEach((ry) => {
+          const ring = new THREE.Mesh(ringGeo, simitMat);
+          ring.position.set(-0.54 + i * 0.36, ry, rz);
+          cart.add(ring);
+        });
       }
+    });
+    for (let i = 0; i < 5; i += 1) {
+      const ring = new THREE.Mesh(ringGeo, simitMat);
+      ring.rotation.x = Math.PI / 2;
+      ring.position.set(0.45, 2.48 + i * 0.1, 0);
+      cart.add(ring);
+    }
+    for (let i = 0; i < 18; i += 1) {
+      const seed = new THREE.Mesh(new THREE.SphereGeometry(0.018, 4, 3), sesameMat);
+      const a = (i / 18) * Math.PI * 2;
+      seed.position.set(0.45 + Math.cos(a) * 0.15, 2.93, Math.sin(a) * 0.15);
+      cart.add(seed);
     }
     cart.scale.setScalar(1.25);
     cart.position.set(SITE.cart[0], terrainHeight(...SITE.cart), SITE.cart[1]);
@@ -2009,59 +2711,26 @@ export class IstanbulWorld3D {
     }
     [-0.9, 0.9].forEach((wx) => add(new THREE.BoxGeometry(0.03, 0.03, L), steelMat, wx, deckY + 3.3, 0));
 
-    // Fishermen with rods leaning over both rails, lines dropping to the water
-    const jackets = [0x2d3e5c, 0x8b3a2e, 0x4f5a3b, 0x5b4a3a, 0x37474f, 0x7a2f3b, 0x2f4f6f];
-    const fishers = [];
+    // Fishermen with rods along both rails, facing the water (built by the people system)
     const rand = mulberry32(77);
     [-1, 1].forEach((s) => {
-      for (let z = -L / 2 + 2; z <= L / 2 - 2; z += 1.1 + rand() * 0.9) {
+      for (let z = -L / 2 + 2; z <= L / 2 - 2; z += 1.2 + rand() * 0.9) {
         if (Math.abs(z) < gap + 2.2) continue;
-        if (Math.abs(((z + L / 2 - 3) % 6) - 0) < 0.4) continue;
-        fishers.push({ s, z, c: jackets[Math.floor(rand() * jackets.length)], lean: 0.85 + rand() * 0.25 });
+        if (Math.abs(((z + L / 2 - 3) % 6) - 0) < 0.45) continue;
+        this.addPerson({
+          x: SITE.bridgeX + s * (W / 2 - 0.78),
+          y: deckY + 0.16,
+          z: 2 + z,
+          yaw: s * (Math.PI / 2) + (rand() - 0.5) * 0.25,
+          scale: 0.86 + rand() * 0.12,
+          pose: "fish",
+          lean: 0.85 + rand() * 0.25,
+          hat: rand() < 0.6,
+          long: false,
+          rand,
+        });
       }
     });
-    const bodyMesh = new THREE.InstancedMesh(
-      new THREE.CapsuleGeometry(0.2, 0.55, 4, 8),
-      new THREE.MeshStandardMaterial({ roughness: 0.8 }),
-      fishers.length,
-    );
-    const headMesh = new THREE.InstancedMesh(
-      new THREE.SphereGeometry(0.15, 8, 6),
-      new THREE.MeshStandardMaterial({ color: 0xc99a74, roughness: 0.8 }),
-      fishers.length,
-    );
-    const rodMesh = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.015, 0.03, 3.4, 4).translate(0, 1.7, 0),
-      new THREE.MeshStandardMaterial({ color: 0x2b2b2b, roughness: 0.6 }),
-      fishers.length,
-    );
-    const linePts = [];
-    const q = new THREE.Quaternion();
-    const pos = new THREE.Vector3();
-    const one = new THREE.Vector3(1, 1, 1);
-    fishers.forEach((f, i) => {
-      const bx = f.s * (W / 2 - 0.55);
-      m4.compose(pos.set(bx, deckY + 0.62, f.z), q.identity(), one);
-      bodyMesh.setMatrixAt(i, m4);
-      bodyMesh.setColorAt(i, new THREE.Color(f.c));
-      m4.compose(pos.set(bx, deckY + 1.18, f.z), q.identity(), one);
-      headMesh.setMatrixAt(i, m4);
-      q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -f.s * f.lean);
-      const rx = f.s * (W / 2 - 0.2);
-      m4.compose(pos.set(rx, deckY + 0.95, f.z), q, one);
-      rodMesh.setMatrixAt(i, m4);
-      const tipX = rx + f.s * Math.sin(f.lean) * 3.4;
-      const tipY = deckY + 0.95 + Math.cos(f.lean) * 3.4;
-      linePts.push(tipX, tipY, f.z, tipX, 0.05, f.z);
-    });
-    bodyMesh.instanceColor.needsUpdate = true;
-    const lineGeo = new THREE.BufferGeometry();
-    lineGeo.setAttribute("position", new THREE.Float32BufferAttribute(linePts, 3));
-    const lines = new THREE.LineSegments(
-      lineGeo,
-      new THREE.LineBasicMaterial({ color: 0xf4f4f4, transparent: true, opacity: 0.55 }),
-    );
-    bridge.add(bodyMesh, headMesh, rodMesh, lines);
 
     // A modern T1 tram crossing
     const tram = new THREE.Group();
@@ -2076,9 +2745,24 @@ export class IstanbulWorld3D {
       new THREE.MeshStandardMaterial({ color: 0xc8202f, roughness: 0.4 }),
     );
     tramBand.position.y = 0.55;
-    const tramWin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.45, 8.4), cafeGlow);
-    tramWin.position.y = 1.25;
-    tram.add(tramBody, tramBand, tramWin);
+    const tramGlass = new THREE.MeshStandardMaterial({ color: 0x33414f, roughness: 0.15, metalness: 0.4 });
+    tram.add(tramBody, tramBand);
+    for (let i = 0; i < 6; i += 1) {
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(1.57, 0.5, 1.05), tramGlass);
+      pane.position.set(0, 1.25, -3.6 + i * 1.44);
+      tram.add(pane);
+    }
+    [-1, 1].forEach((e) => {
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.6, 0.06), tramGlass);
+      screen.position.set(0, 1.25, e * 4.51);
+      tram.add(screen);
+    });
+    const tPanto = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.05, 0.05),
+      new THREE.MeshStandardMaterial({ color: 0x3a3f48 }),
+    );
+    tPanto.position.set(0, 2.05, 0);
+    tram.add(tPanto);
     tram.position.set(0.9, deckY + 0.1, 16);
     bridge.add(tram);
 
@@ -2127,6 +2811,40 @@ export class IstanbulWorld3D {
     });
   }
 
+  // Merge a group's static meshes by material (in the group's own frame) so a moving prop costs a few draws.
+  compactGroup(group, keep = []) {
+    const keepSet = new Set(keep);
+    const saved = [group.position.clone(), group.quaternion.clone(), group.scale.clone()];
+    group.position.set(0, 0, 0);
+    group.quaternion.identity();
+    group.scale.set(1, 1, 1);
+    group.updateMatrixWorld(true);
+    const buckets = new Map();
+    const remove = [];
+    group.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh || keepSet.has(o)) return;
+      for (let p = o.parent; p && p !== group; p = p.parent) if (keepSet.has(p)) return;
+      const key = `${o.material.uuid}|${o.castShadow ? 1 : 0}`;
+      if (!buckets.has(key)) buckets.set(key, { mat: o.material, cast: o.castShadow, parts: [] });
+      const g = o.geometry.clone();
+      if (!g.attributes.normal) g.computeVertexNormals();
+      g.applyMatrix4(o.matrixWorld);
+      buckets.get(key).parts.push(g);
+      remove.push(o);
+    });
+    remove.forEach((o) => o.parent.remove(o));
+    buckets.forEach(({ mat, cast, parts }) => {
+      const geo = mergeGeometries(parts, !!mat.vertexColors);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = cast && !this.isMobile;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    });
+    group.position.copy(saved[0]);
+    group.quaternion.copy(saved[1]);
+    group.scale.copy(saved[2]);
+  }
+
   buildFerry() {
     const f = new THREE.Group();
     const hullShape = new THREE.Shape();
@@ -2143,36 +2861,55 @@ export class IstanbulWorld3D {
       bevelSegments: 3,
     });
     hullGeo.rotateX(Math.PI / 2);
-    const hull = new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: 0xfafbfc, roughness: 0.35 }));
+    const white = new THREE.MeshStandardMaterial({ color: 0xfafbfc, roughness: 0.35 });
+    const hull = new THREE.Mesh(hullGeo, white);
     hull.position.y = 1.25;
     hull.castShadow = true;
+    // Dark boot topping along the waterline
+    const boot = new THREE.Mesh(hullGeo, new THREE.MeshStandardMaterial({ color: 0x1d2533, roughness: 0.5 }));
+    boot.scale.set(1.012, 0.3, 1.006);
+    boot.position.y = 0.4;
 
     const deck = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.65, 1.75, 0.16, 16),
+      new THREE.CylinderGeometry(1.65, 1.75, 0.16, 20),
       new THREE.MeshStandardMaterial({ map: this.textures.wood, roughness: 0.7 }),
     );
     deck.scale.set(1.0, 1.0, 2.55);
     deck.position.y = 1.35;
 
-    const salon = new THREE.Mesh(
-      new THREE.BoxGeometry(2.65, 1.45, 5.6),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }),
-    );
+    const salon = new THREE.Mesh(new THREE.BoxGeometry(2.65, 1.45, 5.6), white);
     salon.position.set(0, 2.15, -0.35);
     salon.castShadow = true;
+    const salonRoof = new THREE.Mesh(
+      new THREE.BoxGeometry(2.95, 0.1, 6.0),
+      new THREE.MeshStandardMaterial({ color: 0xe9ecef, roughness: 0.5 }),
+    );
+    salonRoof.position.set(0, 2.92, -0.35);
 
     const winMat = new THREE.MeshStandardMaterial({
-      color: 0xffe49e,
+      color: 0x8fa3b8,
       emissive: 0xffb703,
       emissiveIntensity: 0.35,
-      roughness: 0.2,
+      roughness: 0.15,
+      metalness: 0.3,
     });
     this.litMaterials.push(winMat);
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x2a3448, roughness: 0.5 });
     for (let wz = -2.4; wz <= 1.8; wz += 0.84) {
-      const wPane = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.54, 0.56), winMat);
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.66, 0.66), frameMat);
+      frame.position.set(0, 2.22, wz);
+      const wPane = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.54, 0.54), winMat);
       wPane.position.set(0, 2.22, wz);
-      f.add(wPane);
+      f.add(frame, wPane);
     }
+    // Front and back windows of the salon
+    [-1, 1].forEach((e) => {
+      for (let i = -1; i <= 1; i += 1) {
+        const p = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.5, 0.06), winMat);
+        p.position.set(i * 0.8, 2.25, -0.35 + e * 2.81);
+        f.add(p);
+      }
+    });
 
     const bridgeCabin = new THREE.Mesh(
       new THREE.BoxGeometry(2.0, 0.95, 2.4),
@@ -2180,34 +2917,84 @@ export class IstanbulWorld3D {
     );
     bridgeCabin.position.set(0, 3.35, 0.8);
     bridgeCabin.castShadow = true;
+    const cabinGlass = new THREE.MeshStandardMaterial({ color: 0x2c3a4c, roughness: 0.12, metalness: 0.5 });
+    const cabinFront = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.42, 0.06), cabinGlass);
+    cabinFront.position.set(0, 3.5, 2.02);
+    const cabinSides = new THREE.Mesh(new THREE.BoxGeometry(2.04, 0.36, 1.9), cabinGlass);
+    cabinSides.position.set(0, 3.52, 0.85);
+    const cabinRoof = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 2.6), salonRoof.material);
+    cabinRoof.position.set(0, 3.86, 0.8);
 
+    // Raked yellow funnel with a black top
+    const stack = new THREE.Group();
     const funnel = new THREE.Mesh(
       new THREE.CylinderGeometry(0.42, 0.5, 2.1, 16),
-      new THREE.MeshStandardMaterial({ color: GDG.yellow, roughness: 0.4 }),
+      new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.4 }),
     );
-    funnel.position.set(0, 3.9, -1.25);
     funnel.castShadow = true;
-    const funnelBand = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.43, 0.44, 0.38, 16),
-      new THREE.MeshStandardMaterial({ color: GDG.navy, roughness: 0.45 }),
+    const funnelTop = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.43, 0.43, 0.34, 16),
+      new THREE.MeshStandardMaterial({ color: 0x1a1d22, roughness: 0.5 }),
     );
-    funnelBand.position.set(0, 4.78, -1.25);
+    funnelTop.position.y = 0.9;
+    const funnelStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.45, 0.08, 16), white);
+    funnelStripe.position.y = 0.62;
+    stack.add(funnel, funnelTop, funnelStripe);
+    stack.position.set(0, 3.9, -1.25);
+    stack.rotation.x = -0.1;
 
     const puffMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 1 });
+    const puffs = [];
     for (let p = 0; p < 4; p += 1) {
       const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), puffMat.clone());
       puff.position.set(0, 5.2 + p * 0.65, -1.25 - p * 0.35);
       f.add(puff);
+      puffs.push(puff);
       this.ferryPuffs.push({ mesh: puff, phase: p * 0.25 });
     }
 
-    const lifeMat = new THREE.MeshStandardMaterial({ color: 0xea4335, roughness: 0.45 });
-    [-1.4, 1.4].forEach((lx) => {
-      const lb = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.75, 6, 10), lifeMat);
-      lb.rotation.x = Math.PI / 2;
-      lb.position.set(lx, 3.15, -1.2);
-      f.add(lb);
+    // Red and white life rings on the salon walls and the bow rail
+    const ringGeo = new THREE.TorusGeometry(0.2, 0.055, 6, 16);
+    const rp = ringGeo.attributes.position;
+    const ringCol = new Float32Array(rp.count * 3);
+    for (let i = 0; i < rp.count; i += 1) {
+      const a = Math.atan2(rp.getY(i), rp.getX(i)) + Math.PI;
+      const red = Math.floor(a / (Math.PI / 2)) % 2 === 0;
+      ringCol.set(red ? [0.92, 0.2, 0.16] : [1, 1, 1], i * 3);
+    }
+    ringGeo.setAttribute("color", new THREE.BufferAttribute(ringCol, 3));
+    const ringMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+    [
+      [1.36, 1.6, Math.PI / 2],
+      [-1.36, 1.6, -Math.PI / 2],
+      [1.36, -2.3, Math.PI / 2],
+      [-1.36, -2.3, -Math.PI / 2],
+    ].forEach(([x, z, ry]) => {
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.set(x, 2.0, z);
+      ring.rotation.y = ry;
+      f.add(ring);
     });
+
+    // Deck railing around the open bow and stern
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xe8ebef, roughness: 0.4, metalness: 0.3 });
+    const ell = (a) => new THREE.Vector3(Math.sin(a) * 1.58, 0, Math.cos(a) * 4.1);
+    [1.72, 1.98].forEach((ry) => {
+      const pts = [];
+      for (let i = 0; i <= 48; i += 1) pts.push(ell((i / 48) * Math.PI * 2).setY(ry));
+      const rail = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 64, 0.03, 4, true),
+        railMat,
+      );
+      f.add(rail);
+    });
+    for (let i = 0; i < 30; i += 1) {
+      const p = ell((i / 30) * Math.PI * 2);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.56, 0.05), railMat);
+      post.position.set(p.x, 1.71, p.z);
+      f.add(post);
+    }
+
     const pole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8),
       new THREE.MeshStandardMaterial({ color: 0xffffff }),
@@ -2218,16 +3005,63 @@ export class IstanbulWorld3D {
       new THREE.MeshStandardMaterial({ color: GDG.flagRed }),
     );
     flag.position.set(0, 2.6, -5.0);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.4, 6), railMat);
+    mast.position.set(0, 4.55, 1.6);
 
-    const wake = new THREE.Mesh(
+    // Foam around the hull and a V wake trailing from the stern
+    const foam = new THREE.Mesh(
       new THREE.RingGeometry(2.1, 2.6, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({
+        color: 0xffffff,
+        transparent: true,
+        opacity: 0.26,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
     );
-    wake.rotation.x = -Math.PI / 2;
-    wake.scale.set(1.0, 2.35, 1.0);
-    wake.position.y = 0.08;
+    foam.rotation.x = -Math.PI / 2;
+    foam.scale.set(1.0, 2.35, 1.0);
+    foam.position.y = 0.08;
+    const wakeGeo = new THREE.PlaneGeometry(1, 1, 1, 10);
+    const wp = wakeGeo.attributes.position;
+    for (let i = 0; i < wp.count; i += 1) {
+      const u = wp.getX(i) + 0.5;
+      const v = 0.5 - wp.getY(i);
+      const half = 1.1 + v * 3.6;
+      wp.setXYZ(i, (u - 0.5) * 2 * half, 0.07, -4.6 - v * 13);
+    }
+    const wuv = wakeGeo.attributes.uv;
+    for (let i = 0; i < wuv.count; i += 1) wuv.setY(i, 1 - wuv.getY(i));
+    wakeGeo.computeVertexNormals();
+    const foamMap = this.textures.wakeFoam;
+    this.wakeMat = new THREE.MeshBasicMaterial({
+      map: foamMap,
+      alphaMap: this.textures.wakeFade,
+      transparent: true,
+      opacity: 0.8,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    });
+    const wake = new THREE.Mesh(wakeGeo, this.wakeMat);
 
-    f.add(hull, deck, salon, bridgeCabin, funnel, funnelBand, pole, flag, wake);
+    f.add(
+      hull,
+      boot,
+      deck,
+      salon,
+      salonRoof,
+      bridgeCabin,
+      cabinFront,
+      cabinSides,
+      cabinRoof,
+      stack,
+      pole,
+      flag,
+      mast,
+      foam,
+      wake,
+    );
+    this.compactGroup(f, [...puffs, foam, wake]);
     this.ferryRoute = { cx: 30, cz: 6, ax: 19, az: 4.5 };
     f.position.set(this.ferryRoute.cx, 0.05, this.ferryRoute.cz);
     this.ferry = f;
@@ -2329,8 +3163,39 @@ export class IstanbulWorld3D {
       slit.position.set(Math.cos(a) * 2.55, 6.5 + (i % 2) * 2.4, Math.sin(a) * 2.55);
       g.add(slit);
     }
+    // Ring of small framed windows below the balcony and an arched door at the base
+    for (let i = 0; i < 10; i += 1) {
+      const a = (i / 10) * Math.PI * 2 + 0.5;
+      const fr = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.12), trimMat);
+      fr.position.set(Math.cos(a) * 2.47, 10.7, Math.sin(a) * 2.47);
+      fr.rotation.y = -a + Math.PI / 2;
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.56, 0.16), winMat);
+      w.position.copy(fr.position);
+      w.rotation.y = fr.rotation.y;
+      g.add(fr, w);
+    }
+    const door = new THREE.Mesh(
+      new THREE.CapsuleGeometry(0.45, 0.9, 4, 10),
+      new THREE.MeshStandardMaterial({ color: 0x4a3426, roughness: 0.7 }),
+    );
+    door.scale.set(1, 1, 0.3);
+    const da = -0.7;
+    door.position.set(Math.cos(da) * 3.18, 0.6, Math.sin(da) * 3.18);
+    door.rotation.y = -da + Math.PI / 2;
+    g.add(door);
     add(new THREE.CylinderGeometry(2.95, 2.45, 0.8, 28), trimMat, 12.4);
-    add(new THREE.CylinderGeometry(2.95, 2.95, 0.5, 28, 1, true), trimMat, 13.05, false);
+    // Balcony railing: balusters under a round handrail
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x3a3f4a, metalness: 0.5, roughness: 0.4 });
+    for (let i = 0; i < 56; i += 1) {
+      const a = (i / 56) * Math.PI * 2;
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), railMat);
+      b.position.set(Math.cos(a) * 2.86, 13.11, Math.sin(a) * 2.86);
+      g.add(b);
+    }
+    const handrail = add(new THREE.TorusGeometry(2.86, 0.05, 5, 56), railMat, 13.44, false);
+    handrail.rotation.x = Math.PI / 2;
+    const midrail = add(new THREE.TorusGeometry(2.86, 0.025, 4, 56), railMat, 13.0, false);
+    midrail.rotation.x = Math.PI / 2;
     add(new THREE.CylinderGeometry(2.25, 2.25, 2.3, 28), stoneMat, 13.95);
     for (let i = 0; i < 12; i += 1) {
       const a = (i / 12) * Math.PI * 2;
@@ -2351,18 +3216,27 @@ export class IstanbulWorld3D {
     const S = SITE.street;
     const rand = mulberry32(31);
     const palette = [0xe8b04f, 0xd9785a, 0x86b6cf, 0x8db574, 0xf1e2c4, 0x7d9bd6, 0xe7a2a0, 0xc79a6e, 0xe9d48a];
-    const roofMat = new THREE.MeshStandardMaterial({ map: this.textures.roof, color: 0xc4653f, roughness: 0.8 });
+    const roofMat = new THREE.MeshStandardMaterial({
+      map: this.textures.roof,
+      color: 0xb05a3c,
+      vertexColors: true,
+      roughness: 0.8,
+    });
     const trimMat = new THREE.MeshStandardMaterial({ color: 0xfbf7ee, roughness: 0.7 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x6a5a48, roughness: 0.7 });
     const winMat = this.addNightMaterial(
-      new THREE.MeshStandardMaterial({ color: 0x5b6676, emissive: 0xffc46b, emissiveIntensity: 0, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0x4a5668, emissive: 0xffc46b, emissiveIntensity: 0, roughness: 0.25 }),
       1.2,
     );
     const doorMat = new THREE.MeshStandardMaterial({ color: 0x5a3b28, roughness: 0.7 });
-    const roofGeo = gableRoofGeometry();
+    const roofGeo = hipRoofGeometry(0.26);
+    const capGeo = hipRoofGeometry(0.3);
+    const wallMats = new Map();
 
     const buildHouse = (w, d, h, color) => {
       const house = new THREE.Group();
-      const wallMat = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+      if (!wallMats.has(color)) wallMats.set(color, new THREE.MeshStandardMaterial({ color, roughness: 0.85 }));
+      const wallMat = wallMats.get(color);
       const add = (geo, mat, x, y, z, cast = true) => {
         const m = new THREE.Mesh(geo, mat);
         m.position.set(x, y, z);
@@ -2371,24 +3245,53 @@ export class IstanbulWorld3D {
         house.add(m);
         return m;
       };
+      // Framed window with a sill: front face at z
+      const win = (x, y, z, ww, wh) => {
+        add(new THREE.BoxGeometry(ww + 0.16, wh + 0.16, 0.06), trimMat, x, y, z, false);
+        add(new THREE.BoxGeometry(ww, wh, 0.08), winMat, x, y, z + 0.01, false);
+        add(new THREE.BoxGeometry(0.05, wh, 0.1), trimMat, x, y, z + 0.02, false);
+        add(new THREE.BoxGeometry(ww + 0.3, 0.07, 0.2), trimMat, x, y - wh / 2 - 0.1, z + 0.06, false);
+      };
       add(new THREE.BoxGeometry(w, h + 2, d), wallMat, 0, h / 2 - 1, 0);
       add(new THREE.BoxGeometry(w + 0.2, 0.18, d + 0.2), trimMat, 0, h * 0.48, 0, false);
-      // cumba: the closed timber bay window of the upper floor
+      // cumba: the closed timber bay window of the upper floor, on carved brackets under a small hipped roof
       const cw = w * 0.62;
-      add(new THREE.BoxGeometry(cw, h * 0.4, 0.8), wallMat, 0, h * 0.72, d / 2 + 0.4);
+      const ch = h * 0.4;
+      add(new THREE.BoxGeometry(cw, ch, 0.8), wallMat, 0, h * 0.72, d / 2 + 0.4);
       add(new THREE.BoxGeometry(cw + 0.2, 0.14, 0.95), trimMat, 0, h * 0.52, d / 2 + 0.42, false);
-      [-1, 0, 1].forEach((i) =>
-        add(new THREE.BoxGeometry(cw * 0.24, h * 0.2, 0.06), winMat, i * cw * 0.31, h * 0.73, d / 2 + 0.82, false),
-      );
+      [-1, 0, 1].forEach((i) => {
+        const x = i * cw * 0.31;
+        add(new THREE.BoxGeometry(cw * 0.26, h * 0.24, 0.05), frameMat, x, h * 0.73, d / 2 + 0.81, false);
+        add(new THREE.BoxGeometry(cw * 0.2, h * 0.2, 0.06), winMat, x, h * 0.73, d / 2 + 0.83, false);
+        add(new THREE.BoxGeometry(0.04, h * 0.2, 0.08), frameMat, x, h * 0.73, d / 2 + 0.84, false);
+      });
       [-1, 1].forEach((i) =>
         add(new THREE.BoxGeometry(0.06, h * 0.18, 0.5), winMat, i * (cw / 2 + 0.03), h * 0.73, d / 2 + 0.4, false),
       );
-      add(new THREE.BoxGeometry(0.9, 1.5, 0.08), doorMat, -w * 0.25, 0.75, d / 2 + 0.03, false);
-      add(new THREE.BoxGeometry(0.8, 0.9, 0.06), winMat, w * 0.25, 1.2, d / 2 + 0.03, false);
+      [-1, 1].forEach((i) => {
+        const br = add(
+          new THREE.BoxGeometry(0.12, 0.12, 0.62),
+          frameMat,
+          i * cw * 0.4,
+          h * 0.5 - 0.05,
+          d / 2 + 0.3,
+          false,
+        );
+        br.rotation.x = 0.55;
+      });
+      const cap = add(capGeo, roofMat, 0, h * 0.72 + ch / 2 + 0.02, d / 2 + 0.45, false);
+      cap.scale.set(cw + 0.36, 0.38, 1.12);
+      // Ground floor: framed door with a step, and a shop window
+      add(new THREE.BoxGeometry(1.12, 1.82, 0.06), trimMat, -w * 0.25, 0.91, d / 2 + 0.02, false);
+      add(new THREE.BoxGeometry(0.9, 1.6, 0.08), doorMat, -w * 0.25, 0.8, d / 2 + 0.04, false);
+      add(new THREE.BoxGeometry(1.3, 0.14, 0.4), trimMat, -w * 0.25, 0.07, d / 2 + 0.2, false);
+      win(w * 0.25, 1.2, d / 2 + 0.03, 0.8, 0.9);
+      // Upper floor side windows beside the cumba
+      if (w > 4.2) [-1, 1].forEach((sx) => win(sx * (w / 2 - 0.42), h * 0.75, d / 2 + 0.03, 0.4, 0.9));
       add(new THREE.BoxGeometry(w + 0.3, 0.2, d + 0.3), trimMat, 0, h + 0.05, 0, false);
-      const roof = add(roofGeo, roofMat, 0, h + 0.12, 0);
+      const roof = add(roofGeo, roofMat, 0, h + 0.14, 0);
       roof.rotation.y = Math.PI / 2;
-      roof.scale.set(d + 1.4, 1.6, w + 0.5);
+      roof.scale.set(d + 1.2, 1.7, w + 0.6);
       return house;
     };
 
@@ -2432,33 +3335,110 @@ export class IstanbulWorld3D {
     });
     this.streetSlope = slope;
 
+    // Overhead contact wire on slim poles along the east curb
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a3448, metalness: 0.5, roughness: 0.45 });
+    const wireY = 4.0;
+    const wire = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.035, len), poleMat);
+    wire.rotation.x = -Math.atan(slope);
+    wire.position.set(S.x, streetHeight(zMid) + wireY, zMid);
+    this.scene.add(wire);
+    for (let z = S.z0 + 6; z < S.z1 - 2; z += 12) {
+      const y0 = streetHeight(z);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, wireY + 0.4, 6), poleMat);
+      pole.position.set(S.x - 5.0, y0 + (wireY + 0.4) / 2, z);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.05, 0.05), poleMat);
+      arm.position.set(S.x - 2.5, y0 + wireY + 0.15, z);
+      this.scene.add(pole, arm);
+    }
+
+    // Nostalgic tram: red lower body, cream upper body with framed windows, a driver's cab at the downhill end.
     const winMat2 = new THREE.MeshStandardMaterial({
-      color: 0xffe6a6,
+      color: 0x8fa0b0,
       emissive: 0xffb703,
       emissiveIntensity: 0.32,
-      roughness: 0.2,
+      roughness: 0.15,
+      metalness: 0.2,
     });
     this.litMaterials.push(winMat2);
+    const cabGlass = new THREE.MeshStandardMaterial({
+      color: 0xbfd2e0,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.05,
+      depthWrite: false,
+    });
     const tram = new THREE.Group();
-    const tramRed = new THREE.MeshStandardMaterial({ color: GDG.red, roughness: 0.32, metalness: 0.12 });
-    const tramCream = new THREE.MeshStandardMaterial({ color: 0xfaf7f0, roughness: 0.4 });
-    const tLower = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.2, 5.0), tramRed);
-    tLower.position.y = 0.95;
-    tLower.castShadow = true;
-    const tUpper = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.95, 4.85), tramCream);
-    tUpper.position.y = 2.0;
-    const tWin = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.62, 4.2), winMat2);
-    tWin.position.y = 2.0;
-    const tRoof = new THREE.Mesh(new THREE.CapsuleGeometry(0.86, 3.5, 6, 12), tramCream);
+    const tramRed = new THREE.MeshStandardMaterial({ color: 0xc8202f, roughness: 0.32, metalness: 0.12 });
+    const tramCream = new THREE.MeshStandardMaterial({ color: 0xfaf3e3, roughness: 0.4 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.6 });
+    const tAdd = (geo, mat, x, y, z) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      tram.add(m);
+      return m;
+    };
+    const lower = tAdd(new THREE.BoxGeometry(1.9, 1.2, 5.0), tramRed, 0, 0.95, 0);
+    lower.castShadow = true;
+    tAdd(new THREE.BoxGeometry(1.94, 0.08, 5.04), tramCream, 0, 1.18, 0);
+    tAdd(new THREE.BoxGeometry(1.92, 0.12, 5.06), dark, 0, 0.36, 0);
+    // Upper body: cream band below and above the windows, pillars between them
+    const cabZ = -2.5 + 0.7;
+    tAdd(new THREE.BoxGeometry(1.86, 0.22, 5.0), tramCream, 0, 1.66, 0);
+    tAdd(new THREE.BoxGeometry(1.86, 0.24, 5.0), tramCream, 0, 2.36, 0);
+    const salonLen = 2.5 - cabZ;
+    tAdd(new THREE.BoxGeometry(1.7, 0.48, salonLen - 0.1), dark, 0, 2.01, cabZ + salonLen / 2);
+    const nWin = 4;
+    for (let i = 0; i <= nWin; i += 1) {
+      const z = cabZ + (i * salonLen) / nWin;
+      tAdd(new THREE.BoxGeometry(1.88, 0.48, 0.12), tramCream, 0, 2.01, Math.min(2.44, z));
+    }
+    for (let i = 0; i < nWin; i += 1) {
+      const z = cabZ + ((i + 0.5) * salonLen) / nWin;
+      tAdd(new THREE.BoxGeometry(1.9, 0.44, salonLen / nWin - 0.16), winMat2, 0, 2.01, z);
+    }
+    // Cab: corner posts, clear glass so the driver shows
+    [-0.9, 0.9].forEach((x) => tAdd(new THREE.BoxGeometry(0.1, 0.48, 0.1), tramCream, x, 2.01, -2.45));
+    tAdd(new THREE.BoxGeometry(1.86, 0.46, 0.04), cabGlass, 0, 2.01, -2.47);
+    [-0.92, 0.92].forEach((x) => tAdd(new THREE.BoxGeometry(0.04, 0.46, 0.6), cabGlass, x, 2.01, -2.1));
+    const tRoof = tAdd(new THREE.CapsuleGeometry(0.86, 3.5, 6, 12), tramCream, 0, 2.58, 0);
     tRoof.rotation.x = Math.PI / 2;
     tRoof.scale.set(1.0, 1.0, 0.32);
-    tRoof.position.y = 2.58;
-    const headlight = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), winMat2);
-    headlight.position.set(0, 1.0, 2.55);
-    const panto = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.04, 6, 4), railMat);
-    panto.position.y = 3.1;
-    tram.add(tLower, tUpper, tWin, tRoof, headlight, panto);
+    // Headlights, number board and bumpers at both ends
+    [-1, 1].forEach((e) => {
+      tAdd(new THREE.SphereGeometry(0.15, 10, 8), winMat2, 0, 0.95, e * 2.53);
+      tAdd(new THREE.BoxGeometry(0.7, 0.22, 0.05), dark, 0, 2.62, e * 2.52);
+      tAdd(new THREE.BoxGeometry(1.6, 0.12, 0.14), dark, 0, 0.5, e * 2.55);
+    });
+    // Pantograph: base frame, diamond arms and the contact bow
+    const pMat = new THREE.MeshStandardMaterial({ color: 0x2a2d33, metalness: 0.6, roughness: 0.4 });
+    tAdd(new THREE.BoxGeometry(0.9, 0.08, 0.8), pMat, 0, 2.86, 0.3);
+    const armLen = 0.85;
+    const pa = 0.9;
+    [
+      [0.3, pa],
+      [0.3, -pa],
+    ].forEach(([z, a]) => {
+      const lowArm = tAdd(
+        new THREE.BoxGeometry(0.04, armLen, 0.04),
+        pMat,
+        0,
+        2.86 + Math.cos(a) * armLen * 0.5,
+        z + Math.sin(a) * armLen * 0.5,
+      );
+      lowArm.rotation.x = a;
+      const tx = z + Math.sin(a) * armLen;
+      const hiArm = tAdd(
+        new THREE.BoxGeometry(0.04, armLen, 0.04),
+        pMat,
+        0,
+        2.86 + Math.cos(a) * armLen * 1.5,
+        tx - Math.sin(a) * armLen * 0.5,
+      );
+      hiArm.rotation.x = -a;
+    });
+    tAdd(new THREE.BoxGeometry(0.95, 0.04, 0.08), pMat, 0, 2.86 + Math.cos(pa) * armLen * 2 + 0.02, 0.3);
     tram.rotation.x = -Math.atan(slope);
+    this.compactGroup(tram);
     this.tram = tram;
     this.scene.add(tram);
   }
@@ -3036,38 +4016,662 @@ export class IstanbulWorld3D {
       transparent: true,
       opacity: 0.92,
     });
+    // All cloud puffs share one instanced draw; each cloud is four puffs drifting together.
+    const puffGeo = new THREE.SphereGeometry(1, 8, 5);
+    this.cloudPuffs = new THREE.InstancedMesh(puffGeo, cloudMat, 22 * 4);
+    this.cloudPuffs.frustumCulled = false;
+    this.cloudPuffs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     for (let i = 0; i < 22; i += 1) {
-      const c = new THREE.Group();
+      const puffs = [];
       for (let j = 0; j < 4; j += 1) {
-        const puff = new THREE.Mesh(new THREE.SphereGeometry(3.2 + (j === 1 ? 1.4 : 0), 12, 10), cloudMat);
-        puff.position.set((j - 1.5) * 2.8, j === 1 ? 0.8 : 0, (j % 2) * 0.9);
-        puff.scale.set(1.3, 0.6, 1.0);
-        c.add(puff);
+        const r = 3.2 + (j === 1 ? 1.4 : 0);
+        puffs.push({ ox: (j - 1.5) * 2.8, oy: j === 1 ? 0.8 : 0, oz: (j % 2) * 0.9, sx: 1.3 * r, sy: 0.6 * r, sz: r });
       }
-      c.position.set(-240 + rand() * 480, 62 + rand() * 22, -380 + rand() * 520);
-      this.scene.add(c);
-      this.clouds.push(c);
-    }
-
-    const gullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 });
-    for (let i = 0; i < 9; i += 1) {
-      const gull = new THREE.Group();
-      const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.24), gullMat);
-      wingL.position.x = -0.42;
-      const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.05, 0.24), gullMat);
-      wingR.position.x = 0.42;
-      gull.add(wingL, wingR);
-      this.scene.add(gull);
-      this.gulls.push({
-        group: gull,
-        wingL,
-        wingR,
-        radius: 9 + i * 2.0,
-        speed: 0.3 + (i % 3) * 0.1,
-        y: 12.5 + (i % 4) * 2.0,
-        phase: i * 1.1,
+      this.clouds.push({
+        x: -240 + rand() * 480,
+        y: 62 + rand() * 22,
+        z: -380 + rand() * 520,
+        speed: 0.014 + (i % 3) * 0.004,
+        puffs,
       });
     }
+    this.scene.add(this.cloudPuffs);
+    this.updateClouds();
+
+    // Seagulls: white body with an orange beak, gray wings with black tips. Three instanced draws for the flock.
+    const gullBody = mergeGeometries(
+      [
+        { geo: new THREE.SphereGeometry(0.15, 7, 5).scale(0.85, 0.8, 2.1), tint: 1 },
+        { geo: new THREE.SphereGeometry(0.11, 7, 5).translate(0, 0.07, 0.3), tint: 1 },
+        {
+          geo: new THREE.ConeGeometry(0.03, 0.13, 5).rotateX(Math.PI / 2).translate(0, 0.05, 0.45),
+          tint: [1, 0.62, 0.12],
+        },
+        { geo: new THREE.SphereGeometry(0.018, 4, 3).translate(0.07, 0.1, 0.36), tint: 0.05 },
+        { geo: new THREE.SphereGeometry(0.018, 4, 3).translate(-0.07, 0.1, 0.36), tint: 0.05 },
+        {
+          geo: new THREE.ConeGeometry(0.1, 0.22, 4).rotateX(-Math.PI / 2).translate(0, 0, -0.38),
+          tint: [0.8, 0.82, 0.86],
+        },
+      ],
+      true,
+    );
+    const wingGeo = (sx) => {
+      const pos = [];
+      const col = [];
+      const tri = (a, b, c, k) => {
+        const pts = sx > 0 ? [a, b, c] : [a, c, b];
+        pts.forEach((p) => pos.push(p[0] * sx, p[1], p[2]));
+        for (let i = 0; i < 3; i += 1) col.push(...k);
+      };
+      const gray = [0.74, 0.77, 0.82];
+      const black = [0.12, 0.12, 0.14];
+      tri([0, 0, 0.16], [0.5, 0.03, 0.08], [0.55, 0.02, -0.12], gray);
+      tri([0, 0, 0.16], [0.55, 0.02, -0.12], [0, 0, -0.14], gray);
+      tri([0.5, 0.03, 0.08], [0.95, -0.02, -0.22], [0.55, 0.02, -0.12], black);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+      g.computeVertexNormals();
+      return g;
+    };
+    const gullMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.6 });
+    const wingMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      vertexColors: true,
+      roughness: 0.6,
+      side: THREE.DoubleSide,
+    });
+    const flocks = [
+      { cx: 30, cz: 6, n: 9, r0: 9, dr: 2.0, y0: 12.5 },
+      { cx: -52, cz: 6, n: 7, r0: 5, dr: 1.6, y0: 9.5 },
+      { cx: -86, cz: -2, n: 4, r0: 6, dr: 2.2, y0: 8.5 },
+      { cx: -40, cz: -62, n: 4, r0: 7, dr: 2.4, y0: 26 },
+    ];
+    flocks.forEach((fl) => {
+      for (let i = 0; i < fl.n; i += 1) {
+        this.gulls.push({
+          cx: fl.cx,
+          cz: fl.cz,
+          radius: fl.r0 + i * fl.dr,
+          speed: (0.3 + (i % 3) * 0.1) * (i % 2 ? 1 : -1),
+          y: fl.y0 + (i % 4) * 2.0,
+          phase: i * 1.1 + fl.cx,
+        });
+      }
+    });
+    const mk = (geo, mat) => {
+      const m = new THREE.InstancedMesh(geo, mat, this.gulls.length);
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false;
+      this.scene.add(m);
+      return m;
+    };
+    this.gullMeshes = { body: mk(gullBody, gullMat), wingL: mk(wingGeo(1), wingMat), wingR: mk(wingGeo(-1), wingMat) };
+  }
+
+  updateClouds() {
+    const m = this._cM || (this._cM = new THREE.Matrix4());
+    let k = 0;
+    this.clouds.forEach((c) => {
+      c.puffs.forEach((p) => {
+        m.makeScale(p.sx, p.sy, p.sz).setPosition(c.x + p.ox, c.y + p.oy, c.z + p.oz);
+        this.cloudPuffs.setMatrixAt(k, m);
+        k += 1;
+      });
+    });
+    this.cloudPuffs.instanceMatrix.needsUpdate = true;
+  }
+
+  updateGulls(t) {
+    const { body, wingL, wingR } = this.gullMeshes;
+    const root = this._gRoot || (this._gRoot = new THREE.Matrix4());
+    const local = this._gLocal || (this._gLocal = new THREE.Matrix4());
+    const out = this._gOut || (this._gOut = new THREE.Matrix4());
+    const q = this._gQ || (this._gQ = new THREE.Quaternion());
+    const e = this._gE || (this._gE = new THREE.Euler());
+    const p = this._gP || (this._gP = new THREE.Vector3());
+    const one = this._gS || (this._gS = new THREE.Vector3(1, 1, 1));
+    this.gulls.forEach((g, i) => {
+      const ang = t * g.speed + g.phase;
+      const dir = Math.sign(g.speed);
+      p.set(
+        g.cx + Math.cos(ang) * g.radius,
+        g.y + Math.sin(t * 2 + g.phase) * 0.35,
+        g.cz + Math.sin(ang) * g.radius * 0.6,
+      );
+      const vx = -Math.sin(ang) * g.radius * dir;
+      const vz = Math.cos(ang) * g.radius * 0.6 * dir;
+      e.set(0, Math.atan2(vx, vz), -dir * 0.25, "YXZ");
+      root.compose(p, q.setFromEuler(e), one);
+      body.setMatrixAt(i, root);
+      const glide = Math.floor(t * 0.3 + g.phase) % 3 === 0;
+      const flap = glide ? 0.12 : Math.sin(t * 7 + g.phase) * 0.5;
+      local.compose(p.set(0.08, 0.02, 0), q.setFromEuler(e.set(0, 0, flap)), one);
+      wingL.setMatrixAt(i, out.multiplyMatrices(root, local));
+      local.compose(p.set(-0.08, 0.02, 0), q.setFromEuler(e.set(0, 0, -flap)), one);
+      wingR.setMatrixAt(i, out.multiplyMatrices(root, local));
+    });
+    body.instanceMatrix.needsUpdate = true;
+    wingL.instanceMatrix.needsUpdate = true;
+    wingR.instanceMatrix.needsUpdate = true;
+  }
+
+  /* ---------- People: stylized figures with faces, drawn as a few instanced meshes and posed every frame ---------- */
+  addPerson(o) {
+    const r = o.rand || this.rand;
+    const pick = (a) => a[Math.floor(r() * a.length)];
+    this.people.push({
+      x: o.x,
+      y: o.y ?? 0,
+      z: o.z,
+      yaw: o.yaw ?? 0,
+      scale: o.scale ?? 1,
+      pose: o.pose ?? "stand",
+      lean: o.lean ?? 1,
+      path: o.path ?? null,
+      ground: o.ground ?? null,
+      parent: o.parent ?? null,
+      phase: o.phase ?? r() * 10,
+      skin: new THREE.Color(o.skin ?? pick(SKIN_TONES)),
+      shirt: new THREE.Color(o.shirt ?? pick(SHIRT_TONES)),
+      pants: new THREE.Color(o.pants ?? pick(PANTS_TONES)),
+      hair: new THREE.Color(o.hair ?? pick(HAIR_TONES)),
+      hat: o.hat ? new THREE.Color(o.hatColor ?? pick(HAT_TONES)) : null,
+      long: o.long ?? r() < 0.35,
+    });
+  }
+
+  // Everyone except the fishermen (who are placed with the Galata Bridge).
+  placeTownsfolk() {
+    const rand = mulberry32(5150);
+    const add = (o) => this.addPerson({ rand, ...o });
+    const toward = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);
+
+    // Eminönü: the simit seller beside the cart calling out with a raised arm, people strolling on the quay
+    const [cx, cz] = SITE.cart;
+    const sx = cx - 0.78 * 1.45;
+    const sz = cz - 0.62 * 1.45;
+    add({
+      x: sx,
+      y: terrainHeight(sx, sz),
+      z: sz,
+      yaw: toward(sx, sz, -8, 14),
+      scale: 1.25,
+      pose: "wave",
+      shirt: 0xf4f2ec,
+      pants: 0x2d3a4f,
+      hat: true,
+      hatColor: 0xb5322a,
+      long: false,
+    });
+    const quay = (x, z) => terrainHeight(x, z);
+    const [kx, kz] = [sx - 0.9, sz - 1.0];
+    add({ x: kx, y: quay(kx, kz), z: kz, yaw: toward(kx, kz, sx, sz), scale: 1.12, pose: "stand", long: true });
+
+    // Pedestrians on the Galata Bridge sidewalks, between the fishermen and the tram tracks
+    const deck = 3.16;
+    [
+      [3.15, -30, -7.5, 0.8],
+      [3.15, 33, 11, 0.7],
+      [-3.15, -8, -30, 0.75],
+      [-3.15, 12, 33, 0.85],
+    ].forEach(([ox, z0, z1, speed]) => {
+      const x = SITE.bridgeX + ox;
+      add({ path: { ax: x, az: z0, bx: x, bz: z1, speed }, ground: () => deck, scale: 0.92, pose: "walk" });
+    });
+
+    // Karaköy quay
+    const kq = (x) => ghCenterZ(x) - ghHalfWidth(x) - 2.4;
+    add({ path: { ax: -34, az: kq(-34), bx: -10, bz: kq(-10), speed: 0.8 }, ground: quay, scale: 1.1, pose: "walk" });
+    add({
+      path: { ax: -8, az: kq(-8) - 1.1, bx: -30, bz: kq(-30) - 1.1, speed: 0.65 },
+      ground: quay,
+      scale: 1.1,
+      pose: "walk",
+    });
+
+    // Balat street: walkers in the lane between the tram and the photo boards, a pair chatting by the houses
+    const S = SITE.street;
+    const st = (x, z) => streetHeight(z) + 0.06;
+    add({
+      path: { ax: S.x - 2.0, az: -62, bx: S.x - 2.0, bz: -104, speed: 0.85 },
+      ground: st,
+      pose: "walk",
+      phase: 0.3,
+    });
+    add({
+      path: { ax: S.x - 2.5, az: -101, bx: S.x - 2.5, bz: -60, speed: 0.7 },
+      ground: st,
+      pose: "walk",
+      long: true,
+      phase: 0.1,
+    });
+    add({
+      path: { ax: S.x - 2.05, az: -100.4, bx: S.x - 2.05, bz: -59.4, speed: 0.7 },
+      ground: st,
+      pose: "walk",
+      scale: 0.66,
+      phase: 0.1,
+    });
+    add({
+      path: { ax: S.x - 2.2, az: -78, bx: S.x - 2.2, bz: -106, speed: 0.55 },
+      ground: st,
+      pose: "walk",
+      hat: true,
+      phase: 1.3,
+    });
+    add({ x: S.x - 4.3, y: st(0, -96.2), z: -96.2, yaw: toward(S.x - 4.3, -96.2, S.x - 3.3, -97.2), pose: "talk" });
+    add({ x: S.x - 3.3, y: st(0, -97.2), z: -97.2, yaw: toward(S.x - 3.3, -97.2, S.x - 4.3, -96.2) - 0.5, long: true });
+
+    // Levent: DevFest attendees on the pavilion deck (local coordinates of the rotated pavilion)
+    const [px, pz] = SITE.pavilion;
+    const rot = 0.25;
+    const deckY = PAVILION_Y + 1.2;
+    const L = (lx, lz) => [px + lx * Math.cos(rot) + lz * Math.sin(rot), pz - lx * Math.sin(rot) + lz * Math.cos(rot)];
+    const cam = CAMERA_STOPS[11].pos;
+    const gdg = [GDG.blue, GDG.red, GDG.yellow, GDG.green];
+    const fest = (lx, lz, pose, look, k, extra = {}) => {
+      const [x, z] = L(lx, lz);
+      const [tx, tz] = look ? L(...look) : [cam[0], cam[2]];
+      add({ x, y: deckY, z, yaw: toward(x, z, tx, tz), pose, shirt: gdg[k % 4], scale: 1.2, ...extra });
+    };
+    fest(2.2, -3.0, "talk", [3.4, -4.0], 0);
+    fest(3.4, -4.0, "stand", [2.2, -3.0], 1, { long: true });
+    fest(4.2, -2.5, "talk", null, 2);
+    fest(-1.6, -4.4, "look", [0, 0], 3);
+    fest(0.9, -5.2, "look", [0, 0], 1, { long: true });
+    fest(6.6, -4.6, "wave", null, 0);
+    fest(-3.6, -6.2, "stand", null, 2, { hat: true });
+    const [wax, waz] = L(-5, -7.6);
+    const [wbx, wbz] = L(7, -7.2);
+    add({
+      path: { ax: wax, az: waz, bx: wbx, bz: wbz, speed: 0.8 },
+      ground: () => deckY,
+      pose: "walk",
+      shirt: GDG.green,
+      scale: 1.2,
+    });
+
+    // Ferry passengers on the open bow and stern
+    [
+      [0.7, 3.2, 0.5, "stand"],
+      [-0.6, 3.4, -0.3, "stand"],
+      [0.1, 2.7, 0, "talk"],
+      [0.6, -3.6, 2.6, "stand"],
+      [-0.5, -3.4, -2.6, "talk"],
+    ].forEach(([x, z, yaw, pose]) => add({ x, y: 1.43, z, yaw, pose, scale: 0.52, parent: this.ferry }));
+
+    // Nostalgic tram driver in the downhill cab
+    add({
+      x: 0.36,
+      y: 1.08,
+      z: -2.12,
+      yaw: Math.PI,
+      pose: "sit",
+      scale: 0.62,
+      parent: this.tram,
+      hat: true,
+      hatColor: 0x2d3e5c,
+      shirt: 0x40506a,
+    });
+  }
+
+  buildPeople() {
+    const G = personGeometries();
+    const N = this.people.length;
+    const shadows = !this.isMobile;
+    const mat = (o) => new THREE.MeshStandardMaterial({ roughness: 0.75, ...o });
+    const mk = (geo, material, count, cast = false) => {
+      const m = new THREE.InstancedMesh(geo, material, count);
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.frustumCulled = false;
+      m.castShadow = cast && shadows;
+      m.receiveShadow = true;
+      m.count = 0;
+      this.scene.add(m);
+      return m;
+    };
+    this.peopleMeshes = {
+      leg: mk(G.leg, mat({ vertexColors: true }), N * 2, true),
+      arm: mk(G.arm, mat({}), N * 2),
+      hand: mk(G.hand, mat({}), N * 2),
+      torso: mk(G.torso, mat({ vertexColors: true }), N, true),
+      head: mk(G.head, mat({ roughness: 0.6 }), N),
+      face: mk(G.face, mat({ vertexColors: true, roughness: 0.5 }), N),
+      hairShort: mk(G.hairShort, mat({ roughness: 0.85 }), N),
+      hairLong: mk(G.hairLong, mat({ roughness: 0.85, side: THREE.DoubleSide }), N),
+      hat: mk(G.hat, mat({ vertexColors: true }), N),
+      rod: mk(G.rod, mat({ vertexColors: true, color: 0x2b2b2b, roughness: 0.5 }), N),
+    };
+    this.fishers = this.people.filter((p) => p.pose === "fish");
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(this.fishers.length * 6), 3));
+    lineGeo.attributes.position.setUsage(THREE.DynamicDrawUsage);
+    this.fishLines = new THREE.LineSegments(
+      lineGeo,
+      new THREE.LineBasicMaterial({ color: 0xf4f4f4, transparent: true, opacity: 0.55 }),
+    );
+    this.fishLines.frustumCulled = false;
+    this.scene.add(this.fishLines);
+    this.personCount = N;
+  }
+
+  updatePeople(t) {
+    const M = this.peopleMeshes;
+    if (!M) return;
+    const c =
+      this._pc ||
+      (this._pc = {
+        root: new THREE.Matrix4(),
+        local: new THREE.Matrix4(),
+        part: new THREE.Matrix4(),
+        head: new THREE.Matrix4(),
+        tmp: new THREE.Matrix4(),
+        q: new THREE.Quaternion(),
+        e: new THREE.Euler(),
+        v: new THREE.Vector3(),
+        s: new THREE.Vector3(),
+        one: new THREE.Vector3(1, 1, 1),
+        tip: new THREE.Vector3(),
+        up: new THREE.Vector3(0, 1, 0),
+      });
+    const { root, local, part, head, tmp, q, e, v, s, one, tip, up } = c;
+    const cam = this.camera.position;
+    const camDir = this.camera.getWorldDirection(c.dir || (c.dir = new THREE.Vector3()));
+    const counts = {};
+    Object.keys(M).forEach((k) => {
+      counts[k] = 0;
+    });
+    const put = (key, m, color) => {
+      const i = counts[key];
+      counts[key] += 1;
+      M[key].setMatrixAt(i, m);
+      if (color) M[key].setColorAt(i, color);
+    };
+    const compose = (out, base, x, y, z, rx, ry, rz) => {
+      local.compose(v.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), one);
+      return out.multiplyMatrices(base, local);
+    };
+    const lines = this.fishLines.geometry.attributes.position;
+    let fi = 0;
+    const P = PERSON;
+    for (const p of this.people) {
+      const ph = p.phase;
+      let x = p.x;
+      let y = p.y;
+      let z = p.z;
+      let yaw = p.yaw;
+      let stride = 0;
+      if (p.path) {
+        const { ax, az, bx, bz, speed } = p.path;
+        const len = Math.hypot(bx - ax, bz - az);
+        const u = ((((t * speed) / len + ph) % 2) + 2) % 2;
+        const k = u < 1 ? u : 2 - u;
+        x = ax + (bx - ax) * k;
+        z = az + (bz - az) * k;
+        yaw = u < 1 ? Math.atan2(bx - ax, bz - az) : Math.atan2(ax - bx, az - bz);
+        y = p.ground ? p.ground(x, z) : y;
+        stride = Math.sin(t * speed * 5.6 + ph * 3);
+      }
+      const bob = p.pose === "walk" ? Math.abs(stride) * 0.04 : Math.sin(t * 1.6 + ph) * 0.006;
+      q.setFromAxisAngle(up, yaw);
+      root.compose(v.set(x, y + bob * p.scale, z), q, s.set(p.scale, p.scale, p.scale));
+      if (p.parent) root.premultiply(p.parent.matrixWorld);
+
+      // Fishing rods and lines are kept for every fisher so the lines never jump.
+      let lean = 0;
+      if (p.pose === "fish") {
+        lean = p.lean + Math.sin(t * 1.2 + ph) * 0.05;
+        compose(part, root, 0, 0.98, 0.42, lean, 0, 0);
+        tip.set(0, 3.6, 0).applyMatrix4(part);
+        lines.setXYZ(fi * 2, tip.x, tip.y, tip.z);
+        lines.setXYZ(fi * 2 + 1, tip.x, 0.05, tip.z);
+        fi += 1;
+      }
+      v.setFromMatrixPosition(root);
+      const dist = v.distanceTo(cam);
+      if (dist > 140) continue;
+      if (v.sub(cam).dot(camDir) < -3) continue;
+      if (p.pose === "fish") put("rod", part);
+
+      let legL = 0;
+      let legR = 0;
+      let armLx = 0.06;
+      let armRx = 0.06;
+      let armLz = 0.07;
+      let armRz = -0.07;
+      let headYaw = Math.sin(t * 0.4 + ph) * 0.22;
+      let headPitch = 0;
+      switch (p.pose) {
+        case "walk":
+          legL = stride * 0.5;
+          legR = -stride * 0.5;
+          armLx = -stride * 0.42;
+          armRx = stride * 0.42;
+          headYaw *= 0.3;
+          break;
+        case "fish":
+          armLx = -1.05 + Math.sin(t * 1.2 + ph) * 0.04;
+          armRx = armLx;
+          armLz = -0.3;
+          armRz = 0.3;
+          headPitch = 0.28;
+          headYaw *= 0.4;
+          break;
+        case "wave":
+          armRz = -2.45 + Math.sin(t * 4 + ph) * 0.3;
+          armRx = -0.15;
+          armLx = -0.45;
+          break;
+        case "talk":
+          armRx = -0.45 - 0.35 * (0.5 + 0.5 * Math.sin(t * 2.3 + ph));
+          armRz = -0.2;
+          headPitch = Math.sin(t * 1.7 + ph) * 0.08;
+          break;
+        case "look":
+          headPitch = -0.35;
+          headYaw *= 0.3;
+          break;
+        case "sit":
+          legL = -1.5;
+          legR = -1.5;
+          armLx = -0.85;
+          armRx = -0.85;
+          headYaw *= 0.5;
+          break;
+        default:
+          break;
+      }
+
+      put("torso", root, p.shirt);
+      put("leg", compose(part, root, P.hipX, P.hipY, 0, legL, 0, 0), p.pants);
+      put("leg", compose(part, root, -P.hipX, P.hipY, 0, legR, 0, 0), p.pants);
+      compose(part, root, P.shoulderX, P.shoulderY, 0, armLx, 0, armLz);
+      put("arm", part, p.shirt);
+      put("hand", compose(tmp, part, 0, -P.armLen, 0, 0, 0, 0), p.skin);
+      compose(part, root, -P.shoulderX, P.shoulderY, 0, armRx, 0, armRz);
+      put("arm", part, p.shirt);
+      put("hand", compose(tmp, part, 0, -P.armLen, 0, 0, 0, 0), p.skin);
+      compose(head, root, 0, P.headY, 0, headPitch, headYaw, 0);
+      put("head", head, p.skin);
+      put(p.long ? "hairLong" : "hairShort", head, p.hair);
+      if (p.hat) put("hat", head, p.hat);
+      // Faces only where they can be read; far away they would just be noise.
+      if (dist < 50) put("face", head);
+    }
+    lines.needsUpdate = true;
+    Object.entries(M).forEach(([k, mesh]) => {
+      mesh.count = counts[k];
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
+  }
+
+  /* ---------- Street lamps (two instanced draws) ---------- */
+  buildStreetLamps() {
+    const spots = [];
+    const S = SITE.street;
+    for (let z = S.z0 + 4; z < S.z1 - 2; z += 10) spots.push([S.x + 5.0, streetHeight(z), z]);
+    for (let x = -34; x <= -8; x += 8) {
+      const z = ghCenterZ(x) - ghHalfWidth(x) - 1.3;
+      spots.push([x, terrainHeight(x, z), z]);
+    }
+    for (let z = -34; z <= 22; z += 9) {
+      const x = bosEastX(z) + 2.2;
+      if (landDist(x, z) > 0.5 && !isReserved(x, z, -12)) spots.push([x, terrainHeight(x, z), z]);
+    }
+    const [px, pz] = SITE.pavilion;
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      const x = px + Math.cos(a) * 14.5;
+      const z = pz + Math.sin(a) * 14.5;
+      spots.push([x, terrainHeight(x, z), z]);
+    }
+    // Pole and lantern in one draw: vertex colors give the hues, an emissive mask lights only the lantern.
+    const dark = [0.14, 0.16, 0.22];
+    const lit = (g) => {
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, 0.75, 0.5);
+      return g;
+    };
+    const unlit = (g) => {
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, 0.25, 0.5);
+      return g;
+    };
+    const lampGeo = mergeGeometries(
+      [
+        { geo: unlit(new THREE.CylinderGeometry(0.16, 0.2, 0.36, 8).translate(0, 0.18, 0)), tint: dark },
+        { geo: unlit(new THREE.CylinderGeometry(0.055, 0.075, 3.0, 6).translate(0, 1.8, 0)), tint: dark },
+        { geo: unlit(new THREE.CylinderGeometry(0.1, 0.07, 0.12, 6).translate(0, 3.3, 0)), tint: dark },
+        { geo: lit(new THREE.CylinderGeometry(0.19, 0.13, 0.5, 6).translate(0, 3.6, 0)), tint: [1, 0.94, 0.76] },
+        { geo: unlit(new THREE.ConeGeometry(0.24, 0.22, 4).rotateY(Math.PI / 4).translate(0, 3.92, 0)), tint: dark },
+        { geo: unlit(new THREE.CylinderGeometry(0.02, 0.02, 0.18, 4).translate(0, 4.1, 0)), tint: dark },
+      ],
+      true,
+    );
+    const mask = createCanvasTexture(
+      2,
+      1,
+      (ctx) => {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, 1, 1);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(1, 0, 1, 1);
+      },
+      1,
+      1,
+    );
+    mask.magFilter = THREE.NearestFilter;
+    mask.minFilter = THREE.NearestFilter;
+    mask.generateMipmaps = false;
+    const lampMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      emissive: 0xffc04d,
+      emissiveMap: mask,
+      emissiveIntensity: 0.25,
+      metalness: 0.3,
+      roughness: 0.45,
+    });
+    this.litMaterials.push(lampMat);
+    const lamps = new THREE.InstancedMesh(lampGeo, lampMat, spots.length);
+    lamps.name = "lamp";
+    const m4 = new THREE.Matrix4();
+    spots.forEach(([x, y, z], i) => {
+      m4.makeTranslation(x, y - 0.05, z);
+      lamps.setMatrixAt(i, m4);
+    });
+    lamps.computeBoundingSphere();
+    lamps.receiveShadow = true;
+    lamps.castShadow = !this.isMobile;
+    this.scene.add(lamps);
+  }
+
+  /* ---------- Small boats on the Golden Horn and the balık ekmek boats at Eminönü ---------- */
+  buildBoats() {
+    const shape = new THREE.Shape();
+    shape.moveTo(0, 1.6);
+    shape.quadraticCurveTo(0.62, 0.9, 0.6, -1.1);
+    shape.lineTo(0.5, -1.4);
+    shape.lineTo(-0.5, -1.4);
+    shape.lineTo(-0.6, -1.1);
+    shape.quadraticCurveTo(-0.62, 0.9, 0, 1.6);
+    const hull = new THREE.ExtrudeGeometry(shape, { depth: 0.55, bevelEnabled: false, curveSegments: 6 });
+    hull.rotateX(Math.PI / 2);
+    hull.translate(0, 0.5, 0);
+    const hp = hull.attributes.position;
+    const hn = hull.attributes.normal;
+    const col = new Float32Array(hp.count * 3);
+    for (let i = 0; i < hp.count; i += 1) {
+      const k = hn.getY(i) > 0.9 ? 0.5 : hp.getY(i) > 0.36 ? 1.25 : 1;
+      col.set([k, k, k], i * 3);
+    }
+    hull.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const cabin = mergeGeometries(
+      [
+        { geo: new THREE.BoxGeometry(0.8, 0.55, 0.9).translate(0, 0.8, -0.45), tint: 1 },
+        { geo: new THREE.BoxGeometry(0.95, 0.07, 1.05).translate(0, 1.1, -0.45), tint: 0.75 },
+        { geo: new THREE.BoxGeometry(0.82, 0.22, 0.5).translate(0, 0.86, -0.45), tint: [0.35, 0.45, 0.55] },
+        { geo: new THREE.CylinderGeometry(0.025, 0.025, 1.0, 4).translate(0, 1.6, -0.6), tint: 0.6 },
+      ],
+      true,
+    );
+    const colors = [0x2f6f9e, 0xc8553d, 0x3e7a5a, 0xf2efe6, 0x2d3e5c, 0xe0b44a];
+    const rand = mulberry32(404);
+    const spots = [
+      [-58, -14, 0.3],
+      [-67, -7, 2.1],
+      [-76, -17, 0.9],
+      [-89, 9, -0.4],
+      [-98, -6, 1.6],
+      [-111, 4, 0.2],
+      [-62, 13, -1.2],
+      [-121, -10, 2.6],
+      [-20, -21.6, Math.PI / 2],
+      [-14, -21.9, Math.PI / 2],
+    ].filter(([x, z]) => landDist(x, z) < -1.5);
+    this.boats = spots.map(([x, z, yaw]) => ({
+      x,
+      z,
+      yaw,
+      s: 1,
+      phase: rand() * 6,
+      c: colors[Math.floor(rand() * colors.length)],
+    }));
+    // Balık ekmek boats moored at the Eminönü quay
+    this.boats.push({ x: -33.6, z: 29.3, yaw: Math.PI / 2, s: 1.45, phase: 1, c: 0x2f6f9e });
+    this.boats.push({ x: -27.6, z: 29.4, yaw: -Math.PI / 2, s: 1.45, phase: 2.4, c: 0xc8553d });
+    const hullMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+    const cabinMat = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, vertexColors: true, roughness: 0.5 });
+    this.boatHulls = new THREE.InstancedMesh(hull, hullMat, this.boats.length);
+    this.boatCabins = new THREE.InstancedMesh(cabin, cabinMat, this.boats.length);
+    this.boats.forEach((b, i) => this.boatHulls.setColorAt(i, new THREE.Color(b.c)));
+    [this.boatHulls, this.boatCabins].forEach((m) => {
+      m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      m.castShadow = !this.isMobile;
+      m.receiveShadow = true;
+      this.scene.add(m);
+    });
+    this.updateBoats(0);
+    this.boatHulls.computeBoundingSphere();
+    this.boatCabins.computeBoundingSphere();
+  }
+
+  updateBoats(t) {
+    const q = this._bQ || (this._bQ = new THREE.Quaternion());
+    const e = this._bE || (this._bE = new THREE.Euler());
+    const p = this._bP || (this._bP = new THREE.Vector3());
+    const s = this._bS || (this._bS = new THREE.Vector3());
+    const m = this._bM || (this._bM = new THREE.Matrix4());
+    this.boats.forEach((b, i) => {
+      e.set(Math.sin(t * 1.1 + b.phase) * 0.03, b.yaw, Math.sin(t * 1.4 + b.phase) * 0.05);
+      m.compose(p.set(b.x, Math.sin(t * 1.3 + b.phase) * 0.06 - 0.02, b.z), q.setFromEuler(e), s.set(b.s, b.s, b.s));
+      this.boatHulls.setMatrixAt(i, m);
+      this.boatCabins.setMatrixAt(i, m);
+    });
+    this.boatHulls.instanceMatrix.needsUpdate = true;
+    this.boatCabins.instanceMatrix.needsUpdate = true;
   }
 
   /* ---------- Real 253-Node Galaxy ---------- */
@@ -3575,25 +5179,19 @@ export class IstanbulWorld3D {
       const mid = (S.z0 + S.z1) / 2;
       const z = mid + Math.sin(t * 0.18) * ((S.z1 - S.z0) / 2 - 6);
       this.tram.position.set(S.x - 0.0, streetHeight(z) + 0.12, z);
+      this.tram.updateMatrixWorld();
     }
+    if (this.ferry) this.ferry.updateMatrixWorld();
+    if (this.wakeMat) this.wakeMat.map.offset.y = -t * 0.35;
+    this.updatePeople(t);
+    if (this.boats.length) this.updateBoats(t);
 
-    this.clouds.forEach((c, i) => {
-      c.position.x += 0.014 + (i % 3) * 0.004;
-      if (c.position.x > 260) c.position.x = -260;
+    this.clouds.forEach((c) => {
+      c.x += c.speed;
+      if (c.x > 260) c.x = -260;
     });
-    const R = this.ferryRoute;
-    this.gulls.forEach((g) => {
-      const ang = t * g.speed + g.phase;
-      g.group.position.set(
-        R.cx + Math.cos(ang) * g.radius,
-        g.y + Math.sin(t * 2 + g.phase) * 0.35,
-        R.cz + Math.sin(ang) * g.radius * 0.6,
-      );
-      g.group.rotation.y = -ang;
-      const flap = Math.sin(t * 7 + g.phase) * 0.45;
-      g.wingL.rotation.z = flap;
-      g.wingR.rotation.z = -flap;
-    });
+    this.updateClouds();
+    this.updateGulls(t);
 
     // 6. Stop installations
     if (this.tokenGroup.visible) {
