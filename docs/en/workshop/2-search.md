@@ -16,7 +16,7 @@ uv run workshop/03_search.py --photos
 ```
 
 !!! info "Photos take longer"
-    Without `--no-images`, step 2 also loads the vision encoder and embeds 106 photos. That takes about
+    Without `--no-images`, step 2 also loads the vision encoder and embeds 107 photos. That takes about
     4 minutes on a laptop CPU and under a minute on a GPU. The repository already ships a prebuilt index
     with photos, so you can skip this and still use photo search.
 

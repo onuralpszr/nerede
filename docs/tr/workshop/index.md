@@ -22,7 +22,7 @@ bir sonrakini çalıştırman yeter. 5. ve 7. bölümleri salonda konuşmacı g�
 | `devfest` | DevFest İstanbul 2026 ve GDG İstanbul hakkında 12 bilgi | 6 TR, 6 EN | devfest.istanbul |
 | `devfest2025` | geçen yılki DevFest hakkında 4 bilgi | 2 TR, 2 EN | devfest.istanbul arşivi, Webrazzi |
 | `gemma` | EmbeddingGemma 2 hakkında 24 not | 12 TR, 12 EN | model kartı ve Google blog yazıları |
-| fotoğraflar | 106, neredeyse her yere bir tane | yok | Wikimedia Commons, özgür lisanslar |
+| fotoğraflar | 107, her yere bir tane | yok | Wikimedia Commons, özgür lisanslar |
 | değerlendirme | 72 etiketli soru | karışık | çoğu diller arası |
 
 Ayrıntılar [Veri seti](../dataset.md) sayfasında.

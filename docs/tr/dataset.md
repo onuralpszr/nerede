@@ -8,7 +8,7 @@ Tüm veri `data/` altında JSON Lines biçiminde: her satırda bir kayıt. Okuma
 | `devfest.jsonl` | 16 | DevFest İstanbul 2026 ve GDG İstanbul (8 TR, 8 EN), 2025 ile ilgili 4 kayıt `"collection": "devfest2025"` kullanıyor |
 | `embeddinggemma.jsonl` | 24 | model hakkında notlar (12 TR, 12 EN) |
 | `devfest_talks.jsonl` | 22 | DevFest İstanbul 2026 konuşmaları, her konuşmacıdan bir tane (10 TR, 12 EN), `talks` koleksiyonu, `speaker`, `company`, `track` ve `spoken` alanlarıyla |
-| `images.jsonl` + `images/` | 106 | neredeyse her yer için bir fotoğraf, yazarı ve lisansıyla |
+| `images.jsonl` + `images/` | 107 | her yer için bir fotoğraf, yazarı ve lisansıyla |
 | `query_images.jsonl` + `query_images/` | 27 | bazı yerlerin ikinci bir fotoğrafı, fotoğrafla aramada sorgu olarak ([ayrıntılar](workshop/7-photos.md#by-photo)) |
 | `eval_queries.jsonl` | 72 | doğru cevabın kimliğiyle birlikte sorular |
 | `eval_short.jsonl` | 24 | tek kelimelik sorgular ve doğru sayılan tüm kayıtlar |

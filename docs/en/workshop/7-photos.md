@@ -5,7 +5,7 @@ So a photo indexed once with the vision encoder can be found later with nothing 
 small text-only LiteRT model on the server.
 
 ```bash
-# the 106 Istanbul photos
+# the 107 Istanbul photos
 uv run workshop/03_search.py --photos
 # your own photos, nothing leaves your laptop
 uv run workshop/07_photo_search.py ~/Pictures
@@ -90,7 +90,7 @@ one photo moves a number by about 0.04, so treat the table as a rough guide.
 
 ## The photos
 
-The 106 photos come from Wikimedia Commons under CC0, CC BY, CC BY-SA, Free Art License or public domain.
+The 107 photos come from Wikimedia Commons under CC0, CC BY, CC BY-SA, Free Art License or public domain.
 `scripts/data/fetch_images.py` takes the lead image of each place's Wikipedia article, checks the license and
 writes the credits to `data/images/ATTRIBUTION.md`. The app shows the author and license under every photo.
 The query photos come from `scripts/data/fetch_query_images.py`, with credits in `data/query_images/ATTRIBUTION.md`.

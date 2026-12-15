@@ -27,6 +27,7 @@ UA = "nerede-workshop/0.1 (GDG DevFest Istanbul 2026 workshop; thunderbirdtr@gma
 OVERRIDES = {
     "pera-muzesi": "Osman Hamdi Bey - The Tortoise Trainer - Google Art Project.jpg",
     "marmaray": "Marmaray-TCDD E32000 @ Sirkeci, Istanbul Turkey 2024 (1).jpg",
+    "istanbulkart": "Istanbulkart validatör.jpg",
 }
 FREE = re.compile(r"^(cc0|cc[ -]by(-sa)?([ -][\d.]+)?|public domain|pd(-\w+)*|fal|free art licen[cs]e)", re.I)
 

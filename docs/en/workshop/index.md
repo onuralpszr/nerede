@@ -22,7 +22,7 @@ code is already there, so just run the next one. Parts 5 and 7 are speaker demos
 | `devfest` | 12 facts about DevFest İstanbul 2026 and GDG İstanbul | 6 TR, 6 EN | devfest.istanbul |
 | `devfest2025` | 4 facts about last year's DevFest | 2 TR, 2 EN | devfest.istanbul archive, Webrazzi |
 | `gemma` | 24 notes about EmbeddingGemma 2 | 12 TR, 12 EN | model card and Google blog posts |
-| photos | 106, one for almost every place | none | Wikimedia Commons, free licenses |
+| photos | 107, one for every place | none | Wikimedia Commons, free licenses |
 | eval | 72 labelled questions | mixed | most are cross-lingual |
 
 More in [Dataset](../dataset.md).

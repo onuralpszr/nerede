@@ -5,7 +5,7 @@ Böylece görsel kodlayıcıyla bir kez indekslenen bir fotoğraf, sonradan sade
 sunucudaki küçük, yalnızca metin bilen LiteRT modeliyle bile.
 
 ```bash
-# 106 İstanbul fotoğrafı
+# 107 İstanbul fotoğrafı
 uv run workshop/03_search.py --photos
 # kendi fotoğrafların, hiçbir şey bilgisayarından çıkmaz
 uv run workshop/07_photo_search.py ~/Pictures
@@ -90,7 +90,7 @@ fotoğraf sonucu yaklaşık 0,04 oynatır, bu yüzden tabloyu kaba bir yol göst
 
 ## Fotoğraflar
 
-106 fotoğrafın hepsi Wikimedia Commons'tan ve CC0, CC BY, CC BY-SA, Free Art License ya da kamu malı lisanslı.
+107 fotoğrafın hepsi Wikimedia Commons'tan ve CC0, CC BY, CC BY-SA, Free Art License ya da kamu malı lisanslı.
 `scripts/data/fetch_images.py` her yerin Wikipedia maddesindeki ana görseli alır, lisansını kontrol eder ve emeği geçenleri
 `data/images/ATTRIBUTION.md` dosyasına yazar. Uygulama her fotoğrafın altında yazarını ve lisansını gösterir.
 Sorgu fotoğrafları `scripts/data/fetch_query_images.py` ile geliyor, emeği geçenler `data/query_images/ATTRIBUTION.md` dosyasında.

@@ -31,7 +31,7 @@ A hands-on workshop proposal for GDG DevFest İstanbul 2026 · Wyndham Grand İs
 </div>
 
 Ask *"nerede balık ekmek yenir?"*, *"how do I get to the DevFest venue?"* or *"model kaç dil biliyor?"*. Answers come
-from three small collections, matched by meaning rather than keywords: **107 Istanbul places with 106 photos**,
+from three small collections, matched by meaning rather than keywords: **107 Istanbul places, each with a photo**,
 **DevFest İstanbul 2026** and **EmbeddingGemma 2** itself. Turkish questions find English answers, and English questions find Turkish ones.
 A separate `talks` collection holds today's 22 DevFest talks from [devfest.istanbul/speakers](https://devfest.istanbul/speakers),
 so you can also ask *"ajanlar hakkında konuşmalar"* or *"Flutter talk"*.

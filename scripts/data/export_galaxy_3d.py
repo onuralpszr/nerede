@@ -1,7 +1,7 @@
 """Export a 3D PCA projection of EmbeddingGemma 2 vectors for the interactive talk deck.
 
 Reads app/static/index.json (256d real vectors) and writes talk/data/galaxy_3d.json with both geographic Istanbul
-coordinates and 3D semantic coordinates for the guide: 147 docs + 106 photos. The DevFest talk program ("talks") is
+coordinates and 3D semantic coordinates for the guide: 147 docs + 107 photos. The DevFest talk program ("talks") is
 left out, the deck searches it on its own screen.
 """
 

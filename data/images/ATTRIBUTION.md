@@ -35,6 +35,7 @@ All photos come from Wikimedia Commons under the licenses below and were resized
 | pierre-loti.jpg | Pierre Loti Tepesi | unknown | [CC BY-SA 2.1 es](https://creativecommons.org/licenses/by-sa/2.1/es/deed.en) | [Commons](https://commons.wikimedia.org/wiki/File:Istanbul_-_Pierre_Loti_Cafe_-_01.jpg) |
 | moda.jpg | Moda seaside | KOKO | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Moda_IMAGE.jpg) |
 | bogaz-turu.jpg | Boğaz vapur turu | Ail Subway | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Emin_Kul.jpg) |
+| istanbulkart.jpg | Istanbulkart | Kurmanbek | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Istanbulkart_validat%C3%B6r.jpg) |
 | marmaray.jpg | Marmaray | Zach1055 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) | [Commons](https://commons.wikimedia.org/wiki/File:Marmaray-TCDD_E32000_@_Sirkeci,_Istanbul_Turkey_2024_(1).jpg) |
 | tunel.jpg | Tünel funicular | A.Savin | [FAL](http://artlibre.org/licence/lal/en) | [Commons](https://commons.wikimedia.org/wiki/File:Istanbul_asv2020-02_img01_T%C3%BCnel_Karak%C3%B6y_station.jpg) |
 | nostaljik-tramvay.jpg | Nostaljik tramvay | Ex13 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) | [Commons](https://commons.wikimedia.org/wiki/File:Istanbul_Istiklal_cad._tram_-_Galatasaray_Lisesi.JPG) |
