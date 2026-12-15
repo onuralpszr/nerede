@@ -36,12 +36,13 @@ Web uygulamasının **yalnızca tarayıcı modu** var: API'ye ulaşamazsa modeli
 üzerinde yerel olarak arar. Yani tüm demo sadece statik dosyalardan ibaret:
 
 ```bash
-# site/ = dokümanlar (EN + TR) + demo/
+# site/ = giriş sayfası + dokümanlar (EN + TR) + demo/ + talk/
 uv run --group docs scripts/docs/build_docs.py --with-demo
 ```
 
 `site/` klasörünü **GitHub Pages**'te yayınla (`.github/workflows/docs.yml` her push'ta bunu yapar),
-demo [onuralpszr.github.io/nerede/demo](https://onuralpszr.github.io/nerede/demo/) adresinde yayında olur. Sunucu yok, fatura yok.
+demo [onuralpszr.github.io/nerede/demo](https://onuralpszr.github.io/nerede/demo/) adresinde,
+[konuşma slaytlarının](https://onuralpszr.github.io/nerede/talk/) yanında yayında olur. Sunucu yok, fatura yok.
 
 ## Hugging Face Spaces (ücretsiz CPU)
 

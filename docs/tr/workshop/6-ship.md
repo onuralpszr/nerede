@@ -50,7 +50,8 @@ Yaklaşık 575 MB, yaklaşık bir saniyede açılıyor ve 200 MB civarı RAM kul
     uv run --group docs scripts/docs/build_docs.py --with-demo
     ```
 
-    `site/` klasöründe bu doküman (İngilizce ve Türkçe) ve `demo/` altında demo olur.
+    `site/` klasöründe bir giriş sayfası, bu doküman (İngilizce ve Türkçe), `demo/` altında demo ve `talk/` altında
+    konuşma slaytları olur.
     `.github/workflows/docs.yml` bunu `main`'e her push'ta yayınlar.
 
 === "Hugging Face Spaces (sunucu)"

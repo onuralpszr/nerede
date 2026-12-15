@@ -9,8 +9,10 @@
 [![Türkçe](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-052458?style=flat-square)](README.tr.md)
 
 **EmbeddingGemma 2 ile Türkçe-İngilizce anlamsal arama kur ve yayına al.**<br>
-GDG DevFest İstanbul 2026 için uygulamalı atölye önerisi · Wyndham Grand İstanbul Levent
+GDG DevFest İstanbul 2026 için bir konuşma ve uygulamalı atölye · Wyndham Grand İstanbul Levent
 
+[![Buradan başla](https://img.shields.io/badge/buradan%20ba%C5%9Fla-konu%C5%9Fma%20%C2%B7%20demo%20%C2%B7%20at%C3%B6lye-052458?style=flat-square)](https://onuralpszr.github.io/nerede/?lang=tr)
+[![Konuşma slaytları](https://img.shields.io/badge/konu%C5%9Fma-3D%20slaytlar-4285F4?style=flat-square&logo=threedotjs&logoColor=white)](https://onuralpszr.github.io/nerede/talk/)
 [![Canlı demo](https://img.shields.io/badge/canl%C4%B1%20demo-taray%C4%B1c%C4%B1nda-63c5f2?style=flat-square&logo=googlechrome&logoColor=white)](https://onuralpszr.github.io/nerede/demo/?lang=tr)
 [![Colab (Türkçe)](https://img.shields.io/badge/Colab-T%C3%BCrk%C3%A7e-F9AB00?style=flat-square&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/onuralpszr/nerede/blob/main/notebooks/nerede_tr.ipynb)
 [![Colab (English)](https://img.shields.io/badge/Colab-English-F9AB00?style=flat-square&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/onuralpszr/nerede/blob/main/notebooks/nerede_en.ipynb)
@@ -35,6 +37,18 @@ anahtar kelimeyle değil anlamla eşleşen üç küçük koleksiyondan gelir: **
 **DevFest İstanbul 2026** ve **EmbeddingGemma 2**'nin kendisi. Türkçe sorular İngilizce cevapları, İngilizce sorular da Türkçe cevapları bulur.
 Ayrı bir `talks` koleksiyonunda [devfest.istanbul/speakers](https://devfest.istanbul/speakers) sayfasındaki bugünün 22 DevFest konuşması var,
 yani *"ajanlar hakkında konuşmalar"* ya da *"Flutter talk"* diye de sorabilirsin.
+
+## Konuşma, demo ve atölye
+
+Hepsi tek bir sayfadan başlar: <https://onuralpszr.github.io/nerede/?lang=tr>.
+
+| Bölüm | Ne | Çevrim içi | Kendi bilgisayarında |
+|---|---|---|---|
+| Konuşma | 30 dakikalık DevFest konuşması, İstanbul'da 12 duraklı bir 3D yürüyüş, her durakta bir demo ve kodun ilgili parçası | [talk/](https://onuralpszr.github.io/nerede/talk/) | `scripts/demo/run.sh talk`, sonra <http://127.0.0.1:8000/talk/> |
+| Canlı demo | tarayıcıda anlamla arama, model senin cihazında çalışır | [demo/](https://onuralpszr.github.io/nerede/demo/?lang=tr) | `uv run uvicorn app.main:app`, sonra <http://127.0.0.1:8000> |
+| Atölye | betikler ve notebook'larla yedi uygulamalı bölüm | [Türkçe](https://onuralpszr.github.io/nerede/tr/) · [English](https://onuralpszr.github.io/nerede/en/) | `workshop/` betikleri, bkz. [Hızlı başlangıç](#hızlı-başlangıç) |
+
+Çevrim içi konuşma, gerçek modelden kaydedilmiş sonuçları gösterir. Kendi bilgisayarında çalıştırınca bütün demolar canlı olur.
 
 ## Tek model, üç runtime
 
@@ -73,7 +87,7 @@ CPU'lu PyTorch'tur (1,5 GB). NVIDIA, Intel Arc (XPU), AMD ya da Apple için [Kur
 |---|---|
 | herhangi bir dizüstü, GPU yok | her şey CPU'da çalışır |
 | sadece bir tarayıcı | Colab defterleri (ücretsiz katman), web uygulaması dahil |
-| paylaşacak bir şey | GitHub Pages: belgeler + tarayıcıda çalışan demo, `.github/workflows/docs.yml` ile yayınlanır |
+| paylaşacak bir şey | GitHub Pages: belgeler, tarayıcıda çalışan demo ve konuşma slaytları, `.github/workflows/docs.yml` ile yayınlanır |
 | sunuculu bir demo | Hugging Face Spaces, Docker, ücretsiz CPU (`app_port: 8080`) |
 | bir Google Cloud hesabı | yukarıdaki **Run on Google Cloud** düğmesi, faturalandırma ister, ücretsiz kota bir demoyu karşılar |
 
@@ -111,12 +125,13 @@ nerede/     kütüphane: önekler, embedder'lar (torch, LiteRT, OpenVINO), indek
 workshop/   numaralı adımlar, her biri tek bir fikir
 notebooks/  aynı adımlar Colab ve Kaggle için (Türkçe ve İngilizce)
 app/        FastAPI sunucusu ve web arayüzü (sunucuda ya da tarayıcıda çıkarım)
-docs/       Türkçe ve İngilizce Zensical sitesi
+talk/       konuşma slaytları, three.js ile bir İstanbul yürüyüşü
+docs/       Türkçe ve İngilizce Zensical sitesi, giriş sayfası docs/home içinde
 scripts/    türe göre yardımcılar: draw/ (piksel siluet), data/ (fotoğraflar), docs/ (site)
 bench/      ölçümler ve hata yeniden üretimleri
 ```
 
-Belgeleri `uv run --group docs scripts/docs/build_docs.py --with-demo --serve` ile derleyip <http://127.0.0.1:8001> adresinden önizle (uygulama 8000 portunu kullanmaya devam eder).
+Bütün siteyi (giriş sayfası, belgeler, demo ve konuşma) `uv run --group docs scripts/docs/build_docs.py --with-demo --serve` ile derleyip <http://127.0.0.1:8001> adresinden önizle (uygulama 8000 portunu kullanmaya devam eder).
 
 Biçimlendirme: Python için, belgelerdeki kod blokları dahil, `uv run --group dev ruff check --fix . && uv run --group dev ruff format .`,
 JS, CSS ve HTML için `npx prettier@3.9.9 --write .`. CI ikisini de kontrol eder. Testler: `uv run --group dev pytest`, gerçek modellerle çalıştırmak için `-m slow` ekle.

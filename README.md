@@ -9,8 +9,10 @@
 [![Türkçe](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-8a9bb8?style=flat-square)](README.tr.md)
 
 **Build and ship a Turkish-English semantic search with EmbeddingGemma 2.**<br>
-A hands-on workshop proposal for GDG DevFest İstanbul 2026 · Wyndham Grand İstanbul Levent
+A talk and a hands-on workshop for GDG DevFest İstanbul 2026 · Wyndham Grand İstanbul Levent
 
+[![Start here](https://img.shields.io/badge/start%20here-talk%20%C2%B7%20demo%20%C2%B7%20workshop-052458?style=flat-square)](https://onuralpszr.github.io/nerede/)
+[![Talk slides](https://img.shields.io/badge/talk-3D%20slides-4285F4?style=flat-square&logo=threedotjs&logoColor=white)](https://onuralpszr.github.io/nerede/talk/)
 [![Live demo](https://img.shields.io/badge/live%20demo-in%20your%20browser-63c5f2?style=flat-square&logo=googlechrome&logoColor=white)](https://onuralpszr.github.io/nerede/demo/)
 [![Colab (English)](https://img.shields.io/badge/Colab-English-F9AB00?style=flat-square&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/onuralpszr/nerede/blob/main/notebooks/nerede_en.ipynb)
 [![Colab (Türkçe)](https://img.shields.io/badge/Colab-T%C3%BCrk%C3%A7e-F9AB00?style=flat-square&logo=googlecolab&logoColor=white)](https://colab.research.google.com/github/onuralpszr/nerede/blob/main/notebooks/nerede_tr.ipynb)
@@ -35,6 +37,18 @@ from three small collections, matched by meaning rather than keywords: **107 Ist
 **DevFest İstanbul 2026** and **EmbeddingGemma 2** itself. Turkish questions find English answers, and English questions find Turkish ones.
 A separate `talks` collection holds today's 22 DevFest talks from [devfest.istanbul/speakers](https://devfest.istanbul/speakers),
 so you can also ask *"ajanlar hakkında konuşmalar"* or *"Flutter talk"*.
+
+## Talk, demo and workshop
+
+Everything starts from one page: <https://onuralpszr.github.io/nerede/>.
+
+| Part | What it is | Online | On your laptop |
+|---|---|---|---|
+| Talk | the 30 minute DevFest talk, a 3D walk across Istanbul in 12 stops, each with a demo and its piece of the code | [talk/](https://onuralpszr.github.io/nerede/talk/) | `scripts/demo/run.sh talk`, then <http://127.0.0.1:8000/talk/> |
+| Live demo | search by meaning in the browser, the model runs on your device | [demo/](https://onuralpszr.github.io/nerede/demo/) | `uv run uvicorn app.main:app`, then <http://127.0.0.1:8000> |
+| Workshop | seven hands-on parts with scripts and notebooks | [English](https://onuralpszr.github.io/nerede/en/) · [Türkçe](https://onuralpszr.github.io/nerede/tr/) | the `workshop/` scripts, see [Quick start](#quick-start) |
+
+Online, the talk shows results recorded from the real model. Run it on your laptop and every demo goes live.
 
 ## One model, three runtimes
 
@@ -73,7 +87,7 @@ Open <http://127.0.0.1:8000>, then switch between **Server** and **Browser** mod
 |---|---|
 | any laptop, no GPU | everything runs on CPU |
 | only a browser | the Colab notebooks (free tier), including the web app |
-| something to share | GitHub Pages: docs + browser-only demo, published by `.github/workflows/docs.yml` |
+| something to share | GitHub Pages: docs, the browser-only demo and the talk, published by `.github/workflows/docs.yml` |
 | a server demo | Hugging Face Spaces, Docker, free CPU (`app_port: 8080`) |
 | a Google Cloud account | the **Run on Google Cloud** button above, needs billing, the free tier covers a demo |
 
@@ -111,12 +125,13 @@ nerede/     the library: prompts, embedders (torch, LiteRT, OpenVINO), index, ro
 workshop/   numbered steps, one idea each
 notebooks/  the same steps for Colab and Kaggle (English and Turkish)
 app/        FastAPI server and web UI (server or in-browser inference)
-docs/       Zensical site in English and Turkish
+talk/       the talk slides, a three.js walk across Istanbul
+docs/       Zensical site in English and Turkish, plus the landing page in docs/home
 scripts/    helpers by kind: draw/ (pixel skyline), data/ (photos), docs/ (site)
 bench/      measurements and reproductions
 ```
 
-Build and preview the docs with `uv run --group docs scripts/docs/build_docs.py --with-demo --serve`, then open <http://127.0.0.1:8001> (the app keeps port 8000).
+Build and preview the whole site (landing page, docs, demo and talk) with `uv run --group docs scripts/docs/build_docs.py --with-demo --serve`, then open <http://127.0.0.1:8001> (the app keeps port 8000).
 
 Formatting: `uv run --group dev ruff check --fix . && uv run --group dev ruff format .` for Python, including the code
 blocks in the docs, and `npx prettier@3.9.9 --write .` for JS, CSS and HTML. CI checks both. Tests: `uv run --group dev pytest`, add `-m slow` to run them on the real models.

@@ -50,7 +50,8 @@ It is about 575 MB, starts in about a second and uses about 200 MB of RAM.
     uv run --group docs scripts/docs/build_docs.py --with-demo
     ```
 
-    `site/` then contains these docs (English and Turkish) and the demo under `demo/`.
+    `site/` then contains a landing page, these docs (English and Turkish), the demo under `demo/` and the talk
+    slides under `talk/`.
     `.github/workflows/docs.yml` publishes it on every push to `main`.
 
 === "Hugging Face Spaces (server)"

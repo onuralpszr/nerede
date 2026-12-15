@@ -37,12 +37,13 @@ The web app has a **browser-only mode**: when it cannot reach the API, it downlo
 browser and searches `index.json` locally. So the whole demo is just static files:
 
 ```bash
-# site/ = docs (EN + TR) + demo/
+# site/ = landing page + docs (EN + TR) + demo/ + talk/
 uv run --group docs scripts/docs/build_docs.py --with-demo
 ```
 
 Publish `site/` on **GitHub Pages** (the workflow in `.github/workflows/docs.yml` does it on every push)
-and the demo lives at [onuralpszr.github.io/nerede/demo](https://onuralpszr.github.io/nerede/demo/). No server, no bill.
+and the demo lives at [onuralpszr.github.io/nerede/demo](https://onuralpszr.github.io/nerede/demo/), next to the
+[talk slides](https://onuralpszr.github.io/nerede/talk/). No server, no bill.
 
 ## Hugging Face Spaces (free CPU)
 
