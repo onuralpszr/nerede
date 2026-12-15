@@ -10,7 +10,7 @@ hide:
 <div class="nd-time"><span><i></i><i></i><i></i></span><b></b><em>2026</em></div>
 
 **Build and ship a Turkish-English semantic search with EmbeddingGemma 2.**
-A hands-on workshop proposal for GDG DevFest İstanbul 2026 · 19 December · Wyndham Grand İstanbul Levent
+Talk and hands-on workshop at GDG DevFest İstanbul 2026 · 19 December · Wyndham Grand İstanbul Levent
 
 [Try the live demo](../demo/){ .md-button .md-button--primary } [Start the workshop](workshop/index.md){ .md-button }
 

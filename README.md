@@ -9,7 +9,8 @@
 [![Türkçe](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-8a9bb8?style=flat-square)](README.tr.md)
 
 **Build and ship a Turkish-English semantic search with EmbeddingGemma 2.**<br>
-A talk and a hands-on workshop for GDG DevFest İstanbul 2026 · Wyndham Grand İstanbul Levent
+Talk and hands-on workshop at GDG DevFest İstanbul 2026 · 19 December · Wyndham Grand İstanbul Levent<br>
+Session: *One Model, Three Runtimes: Build and Ship Multilingual Search with EmbeddingGemma 2* · AI & ML · 30 minutes
 
 [![Start here](https://img.shields.io/badge/start%20here-talk%20%C2%B7%20demo%20%C2%B7%20workshop-052458?style=flat-square)](https://onuralpszr.github.io/nerede/)
 [![Talk slides](https://img.shields.io/badge/talk-3D%20slides-4285F4?style=flat-square&logo=threedotjs&logoColor=white)](https://onuralpszr.github.io/nerede/talk/)

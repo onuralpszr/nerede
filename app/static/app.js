@@ -132,7 +132,7 @@ const T = {
     sfxOff: "SFX: Kapalı",
     withPhoto: "fotoğrafa kelime ekle (isteğe bağlı) · kule, tatlı, gece",
     removePhoto: "Fotoğrafı kaldır",
-    footer1: "GDG DevFest İstanbul 2026 atölye önerisi için EmbeddingGemma 2 ile yapıldı.",
+    footer1: "GDG DevFest İstanbul 2026 konuşması ve atölyesi için EmbeddingGemma 2 ile yapıldı.",
     footer2:
       'Sunucu modu: FastAPI + LiteRT-LM. Tarayıcı modu: transformers.js, sorgun cihazından çıkmaz. Fotoğraflar: <a href="images/ATTRIBUTION.md">Wikimedia Commons</a>.',
     examples: {
@@ -258,7 +258,7 @@ const T = {
     sfxOff: "SFX: Off",
     withPhoto: "add words to the photo (optional) · tower, dessert, at night",
     removePhoto: "Remove the photo",
-    footer1: "Built with EmbeddingGemma 2 for a GDG DevFest Istanbul 2026 workshop proposal.",
+    footer1: "Built with EmbeddingGemma 2 for the GDG DevFest Istanbul 2026 talk and workshop.",
     footer2:
       'Server mode: FastAPI + LiteRT-LM. Browser mode: transformers.js, your query never leaves your device. Photos: <a href="images/ATTRIBUTION.md">Wikimedia Commons</a>.',
     examples: {

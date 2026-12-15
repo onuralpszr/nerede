@@ -9,7 +9,8 @@
 [![Türkçe](https://img.shields.io/badge/dil-T%C3%BCrk%C3%A7e-052458?style=flat-square)](README.tr.md)
 
 **EmbeddingGemma 2 ile Türkçe-İngilizce anlamsal arama kur ve yayına al.**<br>
-GDG DevFest İstanbul 2026 için bir konuşma ve uygulamalı atölye · Wyndham Grand İstanbul Levent
+GDG DevFest İstanbul 2026 konuşması ve uygulamalı atölyesi · 19 Aralık · Wyndham Grand İstanbul Levent<br>
+Oturum: *One Model, Three Runtimes: Build and Ship Multilingual Search with EmbeddingGemma 2* · AI & ML · 30 dakika
 
 [![Buradan başla](https://img.shields.io/badge/buradan%20ba%C5%9Fla-konu%C5%9Fma%20%C2%B7%20demo%20%C2%B7%20at%C3%B6lye-052458?style=flat-square)](https://onuralpszr.github.io/nerede/?lang=tr)
 [![Konuşma slaytları](https://img.shields.io/badge/konu%C5%9Fma-3D%20slaytlar-4285F4?style=flat-square&logo=threedotjs&logoColor=white)](https://onuralpszr.github.io/nerede/talk/)
