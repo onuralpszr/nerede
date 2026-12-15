@@ -74,16 +74,16 @@
         font-size: 13px;
         color: var(--muted);
       }
-      .dots {
+      .brand {
         display: inline-flex;
-        gap: 4px;
-        margin-right: 8px;
-        vertical-align: -1px;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: var(--ink);
       }
-      .dots i {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
+      .brand img {
+        height: 22px;
+        width: auto;
         display: block;
       }
       .lang {
@@ -283,11 +283,8 @@
   <body>
     <div class="wrap">
       <div class="top">
-        <span
-          ><span class="dots" aria-hidden="true"
-            ><i style="background: var(--blue)"></i><i style="background: var(--red)"></i
-            ><i style="background: var(--yellow)"></i><i style="background: var(--green)"></i></span
-          >GDG DevFest İstanbul 2026</span
+        <span class="brand"
+          ><img src="demo/img/gdg-mark.svg" alt="" width="40" height="22" />GDG DevFest İstanbul 2026</span
         >
         <span class="lang" role="group" aria-label="Language">
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
