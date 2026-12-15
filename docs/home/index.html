@@ -210,11 +210,11 @@
         margin: 12px auto 0;
         color: var(--hero-muted);
       }
-      /* 480x124 scene: keep the water at the bottom and crop the sky or the sides when the screen asks for it */
+      /* 720x168 scene: keep the water at the bottom and crop the sky or the sides when the screen asks for it */
       .skyline {
         display: block;
         width: 100%;
-        height: clamp(200px, 100vw * 124 / 480, 460px);
+        height: clamp(220px, 100vw * 168 / 720, 480px);
         margin-top: 8px;
         image-rendering: pixelated;
       }
@@ -225,26 +225,6 @@
       .sea {
         height: 18px;
         background: #0d356e;
-      }
-      .hero[data-time="morning"] svg .sun,
-      .hero[data-time="afternoon"] svg .sun {
-        opacity: 1;
-      }
-      .hero[data-time="morning"] svg .lit,
-      .hero[data-time="morning"] svg .ns,
-      .hero[data-time="afternoon"] svg .lit,
-      .hero[data-time="afternoon"] svg .ns {
-        opacity: 0;
-      }
-      .hero[data-time="evening"] svg .lit,
-      .hero[data-time="evening"] svg .ns {
-        opacity: 1;
-      }
-      .hero[data-time="evening"] svg .sun {
-        opacity: 0;
-      }
-      .hero[data-time="evening"] svg .cl {
-        opacity: 0.5;
       }
       .times {
         display: inline-flex;
@@ -479,7 +459,7 @@
           </p>
         </div>
       </div>
-      <img class="skyline" id="skyline" src="demo/img/skyline.svg" alt="" width="480" height="124" />
+      <img class="skyline" id="skyline" src="demo/img/skyline.svg" alt="" width="720" height="168" />
       <div class="sea" aria-hidden="true"></div>
     </header>
 
@@ -604,6 +584,8 @@
       const hero = document.getElementById("hero");
       const setTime = (time) => {
         hero.dataset.time = time;
+        // the skyline's own rules light its windows, stars and moon for the dark theme
+        document.documentElement.dataset.theme = time === "evening" ? "dark" : "light";
         document
           .querySelectorAll(".times [data-time]")
           .forEach((b) => b.setAttribute("aria-pressed", b.dataset.time === time));
