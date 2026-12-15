@@ -13,6 +13,7 @@ extra_css = ["assets/stylesheets/nerede.css"]
 nav = [
   { "Ana sayfa" = "index.md" },
   { "Canlı demo" = "/demo/" },
+  { "Konuşma slaytları" = "/talk/" },
   { "Kurulum" = "setup.md" },
   { "Ücretsiz seçenekler" = "free.md" },
   { "Colab" = "colab.md" },

@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nerede? · EmbeddingGemma 2 at GDG DevFest İstanbul 2026</title>
+    <meta
+      name="description"
+      content="Turkish and English semantic search with EmbeddingGemma 2: the talk, the live demo and the hands-on workshop from GDG DevFest İstanbul 2026."
+    />
+    <link rel="icon" href="demo/img/icon.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: "Outfit";
+        src: url("demo/fonts/Outfit-latin-ext.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: swap;
+        unicode-range:
+          U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB;
+      }
+      @font-face {
+        font-family: "Outfit";
+        src: url("demo/fonts/Outfit-latin.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: swap;
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2122;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("demo/fonts/JetBrainsMono-latin.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      :root {
+        --ink: #14213d;
+        --muted: #4b5873;
+        --paper: #f6f5f1;
+        --card: #ffffff;
+        --line: #dfe3ea;
+        --blue: #4285f4;
+        --red: #ea4335;
+        --yellow: #fbbc04;
+        --green: #34a853;
+        --sea: #2257b5;
+        --font: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: var(--font);
+        color: var(--ink);
+        background: var(--paper);
+        background-image: radial-gradient(#d9dde6 1px, transparent 1px);
+        background-size: 22px 22px;
+        line-height: 1.5;
+      }
+      a {
+        color: var(--sea);
+      }
+      .wrap {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 20px 20px 40px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-family: var(--mono);
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .dots {
+        display: inline-flex;
+        gap: 4px;
+        margin-right: 8px;
+        vertical-align: -1px;
+      }
+      .dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: block;
+      }
+      .lang {
+        display: inline-flex;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .lang button {
+        font: 700 13px var(--font);
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        padding: 6px 12px;
+        min-height: 36px;
+        cursor: pointer;
+      }
+      .lang button[aria-pressed="true"] {
+        background: var(--ink);
+        color: #fff;
+      }
+      .hero {
+        text-align: center;
+        padding: 28px 0 8px;
+      }
+      .logo {
+        font-size: clamp(48px, 9vw, 96px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        margin: 0;
+      }
+      .logo .brace {
+        color: var(--blue);
+        font-weight: 400;
+      }
+      .logo .q {
+        color: var(--red);
+      }
+      .tagline {
+        font-size: clamp(18px, 2.4vw, 24px);
+        font-weight: 600;
+        margin: 14px auto 6px;
+        max-width: 760px;
+      }
+      .event {
+        color: var(--muted);
+        margin: 0;
+      }
+      .skyline {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 720px;
+        margin: 20px auto 0;
+        image-rendering: pixelated;
+        border-radius: 14px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 18px;
+        margin-top: 28px;
+      }
+      .card {
+        background: var(--card);
+        border: 2px solid var(--ink);
+        border-radius: 18px;
+        box-shadow: 5px 5px 0 var(--ink);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .card figure {
+        margin: 0;
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: var(--line);
+      }
+      .card img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .card figcaption {
+        position: absolute;
+        right: 8px;
+        bottom: 6px;
+        font-size: 11px;
+        color: #fff;
+        background: rgba(20, 33, 61, 0.7);
+        padding: 2px 8px;
+        border-radius: 999px;
+      }
+      .card .body {
+        padding: 16px 18px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex: 1;
+      }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .card:nth-child(1) .kicker {
+        color: var(--blue);
+      }
+      .card:nth-child(2) .kicker {
+        color: var(--green);
+      }
+      .card:nth-child(3) .kicker {
+        color: var(--red);
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.2;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .card ul {
+        margin: 0;
+        padding-left: 18px;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .actions {
+        margin-top: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-top: 6px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 2px solid var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--ink);
+        background: #fff;
+      }
+      .btn.primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+      .btn:focus-visible,
+      .lang button:focus-visible {
+        outline: 3px solid var(--yellow);
+        outline-offset: 2px;
+      }
+      footer {
+        margin-top: 32px;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+      footer p {
+        margin: 4px 0;
+      }
+      [data-tr] {
+        display: none;
+      }
+      html[lang="tr"] [data-en] {
+        display: none;
+      }
+      html[lang="tr"] [data-tr] {
+        display: revert;
+      }
+      @media (max-width: 900px) {
+        .cards {
+          grid-template-columns: 1fr;
+          max-width: 560px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="top">
+        <span
+          ><span class="dots" aria-hidden="true"
+            ><i style="background: var(--blue)"></i><i style="background: var(--red)"></i
+            ><i style="background: var(--yellow)"></i><i style="background: var(--green)"></i></span
+          >GDG DevFest İstanbul 2026</span
+        >
+        <span class="lang" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+        </span>
+      </div>
+
+      <header class="hero">
+        <h1 class="logo"><span class="brace">{</span> Nerede<span class="q">?</span> <span class="brace">}</span></h1>
+        <p class="tagline">
+          <span data-en>One model, three runtimes: Turkish and English semantic search with EmbeddingGemma 2</span>
+          <span data-tr>Tek model, üç çalışma ortamı: EmbeddingGemma 2 ile Türkçe ve İngilizce anlamsal arama</span>
+        </p>
+        <p class="event">
+          <span data-en>19 December 2026 · Wyndham Grand İstanbul Levent · Onuralp SEZER</span>
+          <span data-tr>19 Aralık 2026 · Wyndham Grand İstanbul Levent · Onuralp SEZER</span>
+        </p>
+        <img class="skyline" src="demo/img/skyline.svg" alt="" width="480" height="124" />
+      </header>
+
+      <main class="cards">
+        <article class="card">
+          <figure>
+            <img
+              src="demo/images/galata-kulesi.jpg"
+              alt="Galata Tower"
+              loading="lazy"
+              style="object-position: 50% 30%"
+            />
+            <figcaption>A.Savin, FAL</figcaption>
+          </figure>
+          <div class="body">
+            <span class="kicker"><span data-en>The talk</span><span data-tr>Konuşma</span></span>
+            <h2><span data-en>A walk across Istanbul</span><span data-tr>İstanbul'da bir yürüyüş</span></h2>
+            <p>
+              <span data-en
+                >The 30 minute talk as a 3D city walk in 12 stops, from Eminönü to the venue in Levent. Every stop has a
+                demo and its piece of the code.</span
+              >
+              <span data-tr
+                >30 dakikalık konuşma, Eminönü'nden Levent'e 12 duraklı bir 3D şehir yürüyüşü. Her durakta bir demo ve
+                kodun ilgili parçası var.</span
+              >
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="talk/"
+                ><span data-en>Open the slides</span><span data-tr>Slaytları aç</span></a
+              >
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure>
+            <img src="demo/images/balik-ekmek.jpg" alt="Balık ekmek" loading="lazy" />
+            <figcaption>Shoestring, CC BY-SA 4.0</figcaption>
+          </figure>
+          <div class="body">
+            <span class="kicker"><span data-en>Live demo</span><span data-tr>Canlı demo</span></span>
+            <h2><span data-en>Search in your browser</span><span data-tr>Tarayıcında ara</span></h2>
+            <p>
+              <span data-en
+                >Ask "nerede balık ekmek yenir?" or "how do I get to DevFest?". The model runs on your device, with no
+                server and no account.</span
+              >
+              <span data-tr
+                >"nerede balık ekmek yenir?" ya da "how do I get to DevFest?" diye sor. Model senin cihazında çalışır,
+                sunucu ya da hesap gerekmez.</span
+              >
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="demo/"><span data-en>Try the demo</span><span data-tr>Demoyu dene</span></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <figure>
+            <img src="demo/images/levent.jpg" alt="Levent skyline" loading="lazy" />
+            <figcaption>Ben Morlok, CC BY-SA 2.0</figcaption>
+          </figure>
+          <div class="body">
+            <span class="kicker"><span data-en>Workshop</span><span data-tr>Atölye</span></span>
+            <h2><span data-en>Build it yourself</span><span data-tr>Kendin kur</span></h2>
+            <p>
+              <span data-en
+                >Seven hands-on parts: embeddings, an index, measuring, a router, three runtimes, shipping and photo
+                search. Runs on any laptop or in Colab.</span
+              >
+              <span data-tr
+                >Yedi uygulamalı bölüm: embedding, indeks, ölçüm, yönlendirici, üç çalışma ortamı, yayına alma ve
+                fotoğrafla arama. Her dizüstünde ya da Colab'da çalışır.</span
+              >
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="en/">English</a>
+              <a class="btn" href="tr/">Türkçe</a>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <footer>
+        <p>
+          <a href="https://github.com/onuralpszr/nerede">github.com/onuralpszr/nerede</a> ·
+          <span data-en>Code and docs under Apache 2.0</span><span data-tr>Kod ve belgeler Apache 2.0 lisanslı</span>
+        </p>
+        <p>
+          <span data-en>Photos from Wikimedia Commons, credits in</span
+          ><span data-tr>Fotoğraflar Wikimedia Commons'tan, katkılar</span>
+          <a href="https://github.com/onuralpszr/nerede/blob/main/data/images/ATTRIBUTION.md">ATTRIBUTION.md</a>
+        </p>
+      </footer>
+    </div>
+    <script>
+      const pick = (lang) => {
+        document.documentElement.lang = lang;
+        document
+          .querySelectorAll("[data-lang]")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+        try {
+          localStorage.setItem("nerede-lang", lang);
+        } catch {}
+      };
+      let saved = null;
+      try {
+        saved = localStorage.getItem("nerede-lang");
+      } catch {}
+      const asked = new URLSearchParams(location.search).get("lang");
+      pick(
+        asked === "tr" || asked === "en"
+          ? asked
+          : saved || ((navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en"),
+      );
+      document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.lang)));
+    </script>
+  </body>
+</html>
