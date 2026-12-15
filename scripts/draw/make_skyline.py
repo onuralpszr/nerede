@@ -18,7 +18,7 @@ import math
 import random
 from pathlib import Path
 
-W, H = 480, 110
+W, H = 480, 124
 WATER = 92  # first row of water
 OX = 80  # the scene is drawn in its own x coordinates, from -OX to W - OX; the first 320px version spans 0..320
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,6 +69,27 @@ C = {
     "boat": "#e9e4d8",
     "boat2": "#c94a35",
     "net": "#5d6b85",
+    "sun": "#ffe066",
+    "sun2": "#ffbe3b",
+    "moon": "#fff3b0",
+    "star": "#e8f3ff",
+    "gdg_b": "#4285f4",
+    "gdg_r": "#ea4335",
+    "gdg_y": "#fbbc04",
+    "gdg_g": "#34a853",
+    "levent": "#8fa3c4",
+    "levent2": "#6b80a6",
+    "tram": "#d92b2b",
+    "tram2": "#f6f1e6",
+    "cat": "#1e2433",
+    "steam": "#eef6ff",
+    "water_deep": "#144991",
+    "tunnel": "#0d356e",
+    "tunnel_rim": "#3a83d6",
+    "marmaray": "#e9f0f8",
+    "marmaray_b": "#2980e6",
+    "dolphin": "#7fa8d4",
+    "tea": "#c4452b",
 }
 
 # Each layer is its own pixel grid; to_svg() stacks them back to front:
@@ -143,6 +164,44 @@ def gull(x, y, shape=GULL_UP):
 
 
 # --- sky -------------------------------------------------------------------------------------------
+# Warm pixel sun (light mode)
+use("sun")
+for dx in range(-5, 6):
+    for dy in range(-5, 6):
+        d2 = dx * dx + dy * dy
+        if d2 <= 16:
+            px(312 + dx, 14 + dy, "sun")
+        elif d2 <= 25 and (dx + dy) % 2 == 0:
+            px(312 + dx, 14 + dy, "sun2")
+
+# Pixel crescent moon & twinkling stars (dark mode)
+use("nightsky")
+for dx in range(-4, 5):
+    for dy in range(-4, 5):
+        if dx * dx + dy * dy <= 16 and (dx - 2) ** 2 + (dy + 1) ** 2 > 11:
+            px(314 + dx, 13 + dy, "moon")
+for sx, sy in (
+    (-50, 9),
+    (-20, 14),
+    (8, 7),
+    (46, 18),
+    (82, 9),
+    (118, 15),
+    (144, 24),
+    (172, 11),
+    (212, 16),
+    (254, 8),
+    (284, 20),
+    (336, 18),
+    (368, 12),
+    (390, 26),
+    (-68, 22),
+    (102, 26),
+    (226, 28),
+    (348, 30),
+):
+    px(sx, sy, "star")
+
 CLOUDS = [(40, 10, 22), (150, 6, 16), (196, 22, 12), (240, 10, 24), (-62, 16, 18), (334, 8, 20), (380, 24, 12)]
 for i, c in enumerate(CLOUDS):
     use(f"cloud{i}")
@@ -180,7 +239,15 @@ for mx, top, c in ((-76, 36, "minaret"), (-71, 40, "ochre2"), (-22, 40, "minaret
 for tx in (-6, -12):
     tree(tx, 86, 3)
 
-# --- left shore: houses, trees, Galata Tower --------------------------------------------------------
+# --- left shore: Levent skyline backdrop, houses, trees, Galata Tower, simit cart & cat --------------
+# Distant Levent skyscraper silhouette (DevFest 2026 venue district) behind Beyoğlu hills
+for lx, lw, lh in ((62, 8, 26), (72, 7, 32), (81, 9, 28), (92, 6, 22), (100, 7, 25)):
+    rect(lx, 78 - lh, lw, lh, "levent")
+    rect(lx + lw - 2, 78 - lh, 2, lh, "levent2")
+    for wy in range(78 - lh + 3, 74, 4):
+        for wx in range(lx + 1, lx + lw - 2, 2):
+            px(wx, wy, "win")
+
 rect(0, 84, 118, WATER - 84, "stone2")
 rect(0, 90, 120, 2, "stone3")
 walls = ["wall1", "wall2", "wall3", "wall4", "wall5", "wall2", "wall1", "wall3", "wall4", "wall5"]
@@ -195,6 +262,35 @@ while x < 112:
     x += w + 1
 for tx in (36, 64, 92, 108):
     tree(tx, 84, 3)
+
+# Iconic Eminönü / Karaköy red-and-white simit cart and tuxedo street cat on the quay
+rect(6, 85, 5, 3, "tram")
+rect(7, 83, 3, 2, "glass")
+rect(5, 81, 7, 1, "tram")
+px(6, 81, "tram2")
+px(8, 81, "tram2")
+px(10, 81, "tram2")
+px(7, 88, "deck")
+px(9, 88, "deck")
+# Tiny tuxedo street cat sitting beside the cart
+rect(13, 86, 2, 3, "cat")
+px(13, 87, "hull")
+px(13, 85, "cat")
+px(14, 85, "cat")
+px(15, 88, "cat")
+
+# Nostalgic red İstiklal tram gliding along the shore promenade
+use("tram")
+TX, TY = 52, 86
+rect(TX, TY - 4, 13, 4, "tram")
+rect(TX + 1, TY - 5, 11, 1, "tram2")
+for twx in (TX + 2, TX + 5, TX + 8, TX + 10):
+    rect(twx, TY - 3, 2, 2, "win")
+px(TX + 6, TY - 6, "deck")
+px(TX + 13, TY - 2, "sun")
+px(TX + 2, TY, "deck")
+px(TX + 10, TY, "deck")
+use("base")
 # Galata Tower: stone cylinder, arched window ring, conical cap
 rect(17, 40, 12, 46, "stone")
 rect(17, 40, 2, 46, "stone2")
@@ -231,6 +327,20 @@ for side, sx, ex in ((-1, 110, L), (1, R + 4, 260)):  # side spans
         t = (xx - sx) / max(1, ex - sx)
         yy = int(DECK - 2 - (DECK - TOP - 4) * (t if side < 0 else 1 - t))
         px(xx, yy, "cable")
+
+# GDG 4-color LED illumination along the 15 July Martyrs Bridge cables and towers
+use("bridge_led")
+gdg_cycle = ["gdg_b", "gdg_r", "gdg_y", "gdg_g"]
+for idx, xx in enumerate(range(L + 4, R + 1, 6)):
+    t = (xx - (L + 2)) / (R - L)
+    yy = int(TOP + 2 + (DECK - TOP - 6) * (1 - (2 * t - 1) ** 2))
+    c = gdg_cycle[idx % 4]
+    px(xx, yy, c)
+    px(xx, DECK, c)
+for tx in (L, R):
+    px(tx + 1, TOP - 1, "gdg_r")
+    px(tx + 2, TOP - 1, "gdg_y")
+use("base")
 
 # --- right shore: hill, mosque with minarets, houses -------------------------------------------------
 random.seed(1453)
@@ -283,17 +393,58 @@ for mx in (264, 305):
     for k in range(5):
         rect(mx + (1 if k > 1 else 0), 25 - k, 3 - (2 if k > 1 else 0), 1, "cap")
 
-# --- water ------------------------------------------------------------------------------------------
+# --- water & underwater Marmaray tunnel ------------------------------------------------------------
 rect(-OX, WATER, W, H - WATER, "water")
+# Deeper Bosphorus channel band at the bottom for the iconic Marmaray underwater rail tunnel
+rect(-OX, 111, W, H - 111, "water3")
+rect(-OX, 115, W, H - 115, "water_deep")
+
+# Marmaray immersed sea-bed tube connecting Europe (left) and Asia (right) under the Bosphorus!
+rect(-OX, 117, W, 5, "tunnel")
+rect(-OX, 116, W, 1, "tunnel_rim")
+rect(-OX, 122, W, 1, "tunnel_rim")
+for tx in range(-OX + 4, W - OX, 12):
+    px(tx, 119, "gdg_b")
+    px(tx + 1, 119, "sky" if False else "water2")
+
+# Animated Marmaray commuter train gliding through the underwater sea tunnel
+use("marmaray")
+MX, MY = 135, 118
+rect(MX, MY, 34, 3, "marmaray")
+rect(MX, MY + 2, 34, 1, "marmaray_b")
+for mwx in range(MX + 3, MX + 31, 4):
+    rect(mwx, MY + 1, 2, 1, "sun")
+px(MX + 34, MY + 1, "sun")
+px(MX - 1, MY + 1, "gdg_r")
+
+# Playful Bosphorus dolphins breaching in the foreground water
+use("dolphin")
+DX, DY = 166, 106
+rect(DX, DY, 4, 1, "dolphin")
+rect(DX - 1, DY + 1, 6, 1, "dolphin")
+px(DX + 1, DY - 1, "dolphin")
+px(DX - 2, DY + 2, "foam")
+px(DX + 5, DY + 2, "foam")
+
+# Üsküdar waterfront tea table & small cat on the Asian shore
+use("base")
+rect(248, 88, 6, 3, "stone")
+rect(249, 86, 4, 2, "wall2")
+px(250, 85, "tea")
+px(252, 85, "tea")
+rect(256, 88, 2, 2, "cat")
+px(256, 87, "cat")
+
+# Water ripples (surface rows only, staying clear of the Marmaray tunnel)
 use("ripples")
 random.seed(7)
-for _ in range(135):
-    xx, yy = random.randrange(W) - OX, random.randrange(WATER + 1, H)
+for _ in range(155):
+    xx, yy = random.randrange(W) - OX, random.randrange(WATER + 1, 111)
     rect(xx, yy, random.choice([3, 4, 6]), 1, random.choice(["water2", "water2", "water3"]))
 # sparkles: hidden in the still picture; they blink in three groups (fewer repaints than one by one)
 SPARKLES = []
-while len(SPARKLES) < 22:  # absolute x, drawn straight into the SVG
-    xx, yy = random.randrange(4, W - 4), random.randrange(WATER + 2, H - 1)
+while len(SPARKLES) < 26:  # absolute x, drawn straight into the SVG
+    xx, yy = random.randrange(4, W - 4), random.randrange(WATER + 2, 110)
     if not 208 + OX <= xx <= 240 + OX:  # keep clear of the islet
         SPARKLES.append((xx, yy, random.choice([2, 3])))
 
@@ -313,6 +464,12 @@ roof(229, 89, 7, "red")
 px(224, 64, "flag")
 px(225, 64, "flag")
 px(224, 65, "flag")
+
+# Blinking lighthouse beacon at Maiden's Tower
+use("beacon")
+rect(223, 73, 2, 2, "sun")
+px(222, 73, "sun2")
+px(225, 73, "sun2")
 
 # Fishing boat (balıkçı teknesi), bobbing off the old city
 use("boat")
@@ -346,6 +503,14 @@ rect(FX + 2, FY - 6, 3, 2, "flag")
 rect(FX - 4, FY + 5, 6, 1, "foam")
 rect(FX + 44, FY + 5, 5, 1, "foam")
 
+# Puffing ferry steam clouds above the yellow vapur funnel
+use("steam1")
+rect(FX + 19, FY - 16, 4, 2, "steam")
+px(FX + 20, FY - 17, "cloud")
+use("steam2")
+rect(FX + 15, FY - 20, 5, 2, "cloud")
+px(FX + 16, FY - 21, "steam")
+
 
 # Ferry: enters at the left edge, leaves at the right, wraps around. The negative delay makes the
 # first frame the drawn position, so a still image (or reduced motion) shows the original picture.
@@ -353,17 +518,32 @@ FERRY_FROM, FERRY_TO, FERRY_S = -(FX + OX + 52), W - (FX + OX) + 6, 130
 FERRY_DELAY = FERRY_S * (0 - FERRY_FROM) / (FERRY_TO - FERRY_FROM)
 
 STYLE = f"""
-.gb,.sp,.lit{{opacity:0}}
-@media (prefers-color-scheme:dark){{.lit{{opacity:1}}.cl{{opacity:.6}}}}
+.gb,.sp,.lit,.ns,.st2{{opacity:0}}
+.bled{{opacity:.45}}
+@media (prefers-color-scheme:dark){{.lit,.ns,.bled{{opacity:1}}.sun{{opacity:0}}.cl{{opacity:.55}}}}
 @media (prefers-reduced-motion:no-preference){{
 .fe{{animation:fe {FERRY_S}s steps({FERRY_TO - FERRY_FROM}) -{FERRY_DELAY + 0.05:.2f}s infinite}}
 @keyframes fe{{from{{transform:translateX({FERRY_FROM}px)}}to{{transform:translateX({FERRY_TO}px)}}}}
+.mm{{animation:mm 26s steps(240) -9s infinite}}
+@keyframes mm{{from{{transform:translateX(-260px)}}to{{transform:translateX(260px)}}}}
+.dl{{animation:dl 9s steps(2) -2s infinite}}
+@keyframes dl{{0%,72%{{opacity:0;transform:translate(0,2px)}}80%{{opacity:1;transform:translate(2px,0)}}88%{{opacity:1;transform:translate(4px,1px)}}94%,100%{{opacity:0;transform:translate(6px,2px)}}}}
+.tr{{animation:tr 28s steps(36) -6s infinite alternate}}
+@keyframes tr{{from{{transform:translateX(-14px)}}to{{transform:translateX(22px)}}}}
 .bob{{animation:bob 2.4s steps(1) infinite}}
 @keyframes bob{{50%{{transform:translateY(1px)}}}}
 .rp{{animation:rp 7s steps(1) infinite}}
 @keyframes rp{{25%{{transform:translateX(1px)}}50%{{transform:translateX(2px)}}75%{{transform:translateX(1px)}}}}
 .sp{{animation:sp 6s steps(1) infinite}}
 @keyframes sp{{0%{{opacity:0}}82%{{opacity:1}}90%{{opacity:0}}}}
+.bcn{{animation:bcn 3.4s steps(1) infinite}}
+@keyframes bcn{{0%,65%{{opacity:.2}}70%,92%{{opacity:1}}100%{{opacity:.2}}}}
+.st1{{animation:st1 2.6s steps(2) infinite}}
+@keyframes st1{{0%{{opacity:.9;transform:translate(0,0)}}100%{{opacity:.25;transform:translate(-3px,-3px)}}}}
+.st2{{animation:st2 2.6s steps(2) -1.3s infinite}}
+@keyframes st2{{0%{{opacity:.8;transform:translate(0,0)}}100%{{opacity:.1;transform:translate(-5px,-4px)}}}}
+.bled{{animation:bled 4s steps(1) infinite}}
+@keyframes bled{{50%{{opacity:1}}}}
 .cl{{animation:cl 40s steps(10) infinite alternate}}
 @keyframes cl{{to{{transform:translateX(10px)}}}}
 .gl{{animation:gl 16s steps(8) infinite alternate}}
@@ -418,12 +598,16 @@ def lit(name: str) -> str:
 
 def to_svg() -> str:
     body = []
+    body.append(f'<g class="sun">{runs(layers["sun"])}</g>')
+    body.append(f'<g class="ns">{runs(layers["nightsky"])}</g>')
     for i in range(len(CLOUDS)):
         body.append(
             f'<g class="cl" style="animation-duration:{34 + 9 * i}s;animation-delay:-{7 * i}s">'
             f"{runs(layers[f'cloud{i}'])}</g>"
         )
     body.append(runs(layers["base"]) + lit("base"))
+    body.append(f'<g class="bled">{runs(layers["bridge_led"])}</g>')
+    body.append(f'<g class="tr">{runs(layers["tram"]) + lit("tram")}</g>')
     body.append(f'<g class="rp">{runs(layers["ripples"])}</g>')
     for k in range(3):
         rects = "".join(
@@ -431,6 +615,7 @@ def to_svg() -> str:
         )
         body.append(f'<g class="sp" style="animation-delay:-{2 * k}s">{rects}</g>')
     body.append(runs(layers["islet"]) + lit("islet"))
+    body.append(f'<g class="bcn">{runs(layers["beacon"])}</g>')
     for i in range(len(GULLS)):
         body.append(
             f'<g class="gl" style="animation-duration:{24 + 6 * i}s;animation-delay:-{5 * i}s">'
@@ -438,11 +623,15 @@ def to_svg() -> str:
             f'<g class="gb" style="animation-delay:-{1.7 * i:.1f}s">{runs(layers[f"gull{i}b"])}</g></g>'
         )
     body.append(f'<g class="bob" style="animation-duration:3.1s;animation-delay:-1.2s">{runs(layers["boat"])}</g>')
-    body.append(f'<g class="fe"><g class="bob">{runs(layers["ferry"])}</g></g>')
+    body.append(f'<g class="dl">{runs(layers["dolphin"])}</g>')
+    body.append(f'<g class="mm">{runs(layers["marmaray"])}</g>')
+    body.append(
+        f'<g class="fe"><g class="bob">{runs(layers["ferry"]) + lit("ferry")}'
+        f'<g class="st1">{runs(layers["steam1"])}</g><g class="st2">{runs(layers["steam2"])}</g></g></g>'
+    )
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" shape-rendering="crispEdges" '
-        f'role="img" aria-label="Pixel-art Istanbul skyline: Hagia Sophia, Galata Tower, Bosphorus Bridge, '
-        f"a ferry, a fishing boat, Maiden's Tower, a mosque and Çamlıca Tower\"><style>{' '.join(STYLE.split())}</style>"
+        f'role="img" aria-label="Pixel-art Istanbul skyline: Hagia Sophia, Levent towers, Galata Tower, nostalgic tram, simit cart, cat, GDG-lit Bosphorus Bridge, underwater Marmaray train, dolphins, steaming ferry, fishing boat, Maiden\'s Tower lighthouse, Uskudar tea stand, mosque and Çamlıca Tower"><style>{" ".join(STYLE.split())}</style>'
         + "".join(body)
         + "</svg>\n"
     )

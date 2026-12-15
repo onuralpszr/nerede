@@ -122,6 +122,14 @@ const T = {
     photoQuery: "senin fotoğrafın",
     dropHere: "Fotoğrafı bırak, benzerlerini bulalım",
     docs: "Belgeler",
+    exploreTitle: "İstanbul'u keşfet · tıkla ve anlamıyla ara",
+    surprise: "Rastgele",
+    compare: "Karşılaştır",
+    duelTitle: "Anlam Pusulası · iki cümleyi kosinüs ile karşılaştır",
+    compareGo: "Ölç",
+    passportTitle: "İstanbul Pasaportu",
+    sfxOn: "SFX: Açık",
+    sfxOff: "SFX: Kapalı",
     withPhoto: "fotoğrafa kelime ekle (isteğe bağlı) · kule, tatlı, gece",
     removePhoto: "Fotoğrafı kaldır",
     footer1: "GDG DevFest İstanbul 2026 atölye önerisi için EmbeddingGemma 2 ile yapıldı.",
@@ -240,6 +248,14 @@ const T = {
     photoQuery: "your photo",
     dropHere: "Drop a photo to find similar places",
     docs: "Docs",
+    exploreTitle: "Explore Istanbul · click a postcard or skyline landmark to search",
+    surprise: "Surprise",
+    compare: "Compare",
+    duelTitle: "Meaning Compass · compare two phrases by cosine similarity",
+    compareGo: "Measure",
+    passportTitle: "Istanbul Passport",
+    sfxOn: "SFX: On",
+    sfxOff: "SFX: Off",
     withPhoto: "add words to the photo (optional) · tower, dessert, at night",
     removePhoto: "Remove the photo",
     footer1: "Built with EmbeddingGemma 2 for a GDG DevFest Istanbul 2026 workshop proposal.",
@@ -391,9 +407,369 @@ function applyLang() {
     .forEach((b) => b.setAttribute("aria-pressed", b.dataset.lang === state.lang));
   renderTabs();
   renderChips();
+  renderSkyPins();
+  renderPassport();
+  renderDuel();
+  renderShowcase();
+  if ($("sfxLabel")) $("sfxLabel").textContent = state.sfx ? t().sfxOn : t().sfxOff;
   if (state.last) renderOut(state.last);
   resay();
   if (state.conn) conn(...state.conn);
+}
+
+const SKY_LANDMARKS = [
+  {
+    id: "ayasofya",
+    left: "11%",
+    top: "43%",
+    color: "var(--g-red)",
+    label: { tr: "Ayasofya", en: "Hagia Sophia" },
+    q: { tr: "Bizans mozaikleri", en: "Byzantine mosaics" },
+    hideSm: true,
+  },
+  {
+    id: "galata",
+    left: "21.5%",
+    top: "18%",
+    color: "var(--g-yellow)",
+    label: { tr: "Galata Kulesi", en: "Galata Tower" },
+    q: { tr: "deniz kenarında kule", en: "a tower by the sea" },
+  },
+  {
+    id: "levent",
+    left: "34%",
+    top: "36%",
+    color: "var(--g-blue)",
+    label: { tr: "Levent · DevFest", en: "Levent · DevFest" },
+    q: { tr: "DevFest ne zaman", en: "when is DevFest" },
+    hideSm: true,
+  },
+  {
+    id: "bridge",
+    left: "54%",
+    top: "33%",
+    color: "var(--g-green)",
+    label: { tr: "Boğaz Köprüsü", en: "Bosphorus Bridge" },
+    q: { tr: "köprü ve Boğaz", en: "bridge over the Bosphorus" },
+    hideSm: true,
+  },
+  {
+    id: "kizkulesi",
+    left: "64%",
+    top: "51%",
+    color: "var(--g-red)",
+    label: { tr: "Kız Kulesi", en: "Maiden's Tower" },
+    q: { tr: "gün batımı izlemek", en: "watch the sunset" },
+  },
+  {
+    id: "ferry",
+    left: "30%",
+    top: "70%",
+    color: "var(--sky)",
+    label: { tr: "Vapur · Balık Ekmek", en: "Ferry · Fish Sandwich" },
+    q: { tr: "balık ekmek nerede yenir", en: "where to eat a fish sandwich" },
+    hideSm: true,
+  },
+  {
+    id: "marmaray",
+    left: "48%",
+    top: "89%",
+    color: "var(--g-blue)",
+    label: { tr: "Marmaray · Deniz Altı", en: "Marmaray · Sea Tunnel" },
+    q: { tr: "deniz altından geçen tren", en: "train under the sea" },
+    hideSm: true,
+  },
+];
+
+const PASSPORT_IDS = ["ayasofya", "galata", "levent", "bridge", "kizkulesi", "marmaray"];
+const SURPRISE_QUERIES = {
+  tr: [
+    "balık ekmek nerede yenir",
+    "deniz altından geçen tren",
+    "yağmurlu günde ne yapılır",
+    "İstanbul'un kedileri",
+    "ajanlar hakkında konuşmalar",
+    "vektörü küçültürsem ne olur",
+    "gece sokak lezzeti",
+    "Bizans mozaikleri",
+  ],
+  en: [
+    "where to eat a fish sandwich",
+    "train under the sea",
+    "what to do when it rains",
+    "Istanbul street cats",
+    "talks about AI agents",
+    "Matryoshka dimensions",
+    "late night street food",
+    "Byzantine mosaics",
+  ],
+};
+
+// Real measured EmbeddingGemma 2 768d similarity pairs from talk/data/live.json
+const DUEL_PRESETS = [
+  {
+    label: "TR / EN Fish Sandwich",
+    a: "nerede balık ekmek yenir?",
+    b: "best fish sandwich near the bridge",
+    score: 0.745,
+    angle: 41.8,
+  },
+  {
+    label: "Galata vs Kız Kulesi",
+    a: "Galata Kulesi",
+    b: "Kız Kulesi",
+    score: 0.847,
+    angle: 32.1,
+  },
+  {
+    label: "Ayasofya vs Blue Mosque",
+    a: "Ayasofya",
+    b: "Sultan Ahmed Mosque (Blue Mosque)",
+    score: 0.751,
+    angle: 41.3,
+  },
+  {
+    label: "Balık ekmek vs Topkapı",
+    a: "Balık ekmek",
+    b: "Topkapı Palace",
+    score: 0.611,
+    angle: 52.3,
+  },
+];
+
+let pixelAudioCtx = null;
+function playPixelTone(freq = 523, dur = 0.09, type = "triangle") {
+  if (!state.sfx) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!pixelAudioCtx) pixelAudioCtx = new Ctx();
+    if (pixelAudioCtx.state === "suspended") pixelAudioCtx.resume();
+    const osc = pixelAudioCtx.createOscillator();
+    const gain = pixelAudioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, pixelAudioCtx.currentTime);
+    gain.gain.setValueAtTime(0.08, pixelAudioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, pixelAudioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(pixelAudioCtx.destination);
+    osc.start();
+    osc.stop(pixelAudioCtx.currentTime + dur);
+  } catch {
+    /* ignore audio errors */
+  }
+}
+
+function getStamps() {
+  try {
+    return new Set(JSON.parse(store.get("stamps") || "[]"));
+  } catch {
+    return new Set();
+  }
+}
+
+function celebrateSky() {
+  const host = $("skyConfetti");
+  if (!host || reducedMotion()) return;
+  const cols = ["var(--g-blue)", "var(--g-red)", "var(--g-yellow)", "var(--g-green)", "var(--sky)"];
+  host.innerHTML = Array.from({ length: 24 }, (_, i) => {
+    const left = 6 + ((i * 37) % 88);
+    const delay = ((i * 73) % 500) / 1000;
+    return `<i style="left:${left}%;top:8%;background:${cols[i % cols.length]};animation-delay:${delay}s"></i>`;
+  }).join("");
+  playPixelTone(659, 0.12);
+  setTimeout(() => playPixelTone(784, 0.12), 90);
+  setTimeout(() => playPixelTone(1046, 0.22), 180);
+  setTimeout(() => {
+    host.innerHTML = "";
+  }, 2400);
+}
+
+function unlockStamp(id) {
+  if (!PASSPORT_IDS.includes(id)) return;
+  const stamps = getStamps();
+  const hadAll = stamps.size >= PASSPORT_IDS.length;
+  if (!stamps.has(id)) {
+    stamps.add(id);
+    store.set("stamps", JSON.stringify([...stamps]));
+    renderPassport();
+    playPixelTone(587, 0.1);
+    if (!hadAll && stamps.size >= PASSPORT_IDS.length) celebrateSky();
+  }
+}
+
+function renderPassport() {
+  const host = $("passport");
+  if (!host) return;
+  const stamps = getStamps();
+  host.innerHTML =
+    `<span class="pass-title">${esc(t().passportTitle)} · ${stamps.size}/${PASSPORT_IDS.length}</span>` +
+    PASSPORT_IDS.map((id) => {
+      const lm = SKY_LANDMARKS.find((x) => x.id === id);
+      if (!lm) return "";
+      const got = stamps.has(id);
+      return (
+        `<button type="button" class="stamp${got ? " got" : ""}" data-stamp="${id}" title="${esc(lm.q[state.lang])}">` +
+        `<i style="background:${got ? "#14213d" : lm.color}" aria-hidden="true"></i>` +
+        `<span>${esc(lm.label[state.lang].split(" · ")[0])}</span></button>`
+      );
+    }).join("");
+  host.querySelectorAll("[data-stamp]").forEach((btn) => {
+    btn.onclick = () => {
+      const lm = SKY_LANDMARKS.find((x) => x.id === btn.dataset.stamp);
+      if (!lm) return;
+      unlockStamp(lm.id);
+      triggerQuickSearch(lm.q[state.lang]);
+    };
+  });
+}
+
+let activeDuelIdx = 0;
+function showDuelOutput(score, angle, noteText) {
+  const out = $("duelResult");
+  if (!out) return;
+  const pct = Math.max(4, Math.min(100, Math.round(score * 100)));
+  out.innerHTML =
+    `<span class="duel-score">cos ${score.toFixed(3)}</span>` +
+    `<div class="duel-meter"><i style="width:${pct}%"></i></div>` +
+    `<span>${angle.toFixed(1)}°</span>` +
+    (noteText ? `<span style="color:var(--muted)">${esc(noteText)}</span>` : "");
+}
+
+function renderDuel() {
+  const presetsEl = $("duelPresets");
+  if (!presetsEl) return;
+  presetsEl.innerHTML = DUEL_PRESETS.map(
+    (p, i) =>
+      `<button type="button" class="${i === activeDuelIdx ? "active" : ""}" data-duel="${i}">${esc(p.label)}</button>`,
+  ).join("");
+  presetsEl.querySelectorAll("[data-duel]").forEach((btn) => {
+    btn.onclick = () => {
+      activeDuelIdx = Number(btn.dataset.duel);
+      const p = DUEL_PRESETS[activeDuelIdx];
+      $("duelA").value = p.a;
+      $("duelB").value = p.b;
+      renderDuel();
+      playPixelTone(440 + activeDuelIdx * 55, 0.08);
+      showDuelOutput(p.score, p.angle, state.server ? "Recorded · click Measure for live" : "Recorded 768d");
+    };
+  });
+  const cur = DUEL_PRESETS[activeDuelIdx];
+  if ($("duelA") && !$("duelA").value) {
+    $("duelA").value = cur.a;
+    $("duelB").value = cur.b;
+    showDuelOutput(cur.score, cur.angle, "Recorded 768d");
+  }
+}
+
+async function runDuelMeasure(e) {
+  e.preventDefault();
+  const a = $("duelA")?.value.trim();
+  const b = $("duelB")?.value.trim();
+  if (!a || !b) return;
+  playPixelTone(523, 0.08);
+  const preset = DUEL_PRESETS.find((p) => p.a === a && p.b === b);
+  if (state.server) {
+    try {
+      const r = await fetch("api/similarity", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ a, b, dim: Number($("dim").value) || 256 }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        $("duelSrc").textContent = `Live · ${d.ms} ms`;
+        showDuelOutput(d.score, d.angle_deg, "Live server");
+        playPixelTone(660, 0.11);
+        return;
+      }
+    } catch {
+      /* fall through to recorded preset */
+    }
+  }
+  if (preset) {
+    showDuelOutput(preset.score, preset.angle, "Recorded 768d");
+  } else {
+    showDuelOutput(0.0, 90.0, "Start FastAPI server to score custom pairs live");
+  }
+}
+
+const DISCOVERY_SPOTS = [
+  {
+    file: "balik-ekmek.jpg",
+    color: "var(--g-blue)",
+    kicker: { tr: "0 ortak kelime · TR / EN", en: "0 shared words · TR / EN" },
+    name: { tr: "Balık Ekmek · Eminönü", en: "Fish Sandwich · Eminönü" },
+    q: { tr: "balık ekmek nerede yenir", en: "where to eat a fish sandwich" },
+  },
+  {
+    file: "levent.jpg",
+    color: "var(--g-red)",
+    kicker: { tr: "DevFest 2026 · 22 Konuşma", en: "DevFest 2026 · 22 Talks" },
+    name: { tr: "Wyndham Grand Levent", en: "Wyndham Grand Levent" },
+    q: { tr: "metroyla nasıl gidilir", en: "how do I get to the venue" },
+  },
+  {
+    file: "kiz-kulesi.jpg",
+    color: "var(--g-yellow)",
+    kicker: { tr: "Anlam ve Manzara", en: "Mood & View Search" },
+    name: { tr: "Kız Kulesi · Gün Batımı", en: "Maiden's Tower · Sunset" },
+    q: { tr: "gün batımı izlemek", en: "watch the sunset" },
+  },
+  {
+    file: "ayasofya.jpg",
+    color: "var(--g-green)",
+    kicker: { tr: "Çoklu Modalite · Fotoğraf", en: "Multimodal · Photos" },
+    name: { tr: "Ayasofya ve Kubbeler", en: "Hagia Sophia & Domes" },
+    q: { tr: "kubbeli cami ve minareler", en: "domes and minarets" },
+  },
+];
+
+function triggerQuickSearch(query) {
+  $("q").value = query;
+  run({ user: true });
+}
+
+function renderSkyPins() {
+  const host = $("skyPins");
+  if (!host) return;
+  host.innerHTML = SKY_LANDMARKS.map(
+    (p, i) =>
+      `<button type="button" class="sky-pin${p.hideSm ? " hide-sm" : ""}" data-pin="${i}" style="left:${p.left};top:${p.top}" title="${esc(p.q[state.lang])}">` +
+      `<i style="background:${p.color}" aria-hidden="true"></i><span>${esc(p.label[state.lang])}</span></button>`,
+  ).join("");
+  host.querySelectorAll("[data-pin]").forEach((btn) => {
+    btn.onclick = () => {
+      const lm = SKY_LANDMARKS[Number(btn.dataset.pin)];
+      unlockStamp(lm.id);
+      playPixelTone(494, 0.08);
+      triggerQuickSearch(lm.q[state.lang]);
+    };
+  });
+}
+
+function renderShowcase() {
+  const host = $("showcase");
+  if (!host) return;
+  const hasOut = Boolean($("out")?.children.length);
+  host.hidden = hasOut || state.running;
+  if (host.hidden) return;
+  host.innerHTML =
+    `<div class="showcase-head"><h2 class="showcase-title">${esc(t().exploreTitle)}</h2></div>` +
+    `<div class="showcase-grid">${DISCOVERY_SPOTS.map(
+      (s, i) =>
+        `<button type="button" class="spot-card" data-spot="${i}">` +
+        `<span class="spot-stripe" style="background:${s.color}"></span>` +
+        `<img class="spot-img" src="images/${esc(s.file)}" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='../../data/images/${esc(s.file)}'}" alt="${esc(s.name[state.lang])}" loading="lazy" />` +
+        `<div class="spot-body">` +
+        `<span class="spot-kicker">${esc(s.kicker[state.lang])}</span>` +
+        `<span class="spot-name">${esc(s.name[state.lang])}</span>` +
+        `<span class="spot-q">“${esc(s.q[state.lang])}”</span>` +
+        `</div></button>`,
+    ).join("")}</div>`;
+  host.querySelectorAll("[data-spot]").forEach((btn) => {
+    btn.onclick = () => triggerQuickSearch(DISCOVERY_SPOTS[Number(btn.dataset.spot)].q[state.lang]);
+  });
 }
 
 // The static demo sits next to the docs (site/demo, site/en, site/tr), so a relative link also works for forks.
@@ -917,11 +1293,108 @@ function credit(p) {
   return `${t().photoBy}: ${who}${p.license ? ` · ${lic}` : ""}`;
 }
 
+const EXTRA_PHOTOS = {
+  istanbulkart: {
+    file: "istanbulkart.jpg",
+    author: "Kurmanbek",
+    license: "CC BY-SA 4.0",
+    license_url: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Istanbulkart_validat%C3%B6r.jpg",
+  },
+  levent: {
+    file: "levent.jpg",
+    author: "Ben Morlok",
+    license: "CC BY-SA 2.0",
+    license_url: "https://creativecommons.org/licenses/by-sa/2.0",
+    source: "https://commons.wikimedia.org/wiki/File:Levent,_Istanbul.jpg",
+  },
+  bridge: {
+    file: "bogazici-koprusu.jpg",
+    author: "Huseyinakbas63",
+    license: "CC BY 4.0",
+    license_url: "https://creativecommons.org/licenses/by/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:15_Temmuz_%C5%9Eehitler_K%C3%B6pr%C3%BCs%C3%BC.jpg",
+  },
+  modern: {
+    file: "istanbul-modern.jpg",
+    author: "Wikimedia Commons",
+    license: "CC BY-SA 4.0",
+    license_url: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/Istanbul_Modern",
+  },
+};
+
+function initials(name) {
+  return String(name || "DF")
+    .replace(/^(Dr\.|Prof\.)\s+/i, "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+}
+
+function trackTone(track = "") {
+  const s = track.toLowerCase();
+  if (s.includes("cloud")) return "blue";
+  if (s.includes("flutter") || s.includes("mobile") || s.includes("android")) return "sky";
+  if (s.includes("software") || s.includes("web")) return "green";
+  return "red";
+}
+
+function cardVisual(r) {
+  let p = r.photo || null;
+  if (!p && r.id === "istanbulkart") p = EXTRA_PHOTOS.istanbulkart;
+  if (!p && r.collection === "devfest") {
+    p = /gdg|tagline|sosyal/.test(r.id) ? EXTRA_PHOTOS.bridge : EXTRA_PHOTOS.levent;
+  }
+  if (!p && r.collection === "devfest2025") p = EXTRA_PHOTOS.modern;
+
+  if (p) {
+    return `<figure class="shot" data-missing="${esc(t().noPhoto)}"><img src="images/${esc(p.file)}" data-file="${esc(p.file)}" alt="${esc(r.title)}" loading="lazy">
+      <figcaption class="credit">${credit(p)}</figcaption></figure>`;
+  }
+  if (r.collection === "talks") {
+    const tone = trackTone(r.track);
+    const isOnuralp = r.id === "talk-onuralp-sezer" || /onuralp/i.test(r.speaker || "");
+    const avatar = isOnuralp
+      ? `<img class="talk-avatar-img" src="img/speaker-onuralp.jpg" alt="${esc(r.speaker || "Onuralp SEZER")}" loading="lazy">`
+      : `<span class="talk-avatar">${esc(initials(r.speaker))}</span>`;
+    return `<div class="card-banner banner-talk tone-${tone}">
+      <div class="banner-top">
+        <span class="banner-pill">${esc(r.track || "DevFest 2026")}</span>
+        <img class="gdg-mark" src="img/gdg-mark.svg" alt="" aria-hidden="true">
+      </div>
+      <div class="banner-speaker">
+        ${avatar}
+        <div class="banner-who">
+          <strong>${esc(r.speaker || "DevFest Speaker")}</strong>
+          <span>${esc(r.company || "GDG DevFest İstanbul 2026")}</span>
+        </div>
+      </div>
+    </div>`;
+  }
+  if (r.collection === "gemma") {
+    return `<div class="card-banner banner-gemma">
+      <div class="banner-top">
+        <span class="banner-pill">EmbeddingGemma 2 · 768d</span>
+        <img class="gdg-mark" src="img/gdg-mark.svg" alt="" aria-hidden="true">
+      </div>
+      <div class="vec-bars" aria-hidden="true">
+        <i style="height:44%;background:var(--g-blue)"></i><i style="height:82%;background:var(--g-red)"></i>
+        <i style="height:64%;background:var(--g-yellow)"></i><i style="height:95%;background:var(--g-green)"></i>
+        <i style="height:52%;background:var(--sky)"></i><i style="height:74%;background:var(--g-blue)"></i>
+        <i style="height:38%;background:var(--g-yellow)"></i><i style="height:88%;background:var(--g-red)"></i>
+        <i style="height:62%;background:var(--g-green)"></i><i style="height:48%;background:var(--sky)"></i>
+      </div>
+      <div class="banner-sub">${esc(t().intents[r.category] || r.category || "model")} · ||v|| = 1.000</div>
+    </div>`;
+  }
+  return "";
+}
+
 function card(r, i = 0) {
-  const img = r.photo
-    ? `<figure class="shot" data-missing="${esc(t().noPhoto)}"><img src="images/${esc(r.photo.file)}" alt="${esc(r.title)}" loading="lazy">
-      <figcaption class="credit">${credit(r.photo)}</figcaption></figure>`
-    : "";
+  const img = cardVisual(r);
   // a talk shows who gives it and the track where a place shows its district
   const where = r.speaker
     ? `<span class="who">${esc([r.speaker, r.company].filter(Boolean).join(" · "))}</span>${r.track ? `<span>${esc(r.track)}</span>` : ""}`
@@ -952,13 +1425,14 @@ function card(r, i = 0) {
 
 function photo(r, i = 0) {
   return `<figure class="photo" style="--i:${i}" data-missing="${esc(t().noPhoto)}"><a href="${esc(r.source)}" target="_blank" rel="noopener">
-    <img src="images/${esc(r.file)}" alt="${esc(r.title)}" loading="lazy"></a>
+    <img src="images/${esc(r.file)}" data-file="${esc(r.file)}" alt="${esc(r.title)}" loading="lazy"></a>
     <figcaption><b>${esc(r.title)}</b><span class="score">${r.score.toFixed(3)}</span></figcaption>
     <small>${credit(r)}</small></figure>`;
 }
 
 function renderOut(res) {
   $("out").classList.remove("stale");
+  if ($("showcase")) $("showcase").hidden = true;
   const docs = res.results.length ? `<ol class="results">${res.results.map(card).join("")}</ol>` : "";
   const pics = res.photos?.length
     ? `${docs ? `<h3 class="strip">${esc(t().tabs.photos)}</h3>` : ""}
@@ -991,6 +1465,7 @@ const SKELETON = `<ol class="results skeleton" aria-hidden="true">${'<li class="
 function busy(on) {
   const out = $("out");
   state.running = on;
+  if ($("showcase") && on) $("showcase").hidden = true;
   $("go").disabled = on;
   out.classList.toggle("busy", on);
   out.setAttribute("aria-busy", on);
@@ -1237,10 +1712,20 @@ addEventListener("paste", (e) => {
   usePhoto(file);
 });
 
-// A result photo that does not load leaves a calm placeholder instead of a broken image icon.
+// Try repo data/images fallback for local static preview before showing the broken-image placeholder.
 addEventListener(
   "error",
-  (e) => e.target.tagName === "IMG" && e.target.closest(".shot, .photo")?.classList.add("broken"),
+  (e) => {
+    const img = e.target;
+    if (img.tagName !== "IMG") return;
+    const file = img.dataset.file;
+    if (file && !img.dataset.fb) {
+      img.dataset.fb = "1";
+      img.src = `../../data/images/${file}`;
+      return;
+    }
+    img.closest(".shot, .photo")?.classList.add("broken");
+  },
   true,
 );
 
@@ -1276,6 +1761,29 @@ $("form").onsubmit = (e) => {
   e.preventDefault();
   run({ user: true });
 };
+$("btnSurprise")?.addEventListener("click", () => {
+  const list = SURPRISE_QUERIES[state.lang] || SURPRISE_QUERIES.en;
+  const cur = $("q").value.trim();
+  const pool = list.filter((x) => x !== cur);
+  const pick = pool[Math.floor(Math.random() * pool.length)] || list[0];
+  playPixelTone(587, 0.09);
+  triggerQuickSearch(pick);
+});
+$("btnDuel")?.addEventListener("click", (e) => {
+  const panel = $("duelPanel");
+  if (!panel) return;
+  const open = panel.hidden;
+  panel.hidden = !open;
+  e.currentTarget.setAttribute("aria-expanded", String(open));
+  playPixelTone(open ? 523 : 392, 0.08);
+});
+$("duelForm")?.addEventListener("submit", runDuelMeasure);
+$("btnSfx")?.addEventListener("click", (e) => {
+  state.sfx = !state.sfx;
+  e.currentTarget.setAttribute("aria-pressed", String(state.sfx));
+  if ($("sfxLabel")) $("sfxLabel").textContent = state.sfx ? t().sfxOn : t().sfxOff;
+  if (state.sfx) playPixelTone(659, 0.1);
+});
 
 applyTheme(store.get("theme"));
 // ?only=places,photos picks filters; the older ?tab=photos still works
