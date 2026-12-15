@@ -115,8 +115,8 @@ const SITE = {
 // Flattened pads: { x, z, r, f } circles or { rect: [x0, x1, z0, z1], f } boxes. h omitted means "natural height at center",
 // cap means "only lower", h0/h1 slope a rect along z.
 const PADS = [
-  { x: -40, z: -33, r: 3, f: 5, h: 2.9 },
-  { x: -40, z: 37, r: 3, f: 5, h: 2.9 },
+  { rect: [-74, -6, -42, -26], f: 5, h: 1.38 },
+  { rect: [-74, -6, 30, 45], f: 5, h: 1.38 },
   { x: SITE.yeniCami[0], z: SITE.yeniCami[1], r: 13, f: 8, h: 1.4 },
   { rect: [-88, -66, 31, 41], f: 6, h: 1.5 },
   { rect: [-36, -8, -40, -24], f: 6, h: 1.2 },
@@ -255,7 +255,7 @@ export const CAMERA_STOPS = [
     pos: [46.0, 34.0, -104.0],
     look: [26.0, 6.0, -40.0],
     mood: "daylight",
-    area: "Aerial Bosphorus · 253 Vectors",
+    area: "Aerial Bosphorus · 254 Vectors",
   },
   { id: 4, pos: [5.0, 10.0, -20.0], look: [-23.0, 9.0, -31.0], mood: "daylight", area: "Karaköy Waterfront" },
   { id: 5, pos: [4.0, 8.5, -14.0], look: [32.0, 4.0, 8.0], mood: "sunset", area: "Bosphorus Vapur Crossing" },
@@ -289,18 +289,14 @@ const B15 = SITE.bridge15;
 const RACE_X0 = -B15.half + 3;
 const RACE_X1 = B15.half - 3;
 
-// Pins over the 3D scene. desc is the popup text; stops lists the camera stops where the pin is in view.
-const ROLE_INDEXED = "Indexed in data/istanbul.jsonl (TR + EN)";
-const atTop = ([x, z], h) => [x, terrainHeight(x, z) + h, z];
-
 export const LANDMARK_ANNOTATIONS = [
   {
     id: "eminonu",
     name: "Eminönü Pier & Simit Cart",
     sub: "Fatih · Street Food & Balık Ekmek",
-    desc: "Eminönü is the busy waterfront at the mouth of the Golden Horn, where commuter ferries leave for the Asian shore. Boats moored at the quay grill mackerel for balık ekmek, and simit carts sell sesame bread rings.",
+    desc: "Historic Golden Horn waterfront where grilled fish sandwiches (balık ekmek) and sesame simit inspire our bilingual cross-lingual search hook.",
     talkRole: "Slide 01 · Cross-lingual query hook (TR + EN)",
-    pos: atTop(SITE.cart, 6.2),
+    pos: [SITE.cart[0], terrainHeight(...SITE.cart) + 3.6, SITE.cart[1]],
     stopId: 0,
     color: "#EA4335",
     stops: [0],
@@ -309,8 +305,8 @@ export const LANDMARK_ANNOTATIONS = [
   {
     id: "galata-bridge",
     name: "Galata Bridge",
-    sub: "Golden Horn · Two-Level Bridge & Fishermen",
-    desc: "The bridge links Eminönü and Karaköy across the Golden Horn. The current bridge opened in 1994; fishermen line the upper rails, and fish restaurants fill the lower level.",
+    sub: "Golden Horn · Two-Tier Bridge & Fishermen",
+    desc: "Spans the Golden Horn linking Eminönü and Karaköy with waterfront restaurants below and tram/pedestrians above.",
     talkRole: "Slide 02 · Tokens, Self-Attention & Mean Pooling",
     pos: [SITE.bridgeX, 5.2, 18.0],
     stopId: 1,
@@ -320,86 +316,31 @@ export const LANDMARK_ANNOTATIONS = [
   },
   {
     id: "suleymaniye",
-    name: "Süleymaniye Mosque",
-    sub: "Fatih · Mimar Sinan · Completed 1557",
-    desc: "Mimar Sinan built it for Suleiman the Magnificent, and it was completed in 1557. It crowns the Third Hill with four minarets above the Golden Horn.",
-    talkRole: ROLE_INDEXED,
+    name: "Süleymaniye & Historic Peninsula",
+    sub: "Fatih · 16th-Century Ottoman Skyline",
+    desc: "Mimar Sinan's cascading domes and four minarets crowning Istanbul's Third Hill, a top hit in our history and fasil audio clusters.",
+    talkRole: "Indexed in data/istanbul.jsonl (TR + EN)",
     pos: [SITE.suleymaniye[0], SULEYMANIYE_TOP + 9.0, SITE.suleymaniye[1]],
     stopId: 0,
     color: "#FBBC04",
     stops: [0, 1, 6],
   },
   {
-    id: "hagia-sophia",
-    name: "Hagia Sophia (Ayasofya)",
-    sub: "Sultanahmet · Completed 537",
-    desc: "Completed in 537 under Emperor Justinian I as the city's cathedral. It became a mosque in 1453, a museum in 1934 and a mosque again in 2020.",
-    talkRole: ROLE_INDEXED,
-    pos: atTop(SITE.hagiaSophia, 16.5),
-    stopId: 3,
+    id: "sultanahmet",
+    name: "Hagia Sophia & Blue Mosque",
+    sub: "Sultanahmet · Six Minarets & a 1,500-Year Dome",
+    desc: "Hagia Sophia's buttressed dome faces Sultan Ahmed Mosque, the only one in the city with six minarets, across Sultanahmet Square.",
+    talkRole: "Indexed in data/istanbul.jsonl (TR + EN)",
+    pos: [SITE.hagiaSophia[0] - 8, terrainHeight(...SITE.hagiaSophia) + 22, SITE.hagiaSophia[1] + 14],
+    stopId: 2,
     color: "#EA4335",
-    stops: [3],
-  },
-  {
-    id: "sultan-ahmed",
-    name: "Sultan Ahmed Mosque",
-    sub: "Sultanahmet · The Blue Mosque · Six Minarets",
-    desc: "Built between 1609 and 1616 for Sultan Ahmed I. It has six minarets, and the blue İznik tiles inside give it the name Blue Mosque.",
-    talkRole: ROLE_INDEXED,
-    pos: atTop(SITE.sultanAhmed, 18.0),
-    stopId: 6,
-    color: "#4285F4",
-    stops: [6],
-  },
-  {
-    id: "topkapi",
-    name: "Topkapı Palace",
-    sub: "Sarayburnu · Ottoman Palace",
-    desc: "Construction began in 1459 under Mehmed II, and it was the main residence of the Ottoman sultans until the mid-19th century. It has been a museum since 1924.",
-    talkRole: ROLE_INDEXED,
-    pos: atTop([-12, 52], 13.5),
-    stopId: 3,
-    color: "#34A853",
-    stops: [3],
-  },
-  {
-    id: "yeni-cami",
-    name: "Yeni Cami (New Mosque)",
-    sub: "Eminönü · Completed 1665",
-    desc: "Begun in 1597 by Safiye Sultan and finished in 1665 under Turhan Hatice Sultan. Its courtyard opens onto the Eminönü square by the Golden Horn.",
-    talkRole: ROLE_INDEXED,
-    pos: atTop(SITE.yeniCami, 14.5),
-    stopId: 0,
-    color: "#34A853",
-    stops: [0],
-  },
-  {
-    id: "spice-bazaar",
-    name: "Spice Bazaar (Mısır Çarşısı)",
-    sub: "Eminönü · Covered Market",
-    desc: "Built in the 1660s as part of the Yeni Cami complex, and its shop rents helped pay for the mosque. It is also called the Egyptian Bazaar and still sells spices, dried fruit and Turkish delight.",
-    talkRole: ROLE_INDEXED,
-    pos: atTop(SITE.spice, 6.5),
-    stopId: 0,
-    color: "#F9AB00",
-    stops: [0],
-  },
-  {
-    id: "grand-bazaar",
-    name: "Grand Bazaar (Kapalıçarşı)",
-    sub: "Beyazıt · Covered Market since the 1450s",
-    desc: "Construction began in 1455 under Mehmed II, soon after the conquest of the city. It is one of the oldest and largest covered markets in the world, with more than 60 covered streets.",
-    talkRole: ROLE_INDEXED,
-    pos: atTop(SITE.bazaar, 6.0),
-    stopId: 3,
-    color: "#F9AB00",
     stops: [3],
   },
   {
     id: "vapur",
     name: "Şehir Hatları Vapur Ferry",
     sub: "Bosphorus · Europe to Asia Crossing",
-    desc: "City Lines (Şehir Hatları) ferries carry commuters across the Bosphorus between Europe and Asia, and tea is sold on board. The horn and gull sounds in this talk come from the clips in data/audio/.",
+    desc: "Iconic white Istanbul commuter ferry with yellow funnel and tea service. Its horn and gulls are real audio presets in data/audio/.",
     talkRole: "Slide 06 · Audio Embeddings & Modality Gap",
     pos: [30.0, 6.2, 6.0],
     stopId: 5,
@@ -412,7 +353,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "kiz-kulesi",
     name: "Kız Kulesi (Maiden's Tower)",
     sub: "Üsküdar · Bosphorus Islet Lighthouse",
-    desc: "A tower has stood on this small islet off Üsküdar since Byzantine times. The present building is largely an 18th-century rebuild and has long served as a lighthouse.",
+    desc: "Medieval watchtower and lighthouse perched on a tiny rocky shoal off Salacak, scoring 0.847 cosine similarity with Galata Kulesi.",
     talkRole: "Slide 03 · Closest tower neighbor in 768d space",
     pos: [SITE.maiden[0], 9.6, SITE.maiden[1]],
     stopId: 2,
@@ -423,7 +364,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "galata-tower",
     name: "Galata Tower (1348)",
     sub: "Beyoğlu · Genoese Watchtower",
-    desc: "The Genoese built it in 1348 as part of the walls of their Galata colony. The stone tower is about 63 m tall, and its top balcony looks over the Golden Horn and the Bosphorus.",
+    desc: "63-meter stone tower with panoramic 360-degree views over the Bosphorus and Golden Horn. Used in our live photo + text remix demo.",
     talkRole: "Slide 08 · Photo + Words Vector Mixing",
     pos: [SITE.galataTower[0], GALATA_TOP + 1.2, SITE.galataTower[1]],
     stopId: 7,
@@ -435,7 +376,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "balat-tram",
     name: "Balat & İstiklal Red Tram",
     sub: "Beyoğlu / Fatih · Cumba Houses & Street Vision",
-    desc: "Balat, on the Golden Horn, is known for colorful Ottoman houses with cumba, the closed timber bay windows that hang over the street. The red nostalgic tram runs along İstiklal Avenue between Taksim and Tünel; this street borrows from both.",
+    desc: "Colorful overhanging Ottoman timber bay windows (cumba) and the nostalgic red tramway along Beyoğlu.",
     talkRole: "Slide 07 · Photo Search & Region Detection (CV)",
     pos: [SITE.street.x, streetHeight(-62) + 8.5, -62.0],
     stopId: 6,
@@ -447,7 +388,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "prompt-gates",
     name: "GDG Modality & Prompt Gates",
     sub: "270M Text · +170M Vision · +300M Audio",
-    desc: "Modular EmbeddingGemma 2 encoders: load only the parts you need, use task prompts for text, and pass images and audio in directly.",
+    desc: "Modular EmbeddingGemma 2 encoders: load only what you need, use task prompts for text, and pass images/audio in raw.",
     talkRole: "Slide 05 · Modular Checkpoint Architecture",
     pos: [SITE.gates[0], 9.4, SITE.gates[1]],
     stopId: 4,
@@ -459,7 +400,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "unit-sphere",
     name: "768D Unit Hypersphere (||v|| = 1)",
     sub: "L2-Normalized Vector Geometry",
-    desc: "Normalizing removes length bias, so cosine similarity becomes one matrix dot product (a @ b).",
+    desc: "Normalizing removes length bias so cosine similarity becomes one fast matrix dot product (a @ b).",
     talkRole: "Slide 03 · Prompts & Musical Cosine Harmony",
     pos: [SITE.sphere[0], SITE.sphere[1] + 6.4, SITE.sphere[2]],
     stopId: 2,
@@ -468,10 +409,10 @@ export const LANDMARK_ANNOTATIONS = [
     primary: true,
   },
   {
-    id: "galaxy-253",
-    name: "253 Real EmbeddingGemma 2 Vectors",
-    sub: "147 Docs + 106 Photos · Live 3D PCA",
-    desc: "Each sphere is a document or photo vector from index.json. They move between their map positions on the Bosphorus and their places in semantic space.",
+    id: "galaxy-254",
+    name: "254 Real EmbeddingGemma 2 Vectors",
+    sub: "147 Docs + 107 Photos · Live 3D PCA",
+    desc: "Every glowing sphere is an actual document or photo vector from index.json morphing between Bosphorus lat/lon and semantic space.",
     talkRole: "Slide 04 · Real Vector Index Exploration",
     pos: [SITE.galaxy[0], 19.0, SITE.galaxy[2]],
     stopId: 3,
@@ -483,7 +424,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "matryoshka",
     name: "Matryoshka Glass Sanctuary",
     sub: "768d · 512d · 256d (Sweet Spot) · 128d",
-    desc: "Nested vector dimensions trained so slicing to 256d cuts storage 3x while keeping 0.97 recall@3 on our Istanbul benchmark.",
+    desc: "Nested vector dimensions trained so slicing to 256d cuts storage 3x while preserving 0.97 recall@3 on our Istanbul benchmark.",
     talkRole: "Slide 09 · Truncate & Re-Normalize",
     pos: [SITE.matryoshka[0], 15.0, SITE.matryoshka[1]],
     stopId: 8,
@@ -495,7 +436,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "router-hub",
     name: "Zero-Shot Hybrid Roundabout",
     sub: "Üsküdar Shore · Classification + BM25",
-    desc: "Reuses EmbeddingGemma 2 with task: classification plus a small BM25 boost for 1 to 2 word queries, lifting precision@5 from 0.68 to 0.83.",
+    desc: "Reuses EmbeddingGemma 2 with task: classification plus a tiny BM25 boost for 1 to 2 word queries, lifting precision@5 from 0.68 to 0.83.",
     talkRole: "Slide 10 · Fixing Short Queries",
     pos: [SITE.uskudarPlaza[0], 7.0, SITE.uskudarPlaza[1]],
     stopId: 9,
@@ -506,8 +447,8 @@ export const LANDMARK_ANNOTATIONS = [
   {
     id: "bosphorus-bridge",
     name: "15 July Martyrs Bridge",
-    sub: "Ortaköy to Beylerbeyi · Runtime Viaduct",
-    desc: "Opened in 1973 as the first bridge across the Bosphorus, linking Ortaköy in Europe with Beylerbeyi in Asia. Its main span is 1,074 m.",
+    sub: "Beşiktaş to Üsküdar · Runtime Viaduct",
+    desc: "Suspension bridge linking Europe and Asia, carrying our 5 live racing runtimes (OpenVINO 6.6 ms, LiteRT, PyTorch, Browser WebGPU).",
     talkRole: "Slide 11 · One Index, Every Runtime",
     pos: [B15.cx + 8, B15.deckY + 7, B15.z],
     stopId: 10,
@@ -519,7 +460,7 @@ export const LANDMARK_ANNOTATIONS = [
     id: "conf-point",
     name: "CONF POINT · Wyndham Grand Levent",
     sub: "GDG DevFest İstanbul 2026 · 19 Dec · Metro M2/M6",
-    desc: "Esentepe, Büyükdere Cd. No:177, Şişli. Direct indoor access from Levent Metro (M2 and M6). The talk and the hands-on workshop take place here.",
+    desc: "Esentepe, Büyükdere Cd. No:177, Şişli. Direct indoor access from Levent Metro (M2 and M6). Home of today's live talk and hands-on workshop!",
     talkRole: "Slide 12 · Conference Venue & Live Audience Demo",
     pos: [SITE.pavilion[0], PAVILION_Y + 11.0, SITE.pavilion[1]],
     stopId: 11,
@@ -1033,94 +974,43 @@ function gableRoofGeometry() {
   return geo;
 }
 
-// Merge geometries into one indexed geometry (indices keep vertex reuse, which matters a lot on software GL). Each
-// part may carry a tint ([r, g, b] or a gray level) written into a color attribute, so a material with vertexColors
-// can show trim and detail in a single draw call. A part's own color attribute is kept and multiplied by its tint.
+// Merge geometries into one non-indexed geometry. Each part may carry a tint ([r, g, b] or a gray level) written
+// into a color attribute, so a material with vertexColors can show trim and detail in a single draw call.
 function mergeGeometries(parts, withColor = false) {
-  const items = parts.map((p) => {
-    const g = p.geo ?? p;
+  const geos = parts.map((p) => {
+    const src = p.geo ?? p;
+    const g = src.index ? src.toNonIndexed() : src.clone();
     if (!g.attributes.normal) g.computeVertexNormals();
     return { g, tint: p.tint ?? 1 };
   });
-  let vcount = 0;
-  let icount = 0;
-  items.forEach(({ g }) => {
-    vcount += g.attributes.position.count;
-    icount += g.index ? g.index.count : g.attributes.position.count;
+  let count = 0;
+  geos.forEach(({ g }) => {
+    count += g.attributes.position.count;
   });
-  const position = new Float32Array(vcount * 3);
-  const normal = new Float32Array(vcount * 3);
-  const uv = new Float32Array(vcount * 2);
-  const color = withColor ? new Float32Array(vcount * 3) : null;
-  const index = vcount > 65535 ? new Uint32Array(icount) : new Uint16Array(icount);
-  let voff = 0;
-  let ioff = 0;
-  items.forEach(({ g, tint }) => {
+  const position = new Float32Array(count * 3);
+  const normal = new Float32Array(count * 3);
+  const uv = new Float32Array(count * 2);
+  const color = withColor ? new Float32Array(count * 3) : null;
+  let off = 0;
+  geos.forEach(({ g, tint }) => {
     const n = g.attributes.position.count;
-    position.set(g.attributes.position.array, voff * 3);
-    normal.set(g.attributes.normal.array, voff * 3);
-    if (g.attributes.uv && g.attributes.uv.itemSize === 2) uv.set(g.attributes.uv.array, voff * 2);
+    position.set(g.attributes.position.array, off * 3);
+    normal.set(g.attributes.normal.array, off * 3);
+    if (g.attributes.uv) uv.set(g.attributes.uv.array, off * 2);
     if (color) {
-      const t = Array.isArray(tint) ? tint : [tint, tint, tint];
-      const src = g.attributes.color && g.attributes.color.itemSize === 3 ? g.attributes.color.array : null;
-      for (let i = 0; i < n; i += 1) {
-        const o = (voff + i) * 3;
-        color[o] = (src ? src[i * 3] : 1) * t[0];
-        color[o + 1] = (src ? src[i * 3 + 1] : 1) * t[1];
-        color[o + 2] = (src ? src[i * 3 + 2] : 1) * t[2];
-      }
+      const c = Array.isArray(tint) ? tint : [tint, tint, tint];
+      for (let i = 0; i < n; i += 1) color.set(c, (off + i) * 3);
     }
-    if (g.index) {
-      const ia = g.index.array;
-      for (let k = 0; k < ia.length; k += 1) index[ioff + k] = ia[k] + voff;
-      ioff += ia.length;
-    } else {
-      for (let k = 0; k < n; k += 1) index[ioff + k] = voff + k;
-      ioff += n;
-    }
-    voff += n;
+    off += n;
+    g.dispose();
   });
   const merged = new THREE.BufferGeometry();
   merged.setAttribute("position", new THREE.BufferAttribute(position, 3));
   merged.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
   merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   if (color) merged.setAttribute("color", new THREE.BufferAttribute(color, 3));
-  merged.setIndex(new THREE.BufferAttribute(index, 1));
   merged.computeBoundingSphere();
   return merged;
-}
-
-// Weld identical vertices of a non-indexed geometry (same position, normal, uv and color) into an indexed one.
-function indexGeometry(geo) {
-  const names = Object.keys(geo.attributes);
-  const count = geo.attributes.position.count;
-  const map = new Map();
-  const keep = [];
-  const index = [];
-  for (let i = 0; i < count; i += 1) {
-    let key = "";
-    names.forEach((nm) => {
-      const a = geo.attributes[nm];
-      for (let k = 0; k < a.itemSize; k += 1) key += `${Math.round(a.array[i * a.itemSize + k] * 1e4)},`;
-    });
-    if (!map.has(key)) {
-      map.set(key, keep.length);
-      keep.push(i);
-    }
-    index.push(map.get(key));
-  }
-  const out = new THREE.BufferGeometry();
-  names.forEach((nm) => {
-    const a = geo.attributes[nm];
-    const arr = new Float32Array(keep.length * a.itemSize);
-    keep.forEach((src, j) => {
-      for (let k = 0; k < a.itemSize; k += 1) arr[j * a.itemSize + k] = a.array[src * a.itemSize + k];
-    });
-    out.setAttribute(nm, new THREE.BufferAttribute(arr, a.itemSize));
-  });
-  out.setIndex(index);
-  out.computeBoundingSphere();
-  return out;
 }
 
 /*
@@ -1183,7 +1073,7 @@ function hipRoofGeometry(ridge = 0.22) {
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
-  return indexGeometry(geo);
+  return geo;
 }
 
 // Flat roof for apartment blocks: slab with a low parapet around a terrace (absolute heights, footprint 1 x 1).
@@ -1221,7 +1111,7 @@ function flatRoofGeometry() {
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
-  return indexGeometry(geo);
+  return geo;
 }
 
 /* ---------- Stylized people: shared part geometry (person faces +z, feet at y = 0, about 1.75 units tall) ---------- */
@@ -1251,7 +1141,7 @@ function personGeometries() {
     ],
     true,
   );
-  const head = new THREE.SphereGeometry(R, 9, 6);
+  const head = new THREE.SphereGeometry(R, 10, 7);
   // Face: two eyes, a smile and soft cheeks. Vertex colors keep it to one draw call.
   const eye = (x) => ({ geo: new THREE.SphereGeometry(0.036, 5, 3).translate(x, 0.025, R - 0.02), tint: 0.08 });
   const smile = new THREE.TorusGeometry(0.075, 0.017, 3, 8, Math.PI);
@@ -1266,7 +1156,7 @@ function personGeometries() {
     [eye(-0.085), eye(0.085), { geo: smile, tint: [0.42, 0.14, 0.12] }, cheek(-0.135), cheek(0.135)],
     true,
   );
-  const hairCap = () => new THREE.SphereGeometry(R + 0.018, 9, 3, 0, Math.PI * 2, 0, Math.PI * 0.5).rotateX(-0.32);
+  const hairCap = () => new THREE.SphereGeometry(R + 0.018, 10, 5, 0, Math.PI * 2, 0, Math.PI * 0.5).rotateX(-0.32);
   const hairShort = mergeGeometries(
     [
       hairCap(),
@@ -1363,6 +1253,10 @@ export class IstanbulWorld3D {
     this.people = [];
     this.boats = [];
     this.peopleMeshes = null;
+    this.treeInstancedMeshes = [];
+    this.clickTargets = [];
+    this.inspectRing = null;
+    this.inspectPulse = 0;
     this.waterGeo = null;
     this.waterMat = null;
     this.ferry = null;
@@ -1381,7 +1275,7 @@ export class IstanbulWorld3D {
     this.spherePulse = 0;
     this.soundRipples = [];
 
-    // 253-Node Galaxy + live query beacon
+    // 254-Node Galaxy + live query beacon
     this.galaxyGroup = new THREE.Group();
     this.galaxyNodes = [];
     this.galaxyPhotos = [];
@@ -1420,6 +1314,7 @@ export class IstanbulWorld3D {
     this.bindEvents();
     this.animate = this.animate.bind(this);
     requestAnimationFrame(this.animate);
+    window.__world = this; // TEMPDEBUG
   }
 
   registerAnnotationElements(map) {
@@ -1509,6 +1404,7 @@ export class IstanbulWorld3D {
     this.buildHistoricPeninsula();
     this.buildEminonuPromenade();
     this.buildGalataBridge();
+    this.buildWaterfrontRoadsAndParks();
     this.buildFerry();
     this.buildMaidensTower();
     this.buildGalataTower();
@@ -1535,6 +1431,17 @@ export class IstanbulWorld3D {
     this.queryBeacon.visible = false;
     this.galaxyGroup.add(this.queryBeacon);
 
+    // Subtle 3D selection halo that pulses around any clicked person, tree, park, or landmark
+    this.inspectRing = new THREE.Mesh(
+      new THREE.TorusGeometry(1.15, 0.08, 10, 36),
+      new THREE.MeshBasicMaterial({ color: GDG.yellow, transparent: true, opacity: 0 }),
+    );
+    this.inspectRing.rotation.x = Math.PI / 2;
+    this.inspectRing.visible = false;
+    this.scene.add(this.inspectRing);
+
+    this.registerStaticClickTargets();
+
     this.scene.add(this.tokenGroup);
     this.scene.add(this.galaxyGroup);
     this.galaxyGroup.add(this.galaxyLines);
@@ -1558,8 +1465,10 @@ export class IstanbulWorld3D {
       this.roundaboutGroup,
       this.matryoshkaGroup,
       this.devfestGem,
+      this.inspectRing,
       ...this.racePods.map((p) => p.mesh),
       ...[...this.matryoshkaTowers.values()].map((m) => m.group),
+      ...this.clouds,
     ]);
   }
 
@@ -1577,7 +1486,7 @@ export class IstanbulWorld3D {
       if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || isDynamic(o)) return;
       const key = `${o.material.uuid}|${o.castShadow ? 1 : 0}`;
       if (!buckets.has(key)) buckets.set(key, { mat: o.material, cast: o.castShadow, geos: [] });
-      const g = o.geometry.clone();
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       if (!g.attributes.normal) g.computeVertexNormals();
       g.applyMatrix4(o.matrixWorld);
       buckets.get(key).geos.push(g);
@@ -1585,8 +1494,31 @@ export class IstanbulWorld3D {
     });
     baked.forEach((o) => o.parent.remove(o));
     buckets.forEach(({ mat, cast, geos }) => {
-      const merged = mergeGeometries(geos, !!mat.vertexColors);
-      geos.forEach((g) => g.dispose());
+      let count = 0;
+      geos.forEach((g) => {
+        count += g.attributes.position.count;
+      });
+      const position = new Float32Array(count * 3);
+      const normal = new Float32Array(count * 3);
+      const uv = new Float32Array(count * 2);
+      const color = mat.vertexColors ? new Float32Array(count * 3).fill(1) : null;
+      let off = 0;
+      geos.forEach((g) => {
+        const n = g.attributes.position.count;
+        position.set(g.attributes.position.array, off * 3);
+        normal.set(g.attributes.normal.array, off * 3);
+        if (g.attributes.uv) uv.set(g.attributes.uv.array, off * 2);
+        if (color && g.attributes.color && g.attributes.color.itemSize === 3)
+          color.set(g.attributes.color.array, off * 3);
+        off += n;
+        g.dispose();
+      });
+      const merged = new THREE.BufferGeometry();
+      merged.setAttribute("position", new THREE.BufferAttribute(position, 3));
+      merged.setAttribute("normal", new THREE.BufferAttribute(normal, 3));
+      merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+      if (color) merged.setAttribute("color", new THREE.BufferAttribute(color, 3));
+      merged.computeBoundingSphere();
       const mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = cast && !this.isMobile;
       mesh.receiveShadow = true;
@@ -1661,14 +1593,14 @@ export class IstanbulWorld3D {
     // Quay walls along the waterfronts in the center of town
     const quayMat = new THREE.MeshStandardMaterial({ color: 0xcfc3a8, map: this.textures.stone, roughness: 0.85 });
     const addQuay = (x, z, w, d) => {
-      const q = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), quayMat);
-      q.position.set(x, 0.05, z);
+      const q = new THREE.Mesh(new THREE.BoxGeometry(w, 2.3, d), quayMat);
+      q.position.set(x, 0.28, z);
       q.receiveShadow = true;
       this.scene.add(q);
     };
     addQuay(-62, ghCenterZ(-62) + ghHalfWidth(-62) + 0.6, 44, 1.6);
-    addQuay(-22, ghCenterZ(-22) + ghHalfWidth(-22) + 0.4, 30, 1.6);
-    addQuay(-22, ghCenterZ(-22) - ghHalfWidth(-22) - 0.4, 30, 1.6);
+    addQuay(-22, ghCenterZ(-22) + ghHalfWidth(-22) + 0.4, 34, 1.6);
+    addQuay(-22, ghCenterZ(-22) - ghHalfWidth(-22) - 0.4, 34, 1.6);
     addQuay(-62, ghCenterZ(-62) - ghHalfWidth(-62) - 0.6, 44, 1.6);
   }
 
@@ -1684,7 +1616,7 @@ export class IstanbulWorld3D {
       return chunks.get(key);
     };
     // Near-stop details are few, so they live in a handful of shared instanced meshes.
-    const extra = { chimney: [], door: [], kit: [] };
+    const extra = { chimney: [], doorFrame: [], doorLeaf: [], hut: [], tank: [] };
     const wallPalette = [
       0xefe3cc, 0xe8d5b0, 0xf2e8d8, 0xe9c9a3, 0xdfb48f, 0xf0d9b5, 0xe3c7b8, 0xd8d6c8, 0xd9c2a0, 0xf5efe2, 0xe6b98f,
       0xcfae8c, 0xe8cfa0, 0xd7b9a8,
@@ -1692,6 +1624,7 @@ export class IstanbulWorld3D {
     const woodPalette = [0xa9c1c9, 0xd98c6a, 0xe8c36a, 0xb7c99a, 0xc98b7b];
     const roofPalette = [0xa9563b, 0xb4603f, 0x9b4a34, 0xbb6744, 0x8f4632, 0xa85f45, 0xb0573a];
     const flatPalette = [0xbdb3a3, 0xc9bfae, 0xa9a194, 0xd2c7b4];
+    const doorPalette = [0x5a3b28, 0x3f5d4a, 0x2f4a6b, 0x7a2f2b, 0x4a3a30, 0x6b4a2e];
     const chimneyPalette = [0xb5654a, 0xc9b9a0, 0xa65d48, 0xd8ccb8];
     const q = new THREE.Quaternion();
     const yAxis = new THREE.Vector3(0, 1, 0);
@@ -1773,11 +1706,18 @@ export class IstanbulWorld3D {
             c: new THREE.Color(pick(flatPalette)),
           });
           // Roof terraces: a stair hut and a water tank on many Beyoğlu blocks
-          if (near < 80 && rand() < 0.38) {
-            extra.kit.push({
-              m: new THREE.Matrix4().compose(pos.set(x, top + 0.1, z), q, scl.set(1, 1, 1)),
+          if (near < 90 && rand() < 0.4) {
+            const hx = x + side[0] * w * 0.22 - fwd[0] * d * 0.18;
+            const hz = z + side[1] * w * 0.22 - fwd[1] * d * 0.18;
+            extra.hut.push({
+              m: new THREE.Matrix4().compose(pos.set(hx, top + 0.1, hz), q, scl.set(0.85, 0.75, 0.8)),
               c: wallColor.clone().multiplyScalar(0.95),
             });
+          }
+          if (near < 90 && rand() < 0.28) {
+            const tx = x - side[0] * w * 0.25 + fwd[0] * d * 0.2;
+            const tz = z - side[1] * w * 0.25 + fwd[1] * d * 0.2;
+            extra.tank.push(new THREE.Matrix4().compose(pos.set(tx, top + 0.14, tz), q, scl.set(1, 1, 1)));
           }
         } else {
           const roofW = w * 1.16;
@@ -1786,7 +1726,7 @@ export class IstanbulWorld3D {
             m: new THREE.Matrix4().compose(pos.set(x, top + 0.02, z), q, scl.set(roofW, roofH, roofD)),
             c: roofColor(),
           });
-          if (near < 70 && rand() < 0.22) {
+          if (near < 75 && rand() < 0.26) {
             // Chimney on one slope; the slope height at depth fraction f below the ridge is roofH * (1 - 2f).
             const f = 0.2;
             const sx = (rand() < 0.5 ? -1 : 1) * roofW * 0.18;
@@ -1822,21 +1762,16 @@ export class IstanbulWorld3D {
         }
 
         // Street doors on the houses the near stops can see
-        if (eye < 36 && rand() < 0.55) {
+        if (eye < 40 && rand() < 0.6) {
           const off = (rand() - 0.5) * w * 0.4;
           const dx = x + fwd[0] * (d * 0.5 + 0.03) + side[0] * off;
           const dz = z + fwd[1] * (d * 0.5 + 0.03) + side[1] * off;
           const gy = terrainHeight(dx, dz);
           if (gy > base + 0.2 && gy < top - 1.4) {
-            const tone = [
-              [1, 1, 1],
-              [0.75, 1.05, 0.95],
-              [0.8, 0.95, 1.15],
-              [1.15, 0.85, 0.8],
-            ][Math.floor(rand() * 4)];
-            extra.door.push({
+            extra.doorFrame.push(new THREE.Matrix4().compose(pos.set(dx, gy, dz), q, scl.set(1, 1, 1)));
+            extra.doorLeaf.push({
               m: new THREE.Matrix4().compose(pos.set(dx, gy, dz), q, scl.set(1, 1, 1)),
-              c: new THREE.Color(...tone),
+              c: new THREE.Color(pick(doorPalette)),
             });
           }
         }
@@ -1878,10 +1813,9 @@ export class IstanbulWorld3D {
       1.1,
     );
     const shadows = !this.isMobile;
-    const make = (list, geo, mat, cast, chunked = true, name = "") => {
+    const make = (list, geo, mat, cast, chunked = true) => {
       if (!list.length) return null;
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-      mesh.name = name;
       list.forEach((it, i) => {
         mesh.setMatrixAt(i, it.m ?? it);
         if (it.c) mesh.setColorAt(i, it.c);
@@ -1899,64 +1833,65 @@ export class IstanbulWorld3D {
     this.houseCount = 0;
     chunks.forEach((c) => {
       this.houseCount += c.body.length;
-      make(c.body, bodyGeo, wallMat, true, true, "body");
-      make(c.hip, hipGeo, roofMat, false, true, "hip");
-      make(c.pyramid, pyramidGeo, roofMat, false, true, "pyramid");
-      make(c.flat, flatGeo, flatMat, false, true, "flat");
-      make(c.cumba, cumbaGeo, cumbaMat, false, true, "cumba");
+      make(c.body, bodyGeo, wallMat, true);
+      make(c.hip, hipGeo, roofMat, true);
+      make(c.pyramid, pyramidGeo, roofMat, true);
+      make(c.flat, flatGeo, flatMat, false);
+      make(c.cumba, cumbaGeo, cumbaMat, false);
     });
 
     // Shared near-stop details
     const chimneyGeo = mergeGeometries(
       [
-        {
-          geo: new THREE.CylinderGeometry(0.19, 0.19, 1, 4, 1, true).rotateY(Math.PI / 4).translate(0, 0.5, 0),
-          tint: 1,
-        },
-        { geo: new THREE.CylinderGeometry(0.26, 0.26, 0.07, 4).rotateY(Math.PI / 4).translate(0, 1.0, 0), tint: 0.62 },
+        { geo: new THREE.BoxGeometry(0.26, 1, 0.26).translate(0, 0.5, 0), tint: 1 },
+        { geo: new THREE.BoxGeometry(0.36, 0.07, 0.36).translate(0, 1.0, 0), tint: 0.62 },
       ],
       true,
     );
-    make(extra.chimney, chimneyGeo, flatMat, false, false, "chimney");
-    // Door: white frame, lintel and step around a two-leaf wooden door. The hues live in vertex colors and the
-    // instance color only tints them, so every door is a single draw.
-    // Front-facing quads only (doors are only seen from the street side): frame, two leaves, knob, lintel, step.
-    const plate = (w, h, x, y, z) => new THREE.PlaneGeometry(w, h).translate(x, y, z);
-    const doorGeo = mergeGeometries(
+    make(extra.chimney, chimneyGeo, flatMat, true, false);
+    const doorFrameGeo = mergeGeometries([
+      new THREE.BoxGeometry(0.62, 1.02, 0.06).translate(0, 0.51, 0),
+      new THREE.BoxGeometry(0.78, 0.08, 0.14).translate(0, 1.06, 0.03),
+      new THREE.BoxGeometry(0.8, 0.1, 0.3).translate(0, 0.05, 0.12),
+    ]);
+    make(
+      extra.doorFrame,
+      doorFrameGeo,
+      new THREE.MeshStandardMaterial({ color: 0xeee8dc, roughness: 0.8 }),
+      false,
+      false,
+    );
+    const doorLeafGeo = mergeGeometries(
       [
-        { geo: plate(0.62, 1.02, 0, 0.51, 0.0), tint: [0.95, 0.93, 0.88] },
-        { geo: plate(0.24, 0.88, -0.125, 0.54, 0.02), tint: [0.42, 0.27, 0.17] },
-        { geo: plate(0.24, 0.88, 0.125, 0.54, 0.02), tint: [0.37, 0.24, 0.15] },
-        { geo: plate(0.05, 0.05, 0.03, 0.55, 0.03), tint: [1.0, 0.85, 0.45] },
-        { geo: new THREE.BoxGeometry(0.78, 0.08, 0.14).translate(0, 1.06, 0.03), tint: [0.95, 0.93, 0.88] },
-        {
-          geo: new THREE.PlaneGeometry(0.8, 0.3).rotateX(-Math.PI / 2).translate(0, 0.1, 0.15),
-          tint: [0.8, 0.78, 0.74],
-        },
-        { geo: plate(0.8, 0.1, 0, 0.05, 0.3), tint: [0.72, 0.7, 0.66] },
+        { geo: new THREE.BoxGeometry(0.24, 0.88, 0.04).translate(-0.125, 0.54, 0.03), tint: 1 },
+        { geo: new THREE.BoxGeometry(0.24, 0.88, 0.04).translate(0.125, 0.54, 0.03), tint: 0.88 },
+        { geo: new THREE.BoxGeometry(0.05, 0.05, 0.03).translate(0.03, 0.55, 0.06), tint: [2.2, 1.9, 1.1] },
       ],
       true,
     );
     make(
-      extra.door,
-      doorGeo,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }),
+      extra.doorLeaf,
+      doorLeafGeo,
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 }),
       false,
       false,
-      "door",
     );
-    // Roof terrace kit: a stair hut with a slab cap and a water tank beside it
-    const kitGeo = mergeGeometries(
+    const hutGeo = mergeGeometries(
       [
-        { geo: new THREE.BoxGeometry(0.85, 0.8, 0.8).translate(0.5, 0.4, -0.25), tint: 1 },
-        {
-          geo: new THREE.CylinderGeometry(0.26, 0.26, 0.5, 6, 1, true).translate(-0.62, 0.3, 0.22),
-          tint: [1.15, 1.17, 1.2],
-        },
+        { geo: new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), tint: 1 },
+        { geo: new THREE.BoxGeometry(1.1, 0.08, 1.1).translate(0, 1.02, 0), tint: 0.7 },
       ],
       true,
     );
-    make(extra.kit, kitGeo, flatMat, false, false, "kit");
+    make(extra.hut, hutGeo, flatMat, false, false);
+    const tankGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.5, 7).translate(0, 0.3, 0);
+    make(
+      extra.tank,
+      tankGeo,
+      new THREE.MeshStandardMaterial({ color: 0xdfe3e6, roughness: 0.45, metalness: 0.4 }),
+      false,
+      false,
+    );
   }
 
   // Samples along the straight camera path between consecutive stops (goToStop interpolates on that line).
@@ -2030,7 +1965,7 @@ export class IstanbulWorld3D {
         } else {
           const r = 1.0 + rand() * 0.8;
           q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * Math.PI);
-          (nearestStopDist(x, z) < 50 ? roundNear : round).push({
+          (nearestStopDist(x, z) < 75 ? roundNear : round).push({
             m: new THREE.Matrix4().compose(pos.set(x, y + hgt + r * 0.6, z), q, scl.set(r, r * 0.85, r)),
             c: new THREE.Color(crownColors[Math.floor(rand() * crownColors.length)]),
           });
@@ -2076,7 +2011,7 @@ export class IstanbulWorld3D {
       roundNear,
     );
     const trunkMesh = new THREE.InstancedMesh(
-      new THREE.CylinderGeometry(0.12, 0.17, 1, 5, 1, true).translate(0, 0.5, 0),
+      new THREE.CylinderGeometry(0.12, 0.17, 1, 5).translate(0, 0.5, 0),
       new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.9 }),
       trunks.length,
     );
@@ -2089,6 +2024,7 @@ export class IstanbulWorld3D {
       mesh.receiveShadow = true;
       this.scene.add(mesh);
     });
+    this.treeInstancedMeshes = [cypressMesh, roundMesh, roundNearMesh, trunkMesh];
     this.treeCount = cypress.length + round.length + roundNear.length;
   }
 
@@ -2466,7 +2402,7 @@ export class IstanbulWorld3D {
       const globe = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), lanternGlow);
       globe.position.y = 3.3;
       lamp.add(pole, globe);
-      lamp.position.set(lx, terrainHeight(lx, lz), lz);
+      lamp.position.set(lx, Math.max(terrainHeight(lx, lz), 1.45), lz);
       this.scene.add(lamp);
     });
 
@@ -2550,7 +2486,7 @@ export class IstanbulWorld3D {
     // Simit rings standing in two rows behind the glass, with a stack on top of the case
     const simitMat = new THREE.MeshStandardMaterial({ color: 0xc27a33, roughness: 0.85 });
     const sesameMat = new THREE.MeshStandardMaterial({ color: 0xf0d9a0, roughness: 0.9 });
-    const ringGeo = new THREE.TorusGeometry(0.15, 0.055, 6, 12);
+    const ringGeo = new THREE.TorusGeometry(0.15, 0.055, 8, 16);
     [-0.24, 0.24].forEach((rz) => {
       for (let i = 0; i < 4; i += 1) {
         [1.62, 2.07].forEach((ry) => {
@@ -2573,7 +2509,7 @@ export class IstanbulWorld3D {
       cart.add(seed);
     }
     cart.scale.setScalar(1.25);
-    cart.position.set(SITE.cart[0], terrainHeight(...SITE.cart), SITE.cart[1]);
+    cart.position.set(SITE.cart[0], Math.max(terrainHeight(...SITE.cart), 1.45), SITE.cart[1]);
     cart.rotation.y = 0.9;
     this.scene.add(cart);
 
@@ -2604,7 +2540,7 @@ export class IstanbulWorld3D {
     cat.scale.setScalar(1.3);
     const catX = SITE.cart[0] + 2.4;
     const catZ = SITE.cart[1] - 1.6;
-    cat.position.set(catX, terrainHeight(catX, catZ), catZ);
+    cat.position.set(catX, Math.max(terrainHeight(catX, catZ), 1.45), catZ);
     cat.rotation.y = 1.2;
     this.scene.add(cat);
   }
@@ -2711,10 +2647,10 @@ export class IstanbulWorld3D {
     }
     [-0.9, 0.9].forEach((wx) => add(new THREE.BoxGeometry(0.03, 0.03, L), steelMat, wx, deckY + 3.3, 0));
 
-    // Fishermen with rods along both rails, facing the water (built by the people system)
+    // Fishermen with rods along both rails, strictly over Golden Horn water (never over shore ramps)
     const rand = mulberry32(77);
     [-1, 1].forEach((s) => {
-      for (let z = -L / 2 + 2; z <= L / 2 - 2; z += 1.2 + rand() * 0.9) {
+      for (let z = -25.6; z <= 25.6; z += 1.2 + rand() * 0.9) {
         if (Math.abs(z) < gap + 2.2) continue;
         if (Math.abs(((z + L / 2 - 3) % 6) - 0) < 0.45) continue;
         this.addPerson({
@@ -2730,6 +2666,71 @@ export class IstanbulWorld3D {
           rand,
         });
       }
+    });
+
+    // Masonry bridge abutments and sloped road ramps connecting Galata Bridge cleanly into both coastal boulevards
+    const stoneAbutMat = new THREE.MeshStandardMaterial({ color: 0xcbc0aa, map: this.textures.stone, roughness: 0.84 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.65 });
+    const rampLen = 7.4;
+    const rampY0 = deckY;
+    const rampY1 = 1.48;
+    const rampDrop = rampY0 - rampY1;
+    const rampPitch = Math.atan2(rampDrop, rampLen);
+    const rampHyp = Math.hypot(rampLen, rampDrop);
+    [-1, 1].forEach((endDir) => {
+      const zEdge = endDir * (L / 2);
+      const zMid = zEdge + endDir * (rampLen * 0.5);
+      const yMid = (rampY0 + rampY1) * 0.5;
+
+      // Solid stone abutment pier under bridge landing
+      add(new THREE.BoxGeometry(W + 0.6, 2.9, 2.2), stoneAbutMat, 0, 1.45, zEdge - endDir * 0.5, true);
+
+      // Tapered retaining wall cheeks flanking the ramp
+      [-1, 1].forEach((sx) => {
+        const wall = add(new THREE.BoxGeometry(0.42, 1.7, rampLen), stoneAbutMat, sx * (W / 2 + 0.12), 1.4, zMid, true);
+        wall.rotation.x = endDir * rampPitch * 0.42;
+      });
+
+      // Sloped concrete ramp core, asphalt lanes, sidewalks, tram rails, and continuing guardrails
+      const rampGrp = new THREE.Group();
+      rampGrp.position.set(0, yMid, zMid);
+      rampGrp.rotation.x = endDir * rampPitch;
+
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(W, 0.55, rampHyp + 0.2), stoneAbutMat);
+      slab.position.y = -0.28;
+      slab.receiveShadow = true;
+      const road = new THREE.Mesh(new THREE.BoxGeometry(W - 3.4, 0.08, rampHyp + 0.3), asphalt);
+      road.position.y = 0.03;
+      road.receiveShadow = true;
+      rampGrp.add(slab, road);
+
+      [-1, 1].forEach((sx) => {
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.18, rampHyp + 0.25), walkMat);
+        sw.position.set(sx * (W / 2 - 0.82), 0.09, 0);
+        sw.receiveShadow = true;
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, rampHyp), railMat);
+        topRail.position.set(sx * (W / 2 - 0.06), 0.98, 0);
+        rampGrp.add(sw, topRail);
+        for (let k = -2; k <= 2; k += 1) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.9, 0.07), steelMat);
+          post.position.set(sx * (W / 2 - 0.06), 0.52, k * 1.45);
+          rampGrp.add(post);
+        }
+      });
+
+      // Continuing T1 tram rails and white lane dashes down the ramp
+      [-1.25, -0.55, 0.55, 1.25].forEach((rx) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, rampHyp + 0.2), railMat);
+        rail.position.set(rx, 0.09, 0);
+        rampGrp.add(rail);
+      });
+      [-2.1, 0.3, 2.6].forEach((dz) => {
+        const dash = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 1.1), stripeMat);
+        dash.position.set(0, 0.09, dz);
+        rampGrp.add(dash);
+      });
+
+      bridge.add(rampGrp);
     });
 
     // A modern T1 tram crossing
@@ -2811,6 +2812,290 @@ export class IstanbulWorld3D {
     });
   }
 
+  /* ---------- Connected Coastal Boulevards, Stone Promenades, Grass Parks & Street Trees ---------- */
+  buildWaterfrontRoadsAndParks() {
+    const grp = new THREE.Group();
+    const asphaltMat = new THREE.MeshStandardMaterial({ color: 0x52565e, roughness: 0.88 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.65 });
+    const paveMat = new THREE.MeshStandardMaterial({ color: 0xd9d0be, map: this.textures.stone, roughness: 0.82 });
+    const curbMat = new THREE.MeshStandardMaterial({ color: 0xc2b7a1, roughness: 0.78 });
+    const railMat = new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: 0.8, roughness: 0.3 });
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x2a3448, metalness: 0.55, roughness: 0.42 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8a5a36, roughness: 0.82 });
+    const grassMat = new THREE.MeshStandardMaterial({ color: 0x568740, roughness: 0.92 });
+    const grassBrightMat = new THREE.MeshStandardMaterial({ color: 0x67994c, roughness: 0.9 });
+    const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4c33, roughness: 0.9 });
+    const foliageMats = [
+      new THREE.MeshStandardMaterial({ color: 0x4e7c3c, roughness: 0.88, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x5d8d46, roughness: 0.88, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x3b6336, roughness: 0.9, flatShading: true }),
+    ];
+    const cypressMat = new THREE.MeshStandardMaterial({ color: 0x2d5135, roughness: 0.9, flatShading: true });
+    const flowerMats = [
+      new THREE.MeshStandardMaterial({ color: GDG.red, roughness: 0.75 }),
+      new THREE.MeshStandardMaterial({ color: GDG.yellow, roughness: 0.75 }),
+      new THREE.MeshStandardMaterial({ color: 0xf27d8b, roughness: 0.75 }),
+    ];
+
+    const addBox = (w, h, d, mat, x, y, z, rotY = 0, cast = false) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      m.rotation.y = rotY;
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      grp.add(m);
+      return m;
+    };
+
+    const addTree = (x, y, z, scale = 1.0, style = "plane", seed = 0) => {
+      const isNorth = z < 0;
+      this.clickTargets.push({
+        x,
+        y: y + 2.2 * scale,
+        z,
+        r: 1.8 * scale,
+        name: style === "cypress" ? "Istanbul Cypress Tree" : "Coastal Plane Tree (Çınar)",
+        sub: isNorth ? "Karaköy Waterfront Park · Nature" : "Eminönü Waterfront Park · Nature",
+        desc: "Green parks, plane trees, and cypress groves cluster together in EmbeddingGemma 2 under the nature and view regions, linking Turkish words like ağaç and park with English park queries.",
+        talkRole: "Click a neighbor below or open the 3D vector galaxy",
+        docId: isNorth ? "yildiz-parki" : "gulhane-parki",
+        stopId: 3,
+      });
+      if (style === "cypress") {
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.62 * scale, 3.2 * scale, 7), cypressMat);
+        c1.position.set(x, y + 1.8 * scale, z);
+        c1.castShadow = true;
+        const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.46 * scale, 2.4 * scale, 7), cypressMat);
+        c2.position.set(x, y + 3.2 * scale, z);
+        c2.castShadow = true;
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.11 * scale, 0.16 * scale, 0.9 * scale, 6), trunkMat);
+        tr.position.set(x, y + 0.45 * scale, z);
+        grp.add(tr, c1, c2);
+        return;
+      }
+      const trH = 1.55 * scale;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * scale, 0.19 * scale, trH, 6), trunkMat);
+      tr.position.set(x, y + trH * 0.5, z);
+      tr.castShadow = true;
+      grp.add(tr);
+      const fMat = foliageMats[seed % foliageMats.length];
+      [
+        [0, trH + 0.85 * scale, 0, 1.05 * scale],
+        [0.62 * scale, trH + 0.55 * scale, 0.25 * scale, 0.74 * scale],
+        [-0.58 * scale, trH + 0.58 * scale, -0.28 * scale, 0.72 * scale],
+        [0.12 * scale, trH + 1.35 * scale, -0.18 * scale, 0.66 * scale],
+      ].forEach(([dx, dy, dz, r]) => {
+        const lobe = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), fMat);
+        lobe.position.set(x + dx, y + dy, z + dz);
+        lobe.rotation.set(seed * 0.5, seed * 0.9, 0);
+        lobe.castShadow = true;
+        lobe.receiveShadow = true;
+        grp.add(lobe);
+      });
+    };
+
+    const addBush = (x, y, z, r = 0.52, seed = 0) => {
+      const m = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), foliageMats[(seed + 1) % foliageMats.length]);
+      m.scale.set(1.25, 0.78, 1.15);
+      m.position.set(x, y + r * 0.52, z);
+      m.rotation.y = seed * 1.1;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      grp.add(m);
+    };
+
+    const addBench = (x, y, z, rotY = 0) => {
+      const b = new THREE.Group();
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.08, 0.46), woodMat);
+      seat.position.y = 0.44;
+      const back = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.36, 0.07), woodMat);
+      back.position.set(0, 0.72, -0.2);
+      back.rotation.x = -0.18;
+      [-0.68, 0.68].forEach((lx) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.42), ironMat);
+        leg.position.set(lx, 0.22, 0);
+        b.add(leg);
+      });
+      b.add(seat, back);
+      b.position.set(x, y, z);
+      b.rotation.y = rotY;
+      grp.add(b);
+    };
+
+    const addCrosswalk = (cx, y, cz, width, alongZ = true) => {
+      const count = 6;
+      const step = width / count;
+      for (let i = 0; i < count; i += 1) {
+        const off = -width * 0.5 + step * (i + 0.5);
+        if (alongZ) addBox(step * 0.52, 0.03, 1.6, stripeMat, cx + off, y, cz);
+        else addBox(1.6, 0.03, step * 0.52, stripeMat, cx, y, cz + off);
+      }
+    };
+
+    // Shore helpers so every road, promenade, grass park, bench, and tree hugs the real Golden Horn coastline
+    const shoreZ = (x, side) => ghCenterZ(x) + side * ghHalfWidth(x);
+    const placeShoreBox = (x0, x1, off0, off1, side, h, yCenter, mat, cast = false) => {
+      const zA = shoreZ(x0, side) + side * ((off0 + off1) * 0.5);
+      const zB = shoreZ(x1, side) + side * ((off0 + off1) * 0.5);
+      const len = Math.hypot(x1 - x0, zB - zA);
+      const rotY = -Math.atan2(zB - zA, x1 - x0);
+      const depth = Math.abs(off1 - off0);
+      return addBox(len, h, depth, mat, (x0 + x1) * 0.5, yCenter, (zA + zB) * 0.5, rotY, cast);
+    };
+
+    const addShoreGrassBed = (x0, x1, off0, off1, side, y, withFlowers = true) => {
+      const zA = shoreZ(x0, side) + side * ((off0 + off1) * 0.5);
+      const zB = shoreZ(x1, side) + side * ((off0 + off1) * 0.5);
+      const len = Math.hypot(x1 - x0, zB - zA);
+      const rotY = -Math.atan2(zB - zA, x1 - x0);
+      const depth = Math.abs(off1 - off0);
+      const cx = (x0 + x1) * 0.5;
+      const cz = (zA + zB) * 0.5;
+      addBox(len + 0.36, 0.24, depth + 0.36, curbMat, cx, y + 0.06, cz, rotY);
+      addBox(len, 0.26, depth, grassMat, cx, y + 0.09, cz, rotY);
+      this.clickTargets.push({
+        x: cx,
+        y: y + 0.5,
+        z: cz,
+        r: Math.min(4.8, len * 0.28),
+        name: side < 0 ? "Karaköy Waterfront Grass Park" : "Eminönü Waterfront Garden",
+        sub: "Urban Greenery · Nature Embedding",
+        desc: "Waterfront parks and tulip beds sit in the nature cluster of the 147-doc Istanbul index, bridging park, koru, and seaside strolls across Turkish and English.",
+        talkRole: "Real 256d EmbeddingGemma 2 vector (1,024 B)",
+        docId: side < 0 ? "emirgan" : "gulhane-parki",
+        stopId: 3,
+      });
+      if (len > 4 && depth > 2.0) {
+        addBox(len - 1.1, 0.04, depth - 0.85, grassBrightMat, cx, y + 0.23, cz, rotY);
+      }
+      if (withFlowers) {
+        const steps = Math.max(2, Math.floor(len / 4.2));
+        for (let i = 0; i < steps; i += 1) {
+          const t = steps === 1 ? 0.5 : i / (steps - 1);
+          const fx = x0 + 1.5 + t * Math.max(0.5, x1 - x0 - 3.0);
+          const fz = shoreZ(fx, side) + side * ((off0 + off1) * 0.5);
+          for (let k = 0; k < 3; k += 1) {
+            const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.14, 0), flowerMats[(i + k) % flowerMats.length]);
+            fl.position.set(fx + (k - 1) * 0.26, y + 0.28, fz + (k % 2 === 0 ? 0.3 : -0.26));
+            grp.add(fl);
+          }
+        }
+      }
+    };
+
+    // Helper for shore waterfront promenade + coastal asphalt boulevard + bollards + crosswalks
+    const buildShoreSegment = (side) => {
+      // side = -1 for Karaköy (North shore), +1 for Eminönü (South shore)
+      const isNorth = side < 0;
+      const baseY = 1.44;
+      const roadOff0 = isNorth ? 9.0 : 8.6;
+      const roadOff1 = isNorth ? 14.4 : 14.0;
+      const roadOffMid = (roadOff0 + roadOff1) * 0.5;
+
+      // Split into West (-74..-40) and East (-40..-10) segments so both hug the exact coastline angle
+      [
+        [-74, -40],
+        [-40, -10],
+      ].forEach(([x0, x1]) => {
+        // 1. Stone waterfront pedestrian promenade
+        placeShoreBox(x0, x1, 0.5, isNorth ? 4.8 : 7.4, side, 0.22, baseY - 0.1, paveMat);
+        // Granite coping curb right along the water quay edge
+        placeShoreBox(x0, x1, 0.2, 0.7, side, 0.28, baseY - 0.04, curbMat);
+
+        // Iron waterfront bollards along the promenade edge
+        for (let bx = x0 + 2; bx <= x1 - 2; bx += 4.2) {
+          if (Math.abs(bx - SITE.bridgeX) < 5.6) continue;
+          const bz = shoreZ(bx, side) + side * 0.65;
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.72, 6), ironMat);
+          post.position.set(bx, baseY + 0.36, bz);
+          grp.add(post);
+        }
+
+        // 2. Connected Coastal Asphalt Boulevard + raised sidewalks + T1 tram tracks + lane dashes
+        placeShoreBox(x0, x1, roadOff0, roadOff1, side, 0.16, baseY - 0.02, asphaltMat);
+        placeShoreBox(x0, x1, roadOff0 - 1.45, roadOff0, side, 0.22, baseY + 0.02, paveMat);
+        placeShoreBox(x0, x1, roadOff1, roadOff1 + 1.45, side, 0.22, baseY + 0.02, paveMat);
+        placeShoreBox(x0, x1, roadOffMid - 0.78, roadOffMid - 0.7, side, 0.04, baseY + 0.07, railMat);
+        placeShoreBox(x0, x1, roadOffMid + 0.7, roadOffMid + 0.78, side, 0.04, baseY + 0.07, railMat);
+        // Low stone retaining edge along the inland sidewalk so hillside meets the road cleanly
+        placeShoreBox(x0, x1, roadOff1 + 1.45, roadOff1 + 1.85, side, 0.68, baseY + 0.26, curbMat);
+
+        const zA = shoreZ(x0, side) + side * roadOffMid;
+        const zB = shoreZ(x1, side) + side * roadOffMid;
+        const rotY = -Math.atan2(zB - zA, x1 - x0);
+        for (let dx = x0 + 2; dx <= x1 - 2; dx += 3.8) {
+          if (Math.abs(dx - SITE.bridgeX) < 6.4) continue;
+          const dz = shoreZ(dx, side) + side * roadOffMid;
+          addBox(1.85, 0.03, 0.14, stripeMat, dx, baseY + 0.07, dz, rotY);
+        }
+      });
+
+      // 3. Paved Galata Bridge T-Intersection Apron + Zebra Crosswalks on all three sides
+      const jZ = shoreZ(SITE.bridgeX, side) + side * roadOffMid;
+      addBox(12.2, 0.18, 7.6, asphaltMat, SITE.bridgeX, baseY - 0.01, jZ);
+      addCrosswalk(SITE.bridgeX, baseY + 0.08, jZ - side * 3.1, 5.0, true);
+      addCrosswalk(SITE.bridgeX - 6.5, baseY + 0.08, jZ, 4.4, false);
+      addCrosswalk(SITE.bridgeX + 6.5, baseY + 0.08, jZ, 4.4, false);
+    };
+
+    buildShoreSegment(-1); // Karaköy North Shore
+    buildShoreSegment(1); // Eminönü South Shore
+
+    // 5. Lush Karaköy Waterfront Grass Parks, Trees, Bushes & Benches (East & West of Galata Bridge)
+    const parkY = 1.44;
+    // East of Galata Bridge (exact area visible beside Karaköy abutment and pastel hillside houses!)
+    addShoreGrassBed(-34.2, -12.0, 4.9, 7.5, -1, parkY, true);
+    // West of Galata Bridge along Karaköy shore
+    addShoreGrassBed(-70.0, -46.0, 4.9, 7.5, -1, parkY, true);
+
+    const kTree = (x, off, scale, style, seed) => addTree(x, parkY + 0.2, shoreZ(x, -1) - off, scale, style, seed);
+    const kBush = (x, off, r, seed) => addBush(x, parkY + 0.22, shoreZ(x, -1) - off, r, seed);
+    const kBench = (x, off) => addBench(x, parkY, shoreZ(x, -1) - off, 0);
+
+    // Karaköy East park trees, bushes & Golden Horn benches (right between bridge abutment and pastel houses!)
+    kTree(-32.2, 6.2, 1.05, "plane", 1);
+    kTree(-26.0, 6.1, 1.15, "plane", 2);
+    kTree(-20.2, 6.2, 0.98, "cypress", 3);
+    kTree(-15.0, 6.1, 1.1, "plane", 4);
+    kTree(-30.0, 15.8, 0.92, "cypress", 5);
+    kTree(-22.0, 15.8, 0.98, "plane", 6);
+    [-33.6, -29.0, -23.0, -17.6].forEach((bx, i) => kBush(bx, 6.2, 0.56, i));
+    [-30.2, -23.4, -16.8].forEach((bx) => kBench(bx, 4.3));
+
+    // Karaköy West park trees & bushes
+    kTree(-49.2, 6.2, 1.15, "plane", 7);
+    kTree(-56.5, 6.2, 1.0, "cypress", 8);
+    kTree(-63.5, 6.1, 1.18, "plane", 9);
+    [-52.8, -60.0, -67.0].forEach((bx, i) => kBush(bx, 6.2, 0.58, i + 3));
+    [-53.0, -61.5].forEach((bx) => kBench(bx, 4.3));
+
+    // 6. Lush Eminönü Waterfront Grass Beds, Plane Trees, Cypresses & Benches
+    const eTree = (x, off, scale, style, seed) => addTree(x, parkY + 0.2, shoreZ(x, 1) + off, scale, style, seed);
+    const eBush = (x, off, r, seed) => addBush(x, parkY + 0.22, shoreZ(x, 1) + off, r, seed);
+    const eBench = (x, off) => addBench(x, parkY, shoreZ(x, 1) + off, Math.PI);
+
+    // West of Galata Bridge toward Yeni Cami & Spice Bazaar
+    addShoreGrassBed(-70.0, -46.2, 4.4, 7.1, 1, parkY, true);
+    eTree(-48.6, 5.7, 1.1, "plane", 10);
+    eTree(-55.2, 5.6, 0.98, "cypress", 11);
+    eTree(-62.4, 5.8, 1.18, "plane", 12);
+    eTree(-67.8, 5.7, 1.0, "cypress", 13);
+    [-51.8, -58.8, -65.2].forEach((bx, i) => eBush(bx, 5.7, 0.58, i + 6));
+    [-52.0, -60.5].forEach((bx) => eBench(bx, 3.8));
+
+    // East of Galata Bridge (keeps Simit Cart at [-30, 34.5] and Balık Ekmek photo fully open!)
+    addShoreGrassBed(-24.2, -12.6, 4.6, 7.1, 1, parkY, true);
+    eTree(-15.2, 5.8, 1.05, "plane", 14);
+    eTree(-22.2, 5.8, 0.9, "cypress", 15);
+    eTree(-32.2, 16.0, 1.12, "plane", 16);
+    eTree(-24.0, 16.0, 1.05, "plane", 17);
+    eTree(-17.0, 16.0, 0.95, "cypress", 18);
+    [-18.8, -28.0].forEach((bx, i) => eBush(bx, i === 0 ? 5.8 : 16.0, 0.54, i + 9));
+    [-22.6, -16.8].forEach((bx) => eBench(bx, 4.0));
+
+    this.scene.add(grp);
+  }
+
   // Merge a group's static meshes by material (in the group's own frame) so a moving prop costs a few draws.
   compactGroup(group, keep = []) {
     const keepSet = new Set(keep);
@@ -2826,7 +3111,7 @@ export class IstanbulWorld3D {
       for (let p = o.parent; p && p !== group; p = p.parent) if (keepSet.has(p)) return;
       const key = `${o.material.uuid}|${o.castShadow ? 1 : 0}`;
       if (!buckets.has(key)) buckets.set(key, { mat: o.material, cast: o.castShadow, parts: [] });
-      const g = o.geometry.clone();
+      const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
       if (!g.attributes.normal) g.computeVertexNormals();
       g.applyMatrix4(o.matrixWorld);
       buckets.get(key).parts.push(g);
@@ -2834,7 +3119,20 @@ export class IstanbulWorld3D {
     });
     remove.forEach((o) => o.parent.remove(o));
     buckets.forEach(({ mat, cast, parts }) => {
-      const geo = mergeGeometries(parts, !!mat.vertexColors);
+      const withColor = !!mat.vertexColors;
+      const geo = mergeGeometries(
+        parts.map((g) => ({ geo: g, tint: 1 })),
+        withColor,
+      );
+      if (withColor) {
+        let off = 0;
+        parts.forEach((g) => {
+          if (g.attributes.color && g.attributes.color.itemSize === 3) {
+            geo.attributes.color.array.set(g.attributes.color.array, off * 3);
+          }
+          off += g.attributes.position.count;
+        });
+      }
       const mesh = new THREE.Mesh(geo, mat);
       mesh.castShadow = cast && !this.isMobile;
       mesh.receiveShadow = true;
@@ -4016,27 +4314,18 @@ export class IstanbulWorld3D {
       transparent: true,
       opacity: 0.92,
     });
-    // All cloud puffs share one instanced draw; each cloud is four puffs drifting together.
-    const puffGeo = new THREE.SphereGeometry(1, 8, 5);
-    this.cloudPuffs = new THREE.InstancedMesh(puffGeo, cloudMat, 22 * 4);
-    this.cloudPuffs.frustumCulled = false;
-    this.cloudPuffs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     for (let i = 0; i < 22; i += 1) {
-      const puffs = [];
+      const c = new THREE.Group();
       for (let j = 0; j < 4; j += 1) {
-        const r = 3.2 + (j === 1 ? 1.4 : 0);
-        puffs.push({ ox: (j - 1.5) * 2.8, oy: j === 1 ? 0.8 : 0, oz: (j % 2) * 0.9, sx: 1.3 * r, sy: 0.6 * r, sz: r });
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(3.2 + (j === 1 ? 1.4 : 0), 12, 10), cloudMat);
+        puff.position.set((j - 1.5) * 2.8, j === 1 ? 0.8 : 0, (j % 2) * 0.9);
+        puff.scale.set(1.3, 0.6, 1.0);
+        c.add(puff);
       }
-      this.clouds.push({
-        x: -240 + rand() * 480,
-        y: 62 + rand() * 22,
-        z: -380 + rand() * 520,
-        speed: 0.014 + (i % 3) * 0.004,
-        puffs,
-      });
+      c.position.set(-240 + rand() * 480, 62 + rand() * 22, -380 + rand() * 520);
+      this.scene.add(c);
+      this.clouds.push(c);
     }
-    this.scene.add(this.cloudPuffs);
-    this.updateClouds();
 
     // Seagulls: white body with an orange beak, gray wings with black tips. Three instanced draws for the flock.
     const gullBody = mergeGeometries(
@@ -4110,19 +4399,6 @@ export class IstanbulWorld3D {
     this.gullMeshes = { body: mk(gullBody, gullMat), wingL: mk(wingGeo(1), wingMat), wingR: mk(wingGeo(-1), wingMat) };
   }
 
-  updateClouds() {
-    const m = this._cM || (this._cM = new THREE.Matrix4());
-    let k = 0;
-    this.clouds.forEach((c) => {
-      c.puffs.forEach((p) => {
-        m.makeScale(p.sx, p.sy, p.sz).setPosition(c.x + p.ox, c.y + p.oy, c.z + p.oz);
-        this.cloudPuffs.setMatrixAt(k, m);
-        k += 1;
-      });
-    });
-    this.cloudPuffs.instanceMatrix.needsUpdate = true;
-  }
-
   updateGulls(t) {
     const { body, wingL, wingR } = this.gullMeshes;
     const root = this._gRoot || (this._gRoot = new THREE.Matrix4());
@@ -4179,6 +4455,11 @@ export class IstanbulWorld3D {
       hair: new THREE.Color(o.hair ?? pick(HAIR_TONES)),
       hat: o.hat ? new THREE.Color(o.hatColor ?? pick(HAT_TONES)) : null,
       long: o.long ?? r() < 0.35,
+      role: o.role || null,
+      docId: o.docId || null,
+      _wx: o.x ?? 0,
+      _wy: o.y ?? 0,
+      _wz: o.z ?? 0,
     });
   }
 
@@ -4194,7 +4475,7 @@ export class IstanbulWorld3D {
     const sz = cz - 0.62 * 1.45;
     add({
       x: sx,
-      y: terrainHeight(sx, sz),
+      y: Math.max(terrainHeight(sx, sz), 1.46),
       z: sz,
       yaw: toward(sx, sz, -8, 14),
       scale: 1.25,
@@ -4204,31 +4485,65 @@ export class IstanbulWorld3D {
       hat: true,
       hatColor: 0xb5322a,
       long: false,
+      role: "Eminönü Simit Seller",
+      docId: "simit",
     });
-    const quay = (x, z) => terrainHeight(x, z);
-    const [kx, kz] = [sx - 0.9, sz - 1.0];
-    add({ x: kx, y: quay(kx, kz), z: kz, yaw: toward(kx, kz, sx, sz), scale: 1.12, pose: "stand", long: true });
-
-    // Pedestrians on the Galata Bridge sidewalks, between the fishermen and the tram tracks
-    const deck = 3.16;
-    [
-      [3.15, -30, -7.5, 0.8],
-      [3.15, 33, 11, 0.7],
-      [-3.15, -8, -30, 0.75],
-      [-3.15, 12, 33, 0.85],
-    ].forEach(([ox, z0, z1, speed]) => {
-      const x = SITE.bridgeX + ox;
-      add({ path: { ax: x, az: z0, bx: x, bz: z1, speed }, ground: () => deck, scale: 0.92, pose: "walk" });
+    const quay = (x, z) => Math.max(terrainHeight(x, z), 1.46);
+    add({
+      path: { ax: -37, az: 37.4, bx: -15, bz: 38.2, speed: 0.9 },
+      ground: quay,
+      scale: 1.15,
+      pose: "walk",
+      role: "Eminönü Waterfront Stroller",
+      docId: "balik-ekmek",
+    });
+    add({
+      path: { ax: -14, az: 39.4, bx: -36, bz: 38.8, speed: 0.75 },
+      ground: quay,
+      scale: 1.12,
+      pose: "walk",
+      long: true,
+      role: "Eminönü Waterfront Stroller",
+      docId: "balik-ekmek",
+    });
+    add({
+      x: -20.6,
+      y: quay(-20.6, 35.4),
+      z: 35.4,
+      yaw: toward(-20.6, 35.4, -19.6, 36.2),
+      scale: 1.12,
+      pose: "talk",
+      role: "Eminönü Locals Chatting",
+      docId: "yeni-cami",
+    });
+    add({
+      x: -19.6,
+      y: quay(-19.6, 36.2),
+      z: 36.2,
+      yaw: toward(-19.6, 36.2, -20.6, 35.4) + 0.4,
+      scale: 1.08,
+      long: true,
+      role: "Eminönü Locals Chatting",
+      docId: "yeni-cami",
     });
 
     // Karaköy quay
     const kq = (x) => ghCenterZ(x) - ghHalfWidth(x) - 2.4;
-    add({ path: { ax: -34, az: kq(-34), bx: -10, bz: kq(-10), speed: 0.8 }, ground: quay, scale: 1.1, pose: "walk" });
+    add({
+      path: { ax: -34, az: kq(-34), bx: -10, bz: kq(-10), speed: 0.8 },
+      ground: quay,
+      scale: 1.1,
+      pose: "walk",
+      role: "Karaköy Promenade Walker",
+      docId: "karakoy",
+    });
     add({
       path: { ax: -8, az: kq(-8) - 1.1, bx: -30, bz: kq(-30) - 1.1, speed: 0.65 },
       ground: quay,
       scale: 1.1,
       pose: "walk",
+      role: "Karaköy Promenade Walker",
+      docId: "karakoy",
     });
 
     // Balat street: walkers in the lane between the tram and the photo boards, a pair chatting by the houses
@@ -4261,8 +4576,14 @@ export class IstanbulWorld3D {
       hat: true,
       phase: 1.3,
     });
-    add({ x: S.x - 4.3, y: st(0, -96.2), z: -96.2, yaw: toward(S.x - 4.3, -96.2, S.x - 3.3, -97.2), pose: "talk" });
-    add({ x: S.x - 3.3, y: st(0, -97.2), z: -97.2, yaw: toward(S.x - 3.3, -97.2, S.x - 4.3, -96.2) - 0.5, long: true });
+    add({ x: S.x - 4.1, y: st(0, -101.5), z: -101.5, yaw: toward(S.x - 4.1, -101.5, S.x - 3.2, -102.6), pose: "talk" });
+    add({
+      x: S.x - 3.2,
+      y: st(0, -102.6),
+      z: -102.6,
+      yaw: toward(S.x - 3.2, -102.6, S.x - 4.1, -101.5) - 0.5,
+      long: true,
+    });
 
     // Levent: DevFest attendees on the pavilion deck (local coordinates of the rotated pavilion)
     const [px, pz] = SITE.pavilion;
@@ -4274,23 +4595,36 @@ export class IstanbulWorld3D {
     const fest = (lx, lz, pose, look, k, extra = {}) => {
       const [x, z] = L(lx, lz);
       const [tx, tz] = look ? L(...look) : [cam[0], cam[2]];
-      add({ x, y: deckY, z, yaw: toward(x, z, tx, tz), pose, shirt: gdg[k % 4], scale: 1.2, ...extra });
+      add({
+        x,
+        y: deckY,
+        z,
+        yaw: toward(x, z, tx, tz),
+        pose,
+        shirt: gdg[k % 4],
+        scale: 1.05,
+        role: "DevFest İstanbul 2026 Attendee",
+        docId: "devfest-venue",
+        ...extra,
+      });
     };
-    fest(2.2, -3.0, "talk", [3.4, -4.0], 0);
-    fest(3.4, -4.0, "stand", [2.2, -3.0], 1, { long: true });
-    fest(4.2, -2.5, "talk", null, 2);
-    fest(-1.6, -4.4, "look", [0, 0], 3);
-    fest(0.9, -5.2, "look", [0, 0], 1, { long: true });
-    fest(6.6, -4.6, "wave", null, 0);
-    fest(-3.6, -6.2, "stand", null, 2, { hat: true });
-    const [wax, waz] = L(-5, -7.6);
-    const [wbx, wbz] = L(7, -7.2);
+    fest(2.6, 6.0, "talk", [3.8, 7.2], 0);
+    fest(3.8, 7.2, "stand", [2.6, 6.0], 1, { long: true });
+    fest(4.6, 5.7, "talk", null, 2);
+    fest(6.4, 3.6, "look", [0, 0], 3);
+    fest(0.8, 4.4, "look", [0, 0], 1, { long: true });
+    fest(7.6, 6.6, "wave", null, 0);
+    fest(-2.4, 5.6, "stand", null, 2, { hat: true });
+    const [wax, waz] = L(-4, 8.8);
+    const [wbx, wbz] = L(5.5, 8.6);
     add({
       path: { ax: wax, az: waz, bx: wbx, bz: wbz, speed: 0.8 },
       ground: () => deckY,
       pose: "walk",
       shirt: GDG.green,
-      scale: 1.2,
+      scale: 1.05,
+      role: "DevFest İstanbul 2026 Attendee",
+      docId: "devfest-venue",
     });
 
     // Ferry passengers on the open bow and stern
@@ -4300,7 +4634,19 @@ export class IstanbulWorld3D {
       [0.1, 2.7, 0, "talk"],
       [0.6, -3.6, 2.6, "stand"],
       [-0.5, -3.4, -2.6, "talk"],
-    ].forEach(([x, z, yaw, pose]) => add({ x, y: 1.43, z, yaw, pose, scale: 0.52, parent: this.ferry }));
+    ].forEach(([x, z, yaw, pose]) =>
+      add({
+        x,
+        y: 1.43,
+        z,
+        yaw,
+        pose,
+        scale: 0.52,
+        parent: this.ferry,
+        role: "Bosphorus Ferry Passenger",
+        docId: "bogaz-turu",
+      }),
+    );
 
     // Nostalgic tram driver in the downhill cab
     add({
@@ -4314,6 +4660,8 @@ export class IstanbulWorld3D {
       hat: true,
       hatColor: 0x2d3e5c,
       shirt: 0x40506a,
+      role: "İstiklal Tram Driver",
+      docId: "nostaljik-tramvay",
     });
   }
 
@@ -4337,7 +4685,7 @@ export class IstanbulWorld3D {
       arm: mk(G.arm, mat({}), N * 2),
       hand: mk(G.hand, mat({}), N * 2),
       torso: mk(G.torso, mat({ vertexColors: true }), N, true),
-      head: mk(G.head, mat({ roughness: 0.6 }), N),
+      head: mk(G.head, mat({ roughness: 0.6 }), N, true),
       face: mk(G.face, mat({ vertexColors: true, roughness: 0.5 }), N),
       hairShort: mk(G.hairShort, mat({ roughness: 0.85 }), N),
       hairLong: mk(G.hairLong, mat({ roughness: 0.85, side: THREE.DoubleSide }), N),
@@ -4378,7 +4726,6 @@ export class IstanbulWorld3D {
       });
     const { root, local, part, head, tmp, q, e, v, s, one, tip, up } = c;
     const cam = this.camera.position;
-    const camDir = this.camera.getWorldDirection(c.dir || (c.dir = new THREE.Vector3()));
     const counts = {};
     Object.keys(M).forEach((k) => {
       counts[k] = 0;
@@ -4430,9 +4777,11 @@ export class IstanbulWorld3D {
         fi += 1;
       }
       v.setFromMatrixPosition(root);
+      p._wx = v.x;
+      p._wy = v.y;
+      p._wz = v.z;
       const dist = v.distanceTo(cam);
       if (dist > 140) continue;
-      if (v.sub(cam).dot(camDir) < -3) continue;
       if (p.pose === "fish") put("rod", part);
 
       let legL = 0;
@@ -4528,64 +4877,36 @@ export class IstanbulWorld3D {
       const z = pz + Math.sin(a) * 14.5;
       spots.push([x, terrainHeight(x, z), z]);
     }
-    // Pole and lantern in one draw: vertex colors give the hues, an emissive mask lights only the lantern.
-    const dark = [0.14, 0.16, 0.22];
-    const lit = (g) => {
-      const uv = g.attributes.uv;
-      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, 0.75, 0.5);
-      return g;
-    };
-    const unlit = (g) => {
-      const uv = g.attributes.uv;
-      for (let i = 0; i < uv.count; i += 1) uv.setXY(i, 0.25, 0.5);
-      return g;
-    };
-    const lampGeo = mergeGeometries(
-      [
-        { geo: unlit(new THREE.CylinderGeometry(0.16, 0.2, 0.36, 8).translate(0, 0.18, 0)), tint: dark },
-        { geo: unlit(new THREE.CylinderGeometry(0.055, 0.075, 3.0, 6).translate(0, 1.8, 0)), tint: dark },
-        { geo: unlit(new THREE.CylinderGeometry(0.1, 0.07, 0.12, 6).translate(0, 3.3, 0)), tint: dark },
-        { geo: lit(new THREE.CylinderGeometry(0.19, 0.13, 0.5, 6).translate(0, 3.6, 0)), tint: [1, 0.94, 0.76] },
-        { geo: unlit(new THREE.ConeGeometry(0.24, 0.22, 4).rotateY(Math.PI / 4).translate(0, 3.92, 0)), tint: dark },
-        { geo: unlit(new THREE.CylinderGeometry(0.02, 0.02, 0.18, 4).translate(0, 4.1, 0)), tint: dark },
-      ],
-      true,
-    );
-    const mask = createCanvasTexture(
-      2,
-      1,
-      (ctx) => {
-        ctx.fillStyle = "#000";
-        ctx.fillRect(0, 0, 1, 1);
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(1, 0, 1, 1);
-      },
-      1,
-      1,
-    );
-    mask.magFilter = THREE.NearestFilter;
-    mask.minFilter = THREE.NearestFilter;
-    mask.generateMipmaps = false;
-    const lampMat = new THREE.MeshStandardMaterial({
-      vertexColors: true,
+    const poleGeo = mergeGeometries([
+      new THREE.CylinderGeometry(0.16, 0.2, 0.36, 8).translate(0, 0.18, 0),
+      new THREE.CylinderGeometry(0.055, 0.075, 3.0, 6).translate(0, 1.8, 0),
+      new THREE.CylinderGeometry(0.1, 0.07, 0.12, 6).translate(0, 3.3, 0),
+      new THREE.ConeGeometry(0.24, 0.22, 4).rotateY(Math.PI / 4).translate(0, 3.92, 0),
+      new THREE.CylinderGeometry(0.02, 0.02, 0.18, 4).translate(0, 4.1, 0),
+    ]);
+    const lanternGeo = new THREE.CylinderGeometry(0.19, 0.13, 0.5, 6).translate(0, 3.6, 0);
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x23293a, metalness: 0.5, roughness: 0.45 });
+    const lanternMat = new THREE.MeshStandardMaterial({
+      color: 0xfff0c2,
       emissive: 0xffc04d,
-      emissiveMap: mask,
       emissiveIntensity: 0.25,
-      metalness: 0.3,
-      roughness: 0.45,
+      roughness: 0.2,
     });
-    this.litMaterials.push(lampMat);
-    const lamps = new THREE.InstancedMesh(lampGeo, lampMat, spots.length);
-    lamps.name = "lamp";
+    this.litMaterials.push(lanternMat);
+    const poles = new THREE.InstancedMesh(poleGeo, poleMat, spots.length);
+    const lanterns = new THREE.InstancedMesh(lanternGeo, lanternMat, spots.length);
     const m4 = new THREE.Matrix4();
     spots.forEach(([x, y, z], i) => {
       m4.makeTranslation(x, y - 0.05, z);
-      lamps.setMatrixAt(i, m4);
+      poles.setMatrixAt(i, m4);
+      lanterns.setMatrixAt(i, m4);
     });
-    lamps.computeBoundingSphere();
-    lamps.receiveShadow = true;
-    lamps.castShadow = !this.isMobile;
-    this.scene.add(lamps);
+    [poles, lanterns].forEach((m) => {
+      m.computeBoundingSphere();
+      m.receiveShadow = true;
+      this.scene.add(m);
+    });
+    poles.castShadow = !this.isMobile;
   }
 
   /* ---------- Small boats on the Golden Horn and the balık ekmek boats at Eminönü ---------- */
@@ -4674,7 +4995,7 @@ export class IstanbulWorld3D {
     this.boatCabins.instanceMatrix.needsUpdate = true;
   }
 
-  /* ---------- Real 253-Node Galaxy ---------- */
+  /* ---------- Real 254-Node Galaxy ---------- */
   loadGalaxyData(data) {
     this.galaxyNodes.forEach((n) => this.galaxyGroup.remove(n.mesh));
     this.galaxyPhotos.forEach((p) => this.galaxyGroup.remove(p.mesh));
@@ -4919,7 +5240,8 @@ export class IstanbulWorld3D {
     if (!this.showAnnotations || !this.annotationEls.size) return;
     const { w, h, narrow, card } = layout;
     const body = document.body;
-    const offStage = body.classList.contains("on-cover") || body.classList.contains("on-end");
+    const offStage =
+      body.classList.contains("on-cover") || body.classList.contains("on-about") || body.classList.contains("on-end");
     const margin = 10;
     let minX = margin;
     let maxY = h - (narrow ? 84 : 104);
@@ -5047,6 +5369,244 @@ export class IstanbulWorld3D {
         const d = hits[0].object.userData.matryoshkaDim;
         this.setMatryoshkaDim(d);
         if (this.callbacks.onSelectDim) this.callbacks.onSelectDim(d);
+        return;
+      }
+    }
+
+    // Check clickable people, iconic Istanbul objects, coastal parks, and instanced trees
+    this.inspectWorldClick();
+  }
+
+  registerStaticClickTargets() {
+    const cartY = Math.max(terrainHeight(...SITE.cart), 1.46);
+    this.clickTargets.push(
+      {
+        x: SITE.cart[0],
+        y: cartY + 1.6,
+        z: SITE.cart[1],
+        r: 2.3,
+        name: "Eminönü Simit Cart",
+        sub: "Street Food · Multimodal Vision & Text",
+        desc: "COCO labels simit as 'donut', yet EmbeddingGemma 2 embeds the real street photo right next to Simit and Turkish breakfast in the shared 768d space.",
+        talkRole: "Slide 07 · Vision + Text cross-modal match",
+        docId: "simit",
+        stopId: 6,
+      },
+      {
+        x: SITE.cart[0] + 2.4,
+        y: cartY + 0.7,
+        z: SITE.cart[1] - 1.6,
+        r: 1.5,
+        name: "Istanbul Street Cat",
+        sub: "COCO cat (0.999) · İstanbul'un kedileri",
+        desc: "On unseen photo kediler.jpg, the COCO detector finds cat (0.999) and EmbeddingGemma 2 retrieves İstanbul'un kedileri right at rank 1.",
+        talkRole: "Slide 07 · Region detection + embedding",
+        docId: "kediler",
+        stopId: 6,
+      },
+      {
+        x: SITE.yeniCami[0],
+        y: terrainHeight(...SITE.yeniCami) + 7.5,
+        z: SITE.yeniCami[1],
+        r: 11.0,
+        name: "Yeni Cami (New Mosque)",
+        sub: "Eminönü · Historic Peninsula",
+        desc: "Ottoman waterfront mosque overlooking Eminönü Square. Shares top cosine neighborhood with Galata Bridge (0.803) and Süleymaniye (0.767).",
+        talkRole: "Slide 01 · Historic Peninsula anchor",
+        docId: "yeni-cami",
+        stopId: 0,
+      },
+      {
+        x: SITE.suleymaniye[0],
+        y: terrainHeight(...SITE.suleymaniye) + 9.0,
+        z: SITE.suleymaniye[1],
+        r: 13.0,
+        name: "Süleymaniye Mosque",
+        sub: "Fatih · Vector Algebra Target",
+        desc: "Mimar Sinan's hilltop masterpiece. Adding 'cami' to a Galata Tower photo vector lands directly on Süleymaniye at rank 1 (cos 0.805).",
+        talkRole: "Slide 08 · Galata + 'cami' lands here",
+        docId: "suleymaniye",
+        stopId: 7,
+      },
+      {
+        x: SITE.galataTower[0],
+        y: GALATA_BASE + 10.5,
+        z: SITE.galataTower[1],
+        r: 7.5,
+        name: "Galata Tower (1348)",
+        sub: "Beyoğlu · View & Remix Base",
+        desc: "Medieval stone tower overlooking the Golden Horn. Scores 0.847 cosine similarity with Kız Kulesi in 768d space.",
+        talkRole: "Slide 03 & 08 · Tower pair & photo remix",
+        docId: "galata-kulesi",
+        stopId: 7,
+      },
+      {
+        x: SITE.maiden[0],
+        y: 6.5,
+        z: SITE.maiden[1],
+        r: 7.5,
+        name: "Kız Kulesi (Maiden's Tower)",
+        sub: "Üsküdar · Bosphorus Islet",
+        desc: "Iconic lighthouse tower on a rocky Bosphorus islet. Pairs tightly with Galata Tower (0.847) despite sitting across the strait.",
+        talkRole: "Slide 03 & 06 · Cosine geometry & ferry crossing",
+        docId: "kiz-kulesi",
+        stopId: 5,
+      },
+      {
+        x: SITE.bridgeX,
+        y: 3.4,
+        z: -37.2,
+        r: 5.5,
+        name: "Karaköy Coastal Boulevard & T1 Tram",
+        sub: "Kemeraltı Cd. · Transport Corridor",
+        desc: "Connects Galata Bridge ramps to Karaköy and T1 tram stops. Multi-word transport queries route directly into Istanbul's transit cluster.",
+        talkRole: "Slide 10 · Zero-shot transport routing",
+        docId: "galata-koprusu",
+        stopId: 9,
+      },
+      {
+        x: SITE.bridgeX,
+        y: 3.4,
+        z: 41.2,
+        r: 5.5,
+        name: "Eminönü Coastal Boulevard & T1 Tram",
+        sub: "Ragıp Gümüşpala Cd. · Transport Hub",
+        desc: "Links Galata Bridge, Eminönü Ferry Piers, and T1 tram line along the Golden Horn waterfront.",
+        talkRole: "Slide 10 · Transit & Istanbulkart cluster",
+        docId: "istanbulkart",
+        stopId: 9,
+      },
+      {
+        obj: () => this.ferry,
+        r: 5.5,
+        yOff: 2.2,
+        name: "Şehir Hatları Bosphorus Ferry",
+        sub: "Audio + Transport Embedding",
+        desc: "Audio clips enter EmbeddingGemma 2 at 16 kHz (25 tokens/sec), placing ferry horns and sea ambiance alongside Bosphorus transport docs.",
+        talkRole: "Slide 06 · Audio embeddings (16 kHz)",
+        docId: "bogaz-turu",
+        stopId: 5,
+      },
+      {
+        obj: () => this.tram,
+        r: 4.5,
+        yOff: 1.6,
+        name: "İstiklal Nostalgic Red Tram",
+        sub: "Beyoğlu · Audio & Photo Retrieval",
+        desc: "Historic red tram on İstiklal Avenue. Its bell clip and photos map tightly to İstiklal (0.792), Taksim (0.789), and Tünel (0.785).",
+        talkRole: "Slide 06 & 07 · Tram bell & street vision",
+        docId: "nostaljik-tramvay",
+        stopId: 6,
+      },
+    );
+  }
+
+  pulseInspectAt(x, y, z, color = GDG.yellow) {
+    if (!this.inspectRing) return;
+    this.inspectRing.position.set(x, Math.max(0.25, y), z);
+    this.inspectRing.material.color.setHex(color);
+    this.inspectRing.visible = true;
+    this.inspectPulse = 1.0;
+  }
+
+  inspectWorldClick() {
+    if (!this.callbacks.onInspectObject) return;
+    const ray = this.raycaster.ray;
+    const camPos = this.camera.position;
+    const tmp = new THREE.Vector3();
+
+    // 1. People (highest priority so clicking any fisherman, simit seller, walker, or DevFest attendee works cleanly)
+    let bestPerson = null;
+    let bestPersonDist = Infinity;
+    for (const p of this.people) {
+      const px = p._wx;
+      const py = p._wy + 0.9 * (p.scale || 1);
+      const pz = p._wz;
+      tmp.set(px, py, pz);
+      const camD = tmp.distanceTo(camPos);
+      if (camD > 120) continue;
+      const hitR = 0.72 * (p.scale || 1) + camD * 0.012;
+      if (ray.distanceSqToPoint(tmp) <= hitR * hitR && camD < bestPersonDist) {
+        bestPerson = p;
+        bestPersonDist = camD;
+      }
+    }
+    if (bestPerson) {
+      const isFisher = bestPerson.pose === "fish";
+      const role = bestPerson.role || (isFisher ? "Galata Bridge Fisherman" : "Istanbul Pedestrian");
+      const docId = bestPerson.docId || (isFisher ? "galata-koprusu" : "istiklal");
+      this.pulseInspectAt(bestPerson._wx, bestPerson._wy + 0.15, bestPerson._wz, GDG.blue);
+      this.callbacks.onInspectObject({
+        name: role,
+        sub: isFisher ? "Galata Bridge · Human Activity" : "Istanbul Street Life · Live Entity",
+        desc: isFisher
+          ? "Anglers line Galata Bridge over the Golden Horn every morning. In EmbeddingGemma 2, Galata Bridge connects tightly to Karaköy (0.868), Galata Tower (0.806), and Yeni Cami (0.803)."
+          : "People bring Istanbul's neighborhoods to life. Clicking any person, prop, or landmark maps straight to its nearest real 256d EmbeddingGemma 2 document vector.",
+        talkRole: "Real 256d EmbeddingGemma 2 neighborhood",
+        docId,
+        stopId: this.stopIndex,
+      });
+      return;
+    }
+
+    // 2. Named Istanbul objects, coastal park trees, grass gardens, ferry, tram, cat, simit cart
+    let bestTarget = null;
+    let bestTargetDist = Infinity;
+    let bestTargetPos = null;
+    for (const item of this.clickTargets) {
+      let tx = item.x;
+      let ty = item.y;
+      let tz = item.z;
+      if (item.obj) {
+        const ref = item.obj();
+        if (!ref) continue;
+        tx = ref.position.x;
+        ty = ref.position.y + (item.yOff || 0);
+        tz = ref.position.z;
+      }
+      tmp.set(tx, ty, tz);
+      const camD = tmp.distanceTo(camPos);
+      if (camD > 150) continue;
+      const hitR = item.r + camD * 0.008;
+      if (ray.distanceSqToPoint(tmp) <= hitR * hitR && camD < bestTargetDist) {
+        bestTarget = item;
+        bestTargetDist = camD;
+        bestTargetPos = [tx, ty, tz];
+      }
+    }
+    if (bestTarget && bestTargetPos) {
+      this.pulseInspectAt(
+        bestTargetPos[0],
+        Math.max(1.5, bestTargetPos[1] - bestTarget.r * 0.4),
+        bestTargetPos[2],
+        GDG.green,
+      );
+      this.callbacks.onInspectObject(bestTarget);
+      return;
+    }
+
+    // 3. Any instanced hillside or park tree across Istanbul (thousands of clickable trees!)
+    if (this.treeInstancedMeshes.length) {
+      const hits = this.raycaster.intersectObjects(this.treeInstancedMeshes, false);
+      if (hits.length && hits[0].distance < 150) {
+        const pt = hits[0].point;
+        const asia = isAsia(pt.x, pt.z);
+        const pen = isPeninsula(pt.x, pt.z);
+        const docId = asia ? "camlica" : pen ? "gulhane-parki" : "yildiz-parki";
+        const areaName = asia
+          ? "Asian Side Grove (Üsküdar / Çamlıca)"
+          : pen
+            ? "Historic Peninsula Trees (Fatih)"
+            : "Beyoğlu & Bosphorus Hillside Tree";
+        this.pulseInspectAt(pt.x, terrainHeight(pt.x, pt.z) + 0.25, pt.z, GDG.green);
+        this.callbacks.onInspectObject({
+          name: areaName,
+          sub: "Istanbul Tree · Nature Vector Cluster",
+          desc: "Every tree and hillside grove maps into the nature and view subspace of EmbeddingGemma 2, connecting Turkish park queries ('yeşil alan', 'koru', 'park') to English searches without translation.",
+          talkRole: "Real 256d EmbeddingGemma 2 vector (1,024 B)",
+          docId,
+          stopId: 3,
+        });
       }
     }
   }
@@ -5186,11 +5746,10 @@ export class IstanbulWorld3D {
     this.updatePeople(t);
     if (this.boats.length) this.updateBoats(t);
 
-    this.clouds.forEach((c) => {
-      c.x += c.speed;
-      if (c.x > 260) c.x = -260;
+    this.clouds.forEach((c, i) => {
+      c.position.x += 0.014 + (i % 3) * 0.004;
+      if (c.position.x > 260) c.position.x = -260;
     });
-    this.updateClouds();
     this.updateGulls(t);
 
     // 6. Stop installations
@@ -5254,6 +5813,13 @@ export class IstanbulWorld3D {
     if (this.devfestGem) {
       this.devfestGem.rotation.y = t * 0.8;
       this.devfestGem.position.y = 5.6 + Math.sin(t * 2.0) * 0.35;
+    }
+    if (this.inspectRing && this.inspectPulse > 0) {
+      this.inspectPulse = Math.max(0, this.inspectPulse - dt * 0.45);
+      const wave = 1 + (1 - this.inspectPulse) * 1.45;
+      this.inspectRing.scale.setScalar(wave);
+      this.inspectRing.material.opacity = this.inspectPulse * 0.88;
+      if (this.inspectPulse <= 0) this.inspectRing.visible = false;
     }
     if (this.raceRunning) {
       const elapsed = timeMs - this.raceStartMs;

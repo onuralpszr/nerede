@@ -24,20 +24,10 @@ const PHOTOS = {
   ayasofya: { title: "Ayasofya", author: "Adli Wahid", license: "CC BY-SA 3.0", pos: "50% 50%" },
 };
 
-/* Speaker details as published on devfest.istanbul/speakers/onuralp-sezer. */
-const SPEAKER = {
-  name: "Onuralp Sezer",
-  role: "Senior Machine Learning Engineer, Ultralytics",
-  links: [
-    { label: "GitHub", url: "github.com/onuralpszr" },
-    { label: "X", url: "x.com/onuralpszr" },
-    { label: "LinkedIn", url: "linkedin.com/in/osezer" },
-  ],
-};
-const SPEAKER_AVATAR = '<img class="avatar" src="img/speaker.jpg" alt="Onuralp Sezer" width="480" height="480" />';
-
 const COVER_PHOTOS = ["yeni-cami", "galata-kulesi", "kiz-kulesi", "bogazici-koprusu"];
+const ABOUT_PHOTOS = ["galata-kulesi", "bogaz-turu", "levent"];
 const END_PHOTOS = ["bogaz-turu", "balat", "levent"];
+const GDG_MARK_IMG = '<img class="gdg-mark lg" src="gdg-mark.svg" alt="" aria-hidden="true" />';
 
 const AUDIO_META = {
   fasil: {
@@ -312,7 +302,7 @@ const STOPS = [
     photo: "yeni-cami",
     title: "Nerede? Semantic search for Istanbul",
     points: [
-      "Turkish and English search over <strong>169 docs and 106 photos</strong> with EmbeddingGemma 2.",
+      "Turkish and English search over <strong>169 docs and 107 photos</strong> with EmbeddingGemma 2.",
       "The two questions below share <strong>0 words</strong>, yet both find the same place first.",
     ],
     code: { block: 9, lines: 19 },
@@ -351,12 +341,12 @@ const STOPS = [
     photo: "camlica",
     title: "Building and searching a tiny vector index",
     points: [
-      "All <strong>169 docs and 106 photos</strong> live in one NumPy matrix.",
+      "All <strong>169 docs and 107 photos</strong> live in one NumPy matrix.",
       "Morph the 147 guide docs and their photos from map coordinates into 256d PCA neighborhoods.",
     ],
     code: { block: 4 },
     notes:
-      "All 169 docs (the 147-doc guide plus today's 22 talks) and 106 photos sit in one NumPy matrix in nerede/index.py. Click 'Morph to Meaning' to watch the guide's 253 real EmbeddingGemma 2 vectors fly from Bosphorus geography into semantic neighborhoods!",
+      "All 169 docs (the 147-doc guide plus today's 22 talks) and 107 photos sit in one NumPy matrix in nerede/index.py. Click 'Morph to Meaning' to watch the guide's 253 real EmbeddingGemma 2 vectors fly from Bosphorus geography into semantic neighborhoods!",
   },
   {
     time: "11:30",
@@ -395,7 +385,7 @@ const STOPS = [
     ],
     code: { block: 6 },
     notes:
-      "Unseen photos from data/query_images/ (not in the index, so not circular!): on kediler.jpg the COCO detector finds cat (0.999) and EmbeddingGemma 2 finds Istanbul'un kedileri. On simit.jpg, COCO calls it a 'donut', yet EmbeddingGemma 2 still matches Simit first!",
+      "Unseen photos from data/query_images/ (not in the index, so not circular!): on kediler.jpg the COCO detector finds cat (0.999) and EmbeddingGemma 2 finds Istanbul'un kedileri. On simit.jpg, COCO calls it a 'donut', yet EmbeddingGemma 2 still matches Simit first! Connect region cropping naturally to tiled small-object detection work in obss/sahi.",
   },
   {
     time: "19:00",
@@ -454,7 +444,7 @@ NEREDE_BACKEND=litert uv run uvicorn app.main:app`,
       },
     },
     notes:
-      "Build once with PyTorch; query via OpenVINO GPU (6.6 ms), LiteRT GPU (17 ms), PyTorch CPU (23 ms), Browser WebGPU fp16 (31 ms) or q4 (160 ms, $0 server), or LiteRT CPU container (40 ms, 165 MB int4, 200 MB RAM, 1.1s cold start). Cosine vs PyTorch stays 0.985 to 1.00!",
+      "Build once with PyTorch; query via OpenVINO GPU (6.6 ms), LiteRT GPU (17 ms), PyTorch CPU (23 ms), Browser WebGPU fp16 (31 ms) or q4 (160 ms, $0 server), or LiteRT CPU container (40 ms, 165 MB int4, 200 MB RAM, 1.1s cold start). Cosine vs PyTorch stays 0.985 to 1.00! Tie back to native Rust and WebAssembly browser inference in ultralytics/inference.",
   },
   {
     time: "28:00",
@@ -473,12 +463,14 @@ ${ONE_FILE_RUN}
 ${ONE_FILE_RUN} --photo --audio`,
     },
     notes:
-      "We arrive at Wyndham Grand Istanbul Levent (19 Dec 2026, direct indoor M2/M6 Levent Metro access). Test a live Turkish or English question, share the Apache 2.0 repo, and play the finale chord!",
+      "We arrive at Wyndham Grand Istanbul Levent (19 Dec 2026, direct indoor M2/M6 Levent Metro access). Test a live Turkish or English question, jump into the pixel-art Istanbul web demo (/), point attendees to the hands-on workshop and Apache 2.0 repo, and play the finale chord!",
   },
 ];
 
 const COVER_NOTES =
-  "Introduce yourself and the plan: a walk across Istanbul in 12 stops, each with a live demo from the Nerede repo. Press Enter to start.";
+  "Welcome to DevFest Istanbul 2026! A 12-stop walk across Istanbul with live EmbeddingGemma 2 demos from the Nerede repo. Press Enter for About Me.";
+const ABOUT_NOTES =
+  "Quick intro: Senior ML Engineer at Ultralytics working on vision models, ultralytics/inference (Rust and WASM/WebGPU), and obss/sahi (sliced small-object detection), plus Fedora Linux contributor since 2011 and GDG organizer. Today combines both our 30-minute stage talk and hands-on workshop with the pixel-art Istanbul demo. Press Enter for Stop 1 at Eminonu.";
 const CODE_NOTES =
   "The whole talk in one file. Each colored block is the code from one slide. Point at the run command and the Copy button, then press Next for the closing.";
 const ASK_NOTES =
@@ -668,14 +660,92 @@ function buildAnnotations() {
   state.world.registerAnnotationElements(map);
 }
 
+const ANNOTATION_DOC_IDS = {
+  eminonu: "balik-ekmek",
+  suleymaniye: "suleymaniye",
+  "galata-bridge": "galata-koprusu",
+  "unit-sphere": "galata-kulesi",
+  "galaxy-254": "balik-ekmek",
+  "prompt-gates": "karakoy",
+  ferry: "bogaz-turu",
+  "kiz-kulesi": "kiz-kulesi",
+  "balat-tram": "nostaljik-tramvay",
+  "galata-tower": "galata-kulesi",
+  matryoshka: "ortakoy",
+  roundabout: "istanbulkart",
+  "bosphorus-bridge": "bogazici-koprusu",
+  "conf-point": "devfest-venue",
+};
+
+function findGalaxyDoc(docId) {
+  if (!docId || !state.galaxyData?.docs) return null;
+  return state.galaxyData.docs.find((d) => d.id === docId) || null;
+}
+
 function openPinPopover(ann) {
   state.activePopPin = ann;
   $("annPopSub").textContent = ann.sub;
   $("annPopTitle").textContent = ann.name;
   $("annPopDesc").textContent = ann.desc;
   $("annPopRole").textContent = ann.talkRole;
+
+  const docId = ann.docId || ANNOTATION_DOC_IDS[ann.id] || null;
+  const doc = findGalaxyDoc(docId);
+  const embedEl = $("annPopEmbed");
+  const galBtn = $("btnInspectGalaxy");
+  if (embedEl) {
+    if (doc) {
+      const sem = (doc.sem || [0, 0, 0]).map((v) => Number(v).toFixed(2)).join(", ");
+      const nbs = (doc.neighbors || []).slice(0, 3);
+      embedEl.innerHTML = `
+        <div class="pop-vec-meta">
+          <span class="pop-vec-pill">${escapeHtml(doc.id)}</span>
+          <span class="pop-vec-pill green">${escapeHtml(doc.category || doc.collection || "place")}</span>
+          <span>256d · ||v|| = 1 · pca[${sem}]</span>
+        </div>
+        ${
+          nbs.length
+            ? `<div class="pop-nb-label">Nearest real cosine neighbors (EmbeddingGemma 2)</div>
+               <div class="pop-neighbors">
+                 ${nbs
+                   .map((nb) => {
+                     const nbDoc = findGalaxyDoc(nb.id);
+                     const label = nbDoc ? nbDoc.title : nb.id;
+                     return `<button class="pop-nb-btn" type="button" data-nb-doc="${escapeHtml(nb.id)}">
+                       <span>${escapeHtml(label)}</span>
+                       <span class="pop-nb-score">${Number(nb.score).toFixed(3)}</span>
+                     </button>`;
+                   })
+                   .join("")}
+               </div>`
+            : ""
+        }
+      `;
+      embedEl.querySelectorAll("[data-nb-doc]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetDoc = findGalaxyDoc(btn.dataset.nbDoc);
+          if (!targetDoc) return;
+          openPinPopover({
+            name: targetDoc.title,
+            sub: `${targetDoc.district || "Istanbul"} · ${targetDoc.category || targetDoc.collection || "place"}`,
+            desc: `Real EmbeddingGemma 2 document neighbor from our 147-doc Istanbul index (${targetDoc.lang ? targetDoc.lang.toUpperCase() : "TR/EN"}).`,
+            talkRole: "Click any neighbor or jump to the 3D galaxy",
+            docId: targetDoc.id,
+            stopId: 3,
+          });
+        });
+      });
+    } else {
+      embedEl.innerHTML = "";
+    }
+  }
+  if (galBtn) {
+    galBtn.style.display = doc ? "" : "none";
+    galBtn.dataset.docId = doc ? doc.id : "";
+  }
+
   $("annPopover").classList.add("open");
-  window.IstanbulAudio.playPluck(ann.stopId + 2);
+  window.IstanbulAudio.playPluck((ann.stopId || 0) + 2);
 }
 
 function closePinPopover() {
@@ -695,7 +765,8 @@ function buildMetroRail() {
     b.addEventListener("click", () => goToStop(pos));
     return b;
   };
-  rail.appendChild(cap(-1, "Start", "Cover"));
+  rail.appendChild(cap(COVER_POS, "Start", "Cover"));
+  rail.appendChild(cap(ABOUT_POS, "About", "About Onuralp SEZER"));
   STOPS.forEach((s, i) => {
     const dot = document.createElement("button");
     dot.type = "button";
@@ -711,16 +782,24 @@ function buildMetroRail() {
   rail.appendChild(cap(END_POS, "End", "Thank you"));
 }
 
+const COVER_POS = -2;
+const ABOUT_POS = -1;
 const ASK_POS = STOPS.length;
 const CODE_POS = STOPS.length + 1;
 const END_POS = STOPS.length + 2;
-const SCREEN_AT = { [ASK_POS]: "ask", [CODE_POS]: "code", [END_POS]: "end" };
+const SCREEN_AT = {
+  [COVER_POS]: "cover",
+  [ABOUT_POS]: "about",
+  [ASK_POS]: "ask",
+  [CODE_POS]: "code",
+  [END_POS]: "end",
+};
 
 function goToStop(idx, instant = false) {
-  const pos = Math.max(-1, Math.min(END_POS, idx));
+  const pos = Math.max(COVER_POS, Math.min(END_POS, idx));
   const prevStop = state.screen === "stop" ? state.stop : null;
   state.pos = pos;
-  state.screen = pos < 0 ? "cover" : SCREEN_AT[pos] || "stop";
+  state.screen = SCREEN_AT[pos] || "stop";
   const camIdx = Math.max(0, Math.min(STOPS.length - 1, pos));
   state.stop = camIdx;
   if (prevStop !== camIdx || state.screen !== "stop") state.codeTab = false;
@@ -732,6 +811,7 @@ function goToStop(idx, instant = false) {
   window.IstanbulAudio.setMood(camStop?.mood || "morning");
 
   document.body.classList.toggle("on-cover", state.screen === "cover");
+  document.body.classList.toggle("on-about", state.screen === "about");
   document.body.classList.toggle("on-end", state.screen === "end");
   document.body.classList.toggle("on-code", state.screen === "code");
   document.body.classList.toggle("on-ask", state.screen === "ask");
@@ -742,26 +822,30 @@ function goToStop(idx, instant = false) {
     $("mobileCounter").textContent =
       state.screen === "cover"
         ? "Start"
-        : state.screen === "end"
-          ? "End"
-          : state.screen === "code"
-            ? "Code"
-            : state.screen === "ask"
-              ? "Ask"
-              : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
+        : state.screen === "about"
+          ? "About"
+          : state.screen === "end"
+            ? "End"
+            : state.screen === "code"
+              ? "Code"
+              : state.screen === "ask"
+                ? "Ask"
+                : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
   }
-  $("btnPrev").disabled = pos <= -1;
+  $("btnPrev").disabled = pos <= COVER_POS;
   $("btnNext").disabled = pos >= END_POS;
   $("nextLabel").textContent =
     state.screen === "cover"
-      ? "Start"
-      : pos === STOPS.length - 1
-        ? "Ask DevFest"
-        : pos === ASK_POS
-          ? "Full code"
-          : pos === CODE_POS
-            ? "Finish"
-            : "Next";
+      ? "About"
+      : state.screen === "about"
+        ? "Start"
+        : pos === STOPS.length - 1
+          ? "Ask DevFest"
+          : pos === ASK_POS
+            ? "Full code"
+            : pos === CODE_POS
+              ? "Finish"
+              : "Next";
 
   document.querySelectorAll("#metroRail [data-pos]").forEach((el) => {
     const p = Number(el.dataset.pos);
@@ -776,8 +860,14 @@ function goToStop(idx, instant = false) {
     $("storyCard").dataset.stop = "";
     renderStopCard(camIdx);
   } else {
-    const titles = { cover: "Cover", ask: "Ask DevFest", code: "Full code", end: "Closing" };
-    const notes = { cover: COVER_NOTES, ask: ASK_NOTES, code: CODE_NOTES, end: END_NOTES };
+    const titles = {
+      cover: "Cover",
+      about: "About Me · Onuralp SEZER",
+      ask: "Ask DevFest",
+      code: "Full code",
+      end: "Closing",
+    };
+    const notes = { cover: COVER_NOTES, about: ABOUT_NOTES, ask: ASK_NOTES, code: CODE_NOTES, end: END_NOTES };
     $("notesTitle").textContent = titles[state.screen];
     $("notesText").textContent = notes[state.screen];
     renderScreen(state.screen);
@@ -810,30 +900,62 @@ function renderScreen(kind) {
         ${photoStrip(COVER_PHOTOS)}
         <div class="screen-body">
           <div class="screen-event">
-            <span class="gdg-dots" aria-hidden="true"><span style="background:#4285f4"></span><span style="background:#ea4335"></span><span style="background:#fbbc04"></span><span style="background:#34a853"></span></span>
+            ${GDG_MARK_IMG}
             GDG DevFest İstanbul 2026
           </div>
-          <h1 class="cover-title">One Model, Three Runtimes: Build and Ship Multilingual Search with EmbeddingGemma 2</h1>
-          <p class="cover-sub"><span class="brace">{</span> Nerede<span class="qmark">?</span> <span class="brace">}</span> Semantic search for Istanbul</p>
-          <div class="session-tags"><span>AI &amp; ML</span><span>30 minutes</span><span>English and Türkçe</span></div>
+          <h1 class="cover-title"><span class="brace">{</span> Nerede<span class="qmark">?</span> <span class="brace">}</span></h1>
+          <p class="cover-sub">Semantic search for Istanbul with EmbeddingGemma 2</p>
           <div class="cover-meta">
-            ${SPEAKER_AVATAR}
-            <div class="speaker-text">
-              <div class="speaker">${SPEAKER.name}</div>
-              <div class="role">${SPEAKER.role}</div>
-              <div class="when">19 December 2026 · Wyndham Grand İstanbul Levent</div>
-            </div>
+            <div class="speaker">Onuralp SEZER</div>
+            <div class="when">19 December 2026 · Wyndham Grand İstanbul Levent</div>
           </div>
           <div class="cover-actions">
             <button class="btn blue lg" id="btnCoverStart" type="button">Start the walk</button>
+            <button class="btn" id="btnCoverAbout" type="button">About me</button>
             <span class="key-hint">or press <kbd>Enter</kbd></span>
           </div>
           <div class="credit-line">${stripCredits(COVER_PHOTOS)}</div>
         </div>
       </div>`;
     $("btnCoverStart").addEventListener("click", () => goToStop(0));
+    $("btnCoverAbout").addEventListener("click", () => goToStop(ABOUT_POS));
   } else if (kind === "ask") {
     renderAskScreen(el);
+  } else if (kind === "about") {
+    el.innerHTML = `
+      <div class="screen-card">
+        ${photoStrip(ABOUT_PHOTOS)}
+        <div class="screen-body">
+          <div class="screen-event">
+            ${GDG_MARK_IMG}
+            About the speaker
+          </div>
+          <div class="about-head">
+            <img class="about-avatar" src="img/speaker.jpg" alt="Onuralp SEZER" width="84" height="84" />
+            <div class="about-id">
+              <h1 class="about-name">Onuralp SEZER</h1>
+              <div class="about-handle">@onuralpszr · Senior ML Engineer @ Ultralytics</div>
+            </div>
+          </div>
+          <ul class="about-list">
+            <li><strong>Vision and fast inference:</strong> Building <strong>ultralytics/inference</strong> (Rust and WebAssembly/WebGPU YOLO runtime), contributing to <strong>obss/sahi</strong> (sliced small-object detection), VLMs, and ONNX / OpenVINO / LiteRT pipelines.</li>
+            <li><strong>Open source and Fedora Linux:</strong> Contributing to Fedora since 2011 across Mindshare, KDE SIG, Websites and Apps, and RPM packaging for Python, Qt, and AI/ML tools.</li>
+            <li><strong>Community, talk and workshop:</strong> GDG organizer and DevFest speaker. Today pairs this 3D Istanbul walk with the hands-on workshop and pixel-art live demo.</li>
+          </ul>
+          <div class="about-links">
+            <a class="link-tile" href="https://github.com/ultralytics/inference" target="_blank" rel="noopener"><small>Rust &amp; WASM CV</small><strong>ultralytics/<wbr />inference</strong></a>
+            <a class="link-tile" href="https://github.com/obss/sahi" target="_blank" rel="noopener"><small>Sliced Vision</small><strong>obss/sahi</strong></a>
+            <a class="link-tile" href="https://github.com/onuralpszr" target="_blank" rel="noopener"><small>GitHub</small><strong>github.com/<wbr />onuralpszr</strong></a>
+            <a class="link-tile" href="https://onuralpsezer.com" target="_blank" rel="noopener"><small>Website</small><strong>onuralpsezer.com</strong></a>
+          </div>
+          <div class="cover-actions">
+            <button class="btn blue lg" id="btnAboutStart" type="button">Start stop 01</button>
+            <span class="key-hint">or press <kbd>Enter</kbd></span>
+          </div>
+          <div class="credit-line">${stripCredits(ABOUT_PHOTOS)}</div>
+        </div>
+      </div>`;
+    $("btnAboutStart").addEventListener("click", () => goToStop(0));
   } else if (kind === "code") {
     renderCodeScreen(el);
   } else {
@@ -841,7 +963,10 @@ function renderScreen(kind) {
       <div class="screen-card">
         ${photoStrip(END_PHOTOS)}
         <div class="screen-body">
-          <div class="screen-event">Thank you · Teşekkürler</div>
+          <div class="screen-event">
+            ${GDG_MARK_IMG}
+            Thank you · Teşekkürler
+          </div>
           <h1 class="end-title">Go build your own Nerede?</h1>
           <ul class="learned">
             <li>One 768d space holds Turkish, English, photos and sound.</li>
@@ -854,16 +979,6 @@ function renderScreen(kind) {
             <a class="link-tile" href="https://github.com/onuralpszr/nerede" target="_blank" rel="noopener"><small>Code · Apache 2.0</small><strong>github.com/<wbr />onuralpszr/nerede</strong></a>
             <a class="link-tile" href="https://onuralpszr.github.io/nerede/en/" target="_blank" rel="noopener"><small>Docs and workshop</small><strong>onuralpszr.github.io/<wbr />nerede</strong></a>
             <a class="link-tile" href="/" target="_blank" rel="noopener"><small>Try the app</small><strong>Open / on this server</strong></a>
-          </div>
-          <div class="end-speaker">
-            ${SPEAKER_AVATAR}
-            <div class="speaker-text">
-              <div class="speaker">${SPEAKER.name}</div>
-              <div class="role">${SPEAKER.role}</div>
-            </div>
-            <div class="social">
-              ${SPEAKER.links.map((l) => `<a class="social-link" href="https://${l.url}" target="_blank" rel="noopener"><small>${l.label}</small><span>${l.url}</span></a>`).join("")}
-            </div>
           </div>
           <div class="cover-actions">
             <button class="btn yellow" id="btnEndFinale" type="button">Play the finale</button>
@@ -1162,13 +1277,12 @@ function renderCodeScreen(el) {
 function scrollToBlock(n) {
   const box = $("csScroll");
   const target = $(`blk${n}`);
-  if (box && target) box.scrollTo({ top: target.offsetTop - box.offsetTop - 4 });
+  if (box && target) box.scrollTo({ top: target.offsetTop - box.offsetTop - 4, behavior: "smooth" });
 }
 
-/* From a stop's Code tab: open the full file at that block. */
 function openFullCode(n) {
   goToStop(CODE_POS);
-  if (n) setTimeout(() => scrollToBlock(n), 60);
+  if (n) requestAnimationFrame(() => scrollToBlock(n));
 }
 
 /* ---------- Slide Shell: photo header, kicker, title, bullets, demo and code tabs ---------- */
@@ -2076,6 +2190,9 @@ async function init() {
       window.IstanbulAudio.playMatryoshka(dim);
       renderStopCard(8);
     },
+    onInspectObject: (info) => {
+      openPinPopover(info);
+    },
   });
 
   buildAnnotations();
@@ -2096,6 +2213,14 @@ async function init() {
   $("btnClosePop").addEventListener("click", closePinPopover);
   $("btnWalkToPin").addEventListener("click", () => {
     if (state.activePopPin) goToStop(state.activePopPin.stopId);
+  });
+  $("btnInspectGalaxy")?.addEventListener("click", (e) => {
+    const docId = e.currentTarget.dataset.docId;
+    if (!docId) return;
+    goToStop(3);
+    state.world?.setGalaxyMorph(1);
+    state.galaxyMorph = 1;
+    state.world?.selectGalaxyDoc(docId, true);
   });
   $("btnLabels")?.addEventListener("click", (e) => {
     state.labelsOn = !state.labelsOn;
@@ -2127,15 +2252,26 @@ async function init() {
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     const k = e.key;
-    if (k === "ArrowRight" || k === "PageDown" || k === " " || (k === "Enter" && state.screen === "cover")) {
-      if (k === "Enter" && e.target.tagName === "BUTTON" && e.target.id !== "btnCoverStart") return;
+    if (
+      k === "ArrowRight" ||
+      k === "PageDown" ||
+      k === " " ||
+      (k === "Enter" && (state.screen === "cover" || state.screen === "about"))
+    ) {
+      if (
+        k === "Enter" &&
+        e.target.tagName === "BUTTON" &&
+        e.target.id !== "btnCoverStart" &&
+        e.target.id !== "btnAboutStart"
+      )
+        return;
       e.preventDefault();
       goToStop(state.pos + 1);
     } else if (k === "ArrowLeft" || k === "PageUp") {
       e.preventDefault();
       goToStop(state.pos - 1);
     } else if (k === "Home") {
-      goToStop(-1);
+      goToStop(COVER_POS);
     } else if (k === "End") {
       goToStop(END_POS);
     } else if (k === "l" || k === "L") {
@@ -2163,8 +2299,9 @@ async function init() {
   if (hash === "end") goToStop(END_POS, true);
   else if (hash === "ask") goToStop(ASK_POS, true);
   else if (hash === "code") goToStop(CODE_POS, true);
+  else if (hash === "about") goToStop(ABOUT_POS, true);
   else if (hash && hashStop >= 1 && hashStop <= STOPS.length) goToStop(hashStop - 1, true);
-  else goToStop(-1, true);
+  else goToStop(COVER_POS, true);
   pollHealth();
 }
 
