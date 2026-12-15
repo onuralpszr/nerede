@@ -105,9 +105,78 @@
         background: var(--ink);
         color: #fff;
       }
+      /* The hero is full width: a sky that follows the visitor's local time, then the pixel skyline edge to edge. */
       .hero {
+        --sky: linear-gradient(180deg, #ffd8b5 0%, #ffe8d2 38%, #d6eefa 100%);
+        --glow: radial-gradient(circle at 16% 78%, rgba(255, 190, 110, 0.75), transparent 38%);
+        --hero-ink: var(--ink);
+        --hero-muted: #5a4a3f;
+        position: relative;
+        background: var(--glow), var(--sky);
+        color: var(--hero-ink);
+        transition: background 0.6s ease;
+      }
+      .hero[data-time="afternoon"] {
+        --sky: linear-gradient(180deg, #7cc6f2 0%, #b7e1f7 48%, #fff0d4 100%);
+        --glow: radial-gradient(circle at 82% 18%, rgba(255, 214, 120, 0.8), transparent 30%);
+        --hero-muted: #3f4f66;
+      }
+      .hero[data-time="evening"] {
+        --sky: linear-gradient(180deg, #241d4f 0%, #5b3570 34%, #c9606a 68%, #f4a259 100%);
+        --glow: radial-gradient(circle at 70% 88%, rgba(255, 170, 90, 0.7), transparent 42%);
+        --hero-ink: #fff7ec;
+        --hero-muted: #f6dccb;
+      }
+      .hero .wrap {
+        padding-bottom: 0;
+      }
+      .hero .top {
+        color: var(--hero-muted);
+      }
+      .hero .brand {
+        color: var(--hero-ink);
+      }
+      .hero[data-time="evening"] .brand img {
+        background: #fff7ec;
+        border-radius: 8px;
+        padding: 3px 5px;
+        height: 28px;
+      }
+      .hero[data-time="evening"] .lang,
+      .hero[data-time="evening"] .times {
+        border-color: #fff7ec;
+      }
+      .hero[data-time="evening"] .lang button,
+      .hero[data-time="evening"] .times button {
+        color: #fff7ec;
+      }
+      .hero[data-time="evening"] .lang button[aria-pressed="true"],
+      .hero[data-time="evening"] .times button[aria-pressed="true"] {
+        background: #fff7ec;
+        color: var(--ink);
+      }
+      .controls {
+        display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+      .hero-text {
         text-align: center;
-        padding: 28px 0 8px;
+        padding: 22px 0 4px;
+      }
+      .greeting {
+        display: inline-block;
+        margin: 0 0 14px;
+        padding: 6px 16px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 16px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 2px solid currentColor;
+      }
+      .hero[data-time="evening"] .greeting {
+        background: rgba(36, 29, 79, 0.45);
       }
       .logo {
         font-size: clamp(48px, 9vw, 96px);
@@ -120,6 +189,9 @@
         color: var(--blue);
         font-weight: 400;
       }
+      .hero[data-time="evening"] .logo .brace {
+        color: #8ec5ff;
+      }
       .logo .q {
         color: var(--red);
       }
@@ -130,17 +202,68 @@
         max-width: 760px;
       }
       .event {
-        color: var(--muted);
+        color: var(--hero-muted);
         margin: 0;
       }
+      .welcome {
+        max-width: 640px;
+        margin: 12px auto 0;
+        color: var(--hero-muted);
+      }
+      /* 480x124 scene: keep the water at the bottom and crop the sky or the sides when the screen asks for it */
       .skyline {
         display: block;
         width: 100%;
-        height: auto;
-        max-width: 720px;
-        margin: 20px auto 0;
+        height: clamp(200px, 100vw * 124 / 480, 460px);
+        margin-top: 8px;
         image-rendering: pixelated;
-        border-radius: 14px;
+      }
+      img.skyline {
+        object-fit: cover;
+        object-position: 50% 100%;
+      }
+      .sea {
+        height: 18px;
+        background: #0d356e;
+      }
+      .hero[data-time="morning"] svg .sun,
+      .hero[data-time="afternoon"] svg .sun {
+        opacity: 1;
+      }
+      .hero[data-time="morning"] svg .lit,
+      .hero[data-time="morning"] svg .ns,
+      .hero[data-time="afternoon"] svg .lit,
+      .hero[data-time="afternoon"] svg .ns {
+        opacity: 0;
+      }
+      .hero[data-time="evening"] svg .lit,
+      .hero[data-time="evening"] svg .ns {
+        opacity: 1;
+      }
+      .hero[data-time="evening"] svg .sun {
+        opacity: 0;
+      }
+      .hero[data-time="evening"] svg .cl {
+        opacity: 0.5;
+      }
+      .times {
+        display: inline-flex;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        overflow: hidden;
+      }
+      .times button {
+        font: 700 13px var(--font);
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        padding: 6px 12px;
+        min-height: 36px;
+        cursor: pointer;
+      }
+      .times button[aria-pressed="true"] {
+        background: var(--ink);
+        color: #fff;
       }
       .cards {
         display: grid;
@@ -248,7 +371,8 @@
         transform: translateY(-1px);
       }
       .btn:focus-visible,
-      .lang button:focus-visible {
+      .lang button:focus-visible,
+      .times button:focus-visible {
         outline: 3px solid var(--yellow);
         outline-offset: 2px;
       }
@@ -270,6 +394,25 @@
       html[lang="tr"] [data-tr] {
         display: revert;
       }
+      .hero .greeting [data-greet] {
+        display: none;
+      }
+      html[lang="en"] .hero[data-time="morning"] [data-en][data-greet="morning"],
+      html[lang="en"] .hero[data-time="afternoon"] [data-en][data-greet="afternoon"],
+      html[lang="en"] .hero[data-time="evening"] [data-en][data-greet="evening"],
+      html[lang="tr"] .hero[data-time="morning"] [data-tr][data-greet="morning"],
+      html[lang="tr"] .hero[data-time="afternoon"] [data-tr][data-greet="afternoon"],
+      html[lang="tr"] .hero[data-time="evening"] [data-tr][data-greet="evening"] {
+        display: inline;
+      }
+      @media (max-width: 600px) {
+        .top {
+          flex-wrap: wrap;
+        }
+        .controls {
+          justify-content: flex-start;
+        }
+      }
       @media (max-width: 900px) {
         .cards {
           grid-template-columns: 1fr;
@@ -281,30 +424,66 @@
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <div class="top">
-        <span class="brand"
-          ><img src="demo/img/gdg-mark.svg" alt="" width="40" height="22" />GDG DevFest İstanbul 2026</span
-        >
-        <span class="lang" role="group" aria-label="Language">
-          <button type="button" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" data-lang="tr" aria-pressed="false">TR</button>
-        </span>
+    <header class="hero" id="hero" data-time="morning">
+      <div class="wrap">
+        <div class="top">
+          <span class="brand"
+            ><img src="demo/img/gdg-mark.svg" alt="" width="40" height="22" />GDG DevFest İstanbul 2026</span
+          >
+          <span class="controls">
+            <span class="times" role="group" aria-label="Time of day">
+              <button type="button" data-time="morning" aria-pressed="true">
+                <span data-en>Morning</span><span data-tr>Sabah</span>
+              </button>
+              <button type="button" data-time="afternoon" aria-pressed="false">
+                <span data-en>Afternoon</span><span data-tr>Öğle</span>
+              </button>
+              <button type="button" data-time="evening" aria-pressed="false">
+                <span data-en>Evening</span><span data-tr>Akşam</span>
+              </button>
+            </span>
+            <span class="lang" role="group" aria-label="Language">
+              <button type="button" data-lang="en" aria-pressed="true">EN</button>
+              <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+            </span>
+          </span>
+        </div>
+
+        <div class="hero-text">
+          <p class="greeting" id="greeting">
+            <span data-en data-greet="morning">Good morning, hoş geldin!</span>
+            <span data-tr data-greet="morning">Günaydın, hoş geldin!</span>
+            <span data-en data-greet="afternoon">Good afternoon, hoş geldin!</span>
+            <span data-tr data-greet="afternoon">İyi günler, hoş geldin!</span>
+            <span data-en data-greet="evening">Good evening, hoş geldin!</span>
+            <span data-tr data-greet="evening">İyi akşamlar, hoş geldin!</span>
+          </p>
+          <h1 class="logo"><span class="brace">{</span> Nerede<span class="q">?</span> <span class="brace">}</span></h1>
+          <p class="tagline">
+            <span data-en>One model, three runtimes: Turkish and English semantic search with EmbeddingGemma 2</span>
+            <span data-tr>Tek model, üç çalışma ortamı: EmbeddingGemma 2 ile Türkçe ve İngilizce anlamsal arama</span>
+          </p>
+          <p class="event">
+            <span data-en>19 December 2026 · Wyndham Grand İstanbul Levent · Onuralp SEZER</span>
+            <span data-tr>19 Aralık 2026 · Wyndham Grand İstanbul Levent · Onuralp SEZER</span>
+          </p>
+          <p class="welcome">
+            <span data-en
+              >Grab a çay and pick where to start: watch the talk, try the search yourself, or build it step by
+              step.</span
+            >
+            <span data-tr
+              >Bir çay al ve nereden başlayacağını seç: konuşmayı izle, aramayı kendin dene ya da adım adım kendin
+              kur.</span
+            >
+          </p>
+        </div>
       </div>
+      <img class="skyline" id="skyline" src="demo/img/skyline.svg" alt="" width="480" height="124" />
+      <div class="sea" aria-hidden="true"></div>
+    </header>
 
-      <header class="hero">
-        <h1 class="logo"><span class="brace">{</span> Nerede<span class="q">?</span> <span class="brace">}</span></h1>
-        <p class="tagline">
-          <span data-en>One model, three runtimes: Turkish and English semantic search with EmbeddingGemma 2</span>
-          <span data-tr>Tek model, üç çalışma ortamı: EmbeddingGemma 2 ile Türkçe ve İngilizce anlamsal arama</span>
-        </p>
-        <p class="event">
-          <span data-en>19 December 2026 · Wyndham Grand İstanbul Levent · Onuralp SEZER</span>
-          <span data-tr>19 Aralık 2026 · Wyndham Grand İstanbul Levent · Onuralp SEZER</span>
-        </p>
-        <img class="skyline" src="demo/img/skyline.svg" alt="" width="480" height="124" />
-      </header>
-
+    <div class="wrap">
       <main class="cards">
         <article class="card">
           <figure>
@@ -420,6 +599,34 @@
           : saved || ((navigator.language || "en").toLowerCase().startsWith("tr") ? "tr" : "en"),
       );
       document.querySelectorAll("[data-lang]").forEach((b) => b.addEventListener("click", () => pick(b.dataset.lang)));
+
+      // The sky follows the visitor's clock: morning until noon, afternoon until 17:00, evening after that.
+      const hero = document.getElementById("hero");
+      const setTime = (time) => {
+        hero.dataset.time = time;
+        document
+          .querySelectorAll(".times [data-time]")
+          .forEach((b) => b.setAttribute("aria-pressed", b.dataset.time === time));
+      };
+      const hour = new Date().getHours();
+      setTime(hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : "evening");
+      document
+        .querySelectorAll(".times [data-time]")
+        .forEach((b) => b.addEventListener("click", () => setTime(b.dataset.time)));
+
+      // Put the skyline inline so the time of day can light its windows and stars. The <img> stays if this fails.
+      fetch("demo/img/skyline.svg")
+        .then((r) => (r.ok ? r.text() : Promise.reject()))
+        .then((text) => {
+          const svg = new DOMParser().parseFromString(text, "image/svg+xml").documentElement;
+          if (svg.nodeName !== "svg") return;
+          svg.setAttribute("class", "skyline");
+          svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
+          svg.setAttribute("aria-hidden", "true");
+          svg.removeAttribute("role");
+          document.getElementById("skyline").replaceWith(svg);
+        })
+        .catch(() => {});
     </script>
   </body>
 </html>
