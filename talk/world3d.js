@@ -3835,7 +3835,7 @@ export class IstanbulWorld3D {
       const grp = new THREE.Group();
       const photoMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
       loader.load(
-        `/images/${c.file}`,
+        `../images/${c.file}`,
         (tex) => {
           tex.colorSpace = THREE.SRGBColorSpace;
           photoMat.map = tex;

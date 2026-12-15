@@ -580,7 +580,7 @@ function stopCode(i) {
 function photoTag(id, alt = "") {
   const p = PHOTOS[id] || {};
   const file = `${id}.jpg`;
-  return `<img src="/images/${file}" onerror="this.onerror=null;this.src='../data/images/${file}'" alt="${escapeHtml(alt || p.title || id)}" style="object-position:${p.pos || "50% 50%"}" loading="eager" decoding="async" />`;
+  return `<img src="../images/${file}" onerror="this.onerror=null;this.src='../data/images/${file}'" alt="${escapeHtml(alt || p.title || id)}" style="object-position:${p.pos || "50% 50%"}" loading="eager" decoding="async" />`;
 }
 
 function photoCredit(id) {
@@ -593,7 +593,7 @@ function thumb(photo, h = {}) {
     const tag = (h.collection || h.category || h.title || "?").slice(0, 1).toUpperCase();
     return `<span class="row-thumb empty ${escapeHtml(h.collection || "")}" aria-hidden="true">${escapeHtml(tag)}</span>`;
   }
-  return `<img class="row-thumb" src="/images/${escapeHtml(photo)}" onerror="this.onerror=null;this.src='../data/images/${escapeHtml(photo)}'" alt="" />`;
+  return `<img class="row-thumb" src="../images/${escapeHtml(photo)}" onerror="this.onerror=null;this.src='../data/images/${escapeHtml(photo)}'" alt="" />`;
 }
 
 function photoForId(id) {
@@ -1606,7 +1606,7 @@ const DEMOS = [
     const activeDet = detections[state.activeCropIdx] || detections[0];
     const hits = (activeDet?.matches || vData?.scene || []).slice(0, 3);
     const cells = Array.from({ length: 70 }, () => "<div></div>").join("");
-    const imgSrc = state.liveOut.vision?.previewUrl || `/query_images/${presetObj.file}`;
+    const imgSrc = state.liveOut.vision?.previewUrl || `../query_images/${presetObj.file}`;
     const fallbackSrc = `../data/query_images/${presetObj.file}`;
     return {
       source: isLiveVis,
@@ -1879,18 +1879,14 @@ async function triggerSoundPad(id) {
   state.activeSound = id;
   const meta = AUDIO_META[id] || AUDIO_META.fasil;
 
-  /* A click on a clip always plays the real recording (served from /audio/ by the app), whatever the Sound switch
-     says: the speaker asked for it. Without the server it falls back to a synthesized sketch, which only plays
-     when Sound is on. */
+  /* A click on a clip always plays the real recording (served from /audio/ by the app and the static site), whatever
+     the Sound switch says. If the file is missing it falls back to a synthesized sketch, which only plays when Sound
+     is on. */
   const sketch = () => window.IstanbulAudio.playIstanbulSound(id === "marti" ? "vapur" : id);
-  if (state.serverState === "live") {
-    if (state.activeAudioEl) state.activeAudioEl.pause();
-    state.activeAudioEl = new Audio(`/audio/${id}.wav`);
-    state.activeAudioEl.volume = 0.65;
-    state.activeAudioEl.play().catch(sketch);
-  } else {
-    sketch();
-  }
+  if (state.activeAudioEl) state.activeAudioEl.pause();
+  state.activeAudioEl = new Audio(`../audio/${id}.wav`);
+  state.activeAudioEl.volume = 0.65;
+  state.activeAudioEl.play().catch(sketch);
 
   state.world?.emitFerrySoundRipple(meta.color);
   setTimeout(() => state.world?.emitFerrySoundRipple(meta.color), 320);
@@ -2115,7 +2111,15 @@ async function runLiveSearch(q) {
 }
 
 /* ---------- /api/health Polling Every 2s Until All Models Ready or Off ---------- */
+/* The static site (GitHub Pages) has no server: build_docs.py marks the page so it skips the health checks. */
+const STATIC_SITE = Boolean(document.querySelector('meta[name="nerede-static"]'));
+
 async function pollHealth() {
+  if (STATIC_SITE) {
+    state.serverState = "offline";
+    $("apiText").textContent = "Recorded";
+    return;
+  }
   try {
     const res = await fetch("/api/health", { signal: AbortSignal.timeout(1500) });
     if (!res.ok) throw new Error("not ok");
