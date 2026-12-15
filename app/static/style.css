@@ -229,24 +229,6 @@ button {
 .greeting:empty {
   display: none;
 }
-/* The inline skyline: sun by day, lit windows, stars and moon at sunset and night */
-:root[data-theme="light"] svg.skyline .sun {
-  opacity: 1;
-}
-:root[data-theme="light"] svg.skyline .lit,
-:root[data-theme="light"] svg.skyline .ns {
-  opacity: 0;
-}
-:root[data-theme="sunset"] svg.skyline .lit,
-:root[data-theme="sunset"] svg.skyline .ns,
-:root[data-theme="dark"] svg.skyline .lit,
-:root[data-theme="dark"] svg.skyline .ns {
-  opacity: 1;
-}
-:root[data-theme="sunset"] svg.skyline .sun,
-:root[data-theme="dark"] svg.skyline .sun {
-  opacity: 0;
-}
 :root[data-theme="sunset"] .hero {
   background: linear-gradient(180deg, #fce2c4 0%, #f9b584 48%, #f07b6e 86%, #d96b6b 100%);
 }
@@ -372,28 +354,34 @@ button {
   margin: 4px 0 0;
   font-size: 0.95rem;
 }
-/* The scene is 480x124 and its middle 320 columns are the core picture. The height never goes below that core
-   at full width, so narrow screens crop the sides (object-fit) and wide screens show more of them, up to 1470px. */
-.skyline {
+/* Wide 720x168 two-continent Istanbul panorama: matches the exact 168/720 (23.333%) aspect ratio
+   on desktop so both far flanks (Balat/Aqueduct and Haydarpasa/Moda Pier) stay 100% unclipped,
+   while staying tall and centered on the Bosphorus on narrow phones. */
+.skyline,
+svg.skyline {
   display: block;
   width: 100%;
-  /* past 1470px wide the whole scene shows edge to edge at its own proportions, so the pins stay in place */
-  height: max(min(100vw * 124 / 320, 380px), 100vw * 124 / 480);
+  height: clamp(270px, 23.333vw, 448px);
   object-fit: cover;
   margin: 0 auto;
   image-rendering: pixelated;
 }
-/* the SVG's water + underwater Marmaray band is its bottom 32 of 124 rows; continue deep water edge to edge */
+/* the SVG's water + underwater Marmaray band is its bottom 36 of 168 rows; continue deep water cleanly */
 .sky {
-  margin-top: 14px;
+  margin-top: 10px;
   padding-bottom: var(--sky-pad);
   background: linear-gradient(
     to top,
-    #0d356e calc(var(--sky-pad) + min(100vw, 980px) * 7 / 320),
-    #144991 calc(var(--sky-pad) + min(100vw, 980px) * 13 / 320),
-    var(--sea) calc(var(--sky-pad) + min(100vw, 980px) * 32 / 320 - 1px),
+    #0d356e calc(var(--sky-pad) + 18px),
+    #144991 calc(var(--sky-pad) + 34px),
+    var(--sea) calc(var(--sky-pad) + 78px),
     transparent 0
   );
+}
+.sky-stage {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
 }
 .sky-confetti {
   position: absolute;
@@ -415,13 +403,8 @@ button {
   }
   to {
     opacity: 0;
-    transform: translateY(150px);
+    transform: translateY(180px);
   }
-}
-.sky-stage {
-  position: relative;
-  width: 100%;
-  margin: 0 auto;
 }
 .sky-pins {
   position: absolute;
@@ -976,6 +959,20 @@ select {
   background: var(--g-green);
   color: #14213d;
   box-shadow: 2px 2px 0 var(--line);
+}
+.stamp.just-got {
+  animation: stamp-pop 0.45s var(--ease);
+}
+@keyframes stamp-pop {
+  0% {
+    transform: scale(0.8);
+  }
+  50% {
+    transform: scale(1.16) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
 }
 .stamp i {
   width: 7px;
@@ -1912,218 +1909,217 @@ footer p {
   }
 }
 
-/* ---------- motion: light, on brand, and only when wanted ---------- */
-/* "I am here": while the search box is empty and not focused, a soft ring ripples out of it and the button
-   hops, every few seconds. Typing, focusing or reduced motion stops it. While typing, every letter sends a
-   small quick ring instead (app.js swaps .key-a / .key-b to restart it). */
-@media (prefers-reduced-motion: no-preference) {
-  .bar::before,
-  .bar::after {
-    content: "";
-    position: absolute;
-    inset: -3px;
-    border-radius: inherit;
-    pointer-events: none;
+/* ---------- motion: on by default, paused cleanly when Anim: Off is clicked ---------- */
+.bar::before,
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.bar.key-a::before {
+  animation: key-a 0.45s ease-out;
+}
+.bar.key-b::before {
+  animation: key-b 0.45s ease-out;
+}
+.bar.key-a button {
+  animation: tap-a 0.3s var(--ease);
+}
+.bar.key-b button {
+  animation: tap-b 0.3s var(--ease);
+}
+@keyframes key-a {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 75%, transparent);
   }
-  .bar.key-a::before {
-    animation: key-a 0.45s ease-out;
+  to {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--sky) 0%, transparent);
   }
-  .bar.key-b::before {
-    animation: key-b 0.45s ease-out;
+}
+@keyframes key-b {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 75%, transparent);
   }
-  .bar.key-a button {
-    animation: tap-a 0.3s var(--ease);
+  to {
+    box-shadow: 0 0 0 12px color-mix(in srgb, var(--sky) 0%, transparent);
   }
-  .bar.key-b button {
-    animation: tap-b 0.3s var(--ease);
+}
+@keyframes tap-a {
+  40% {
+    transform: scale(1.06);
   }
-  @keyframes key-a {
-    from {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 75%, transparent);
-    }
-    to {
-      box-shadow: 0 0 0 12px color-mix(in srgb, var(--sky) 0%, transparent);
-    }
+}
+@keyframes tap-b {
+  40% {
+    transform: scale(1.06);
   }
-  @keyframes key-b {
-    from {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 75%, transparent);
-    }
-    to {
-      box-shadow: 0 0 0 12px color-mix(in srgb, var(--sky) 0%, transparent);
-    }
+}
+.bar:not(:focus-within):has(input:placeholder-shown)::after {
+  animation: here 3.6s ease-out 1.2s infinite;
+}
+.bar:not(:focus-within):has(input:placeholder-shown) button {
+  animation: hop 3.6s ease-in-out 1.2s infinite;
+}
+@keyframes here {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 80%, transparent);
   }
-  @keyframes tap-a {
-    40% {
-      transform: scale(1.06);
-    }
+  55%,
+  100% {
+    box-shadow: 0 0 0 18px color-mix(in srgb, var(--sky) 0%, transparent);
   }
-  @keyframes tap-b {
-    40% {
-      transform: scale(1.06);
-    }
+}
+@keyframes hop {
+  0%,
+  14%,
+  100% {
+    transform: none;
   }
-  .bar:not(:focus-within):has(input:placeholder-shown)::after {
-    animation: here 3.6s ease-out 1.2s infinite;
+  5% {
+    transform: translateY(-4px);
   }
-  .bar:not(:focus-within):has(input:placeholder-shown) button {
-    animation: hop 3.6s ease-in-out 1.2s infinite;
-  }
-  @keyframes here {
-    0% {
-      box-shadow: 0 0 0 0 color-mix(in srgb, var(--sky) 80%, transparent);
-    }
-    55%,
-    100% {
-      box-shadow: 0 0 0 18px color-mix(in srgb, var(--sky) 0%, transparent);
-    }
-  }
-  @keyframes hop {
-    0%,
-    14%,
-    100% {
-      transform: none;
-    }
-    5% {
-      transform: translateY(-4px);
-    }
-    10% {
-      transform: translateY(1px);
-    }
+  10% {
+    transform: translateY(1px);
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .mini button,
-  .tabs button,
-  .chips button,
-  .bar button,
-  select,
-  .card,
-  .photo,
-  .foot a {
-    transition:
-      background-color 0.2s,
-      color 0.2s,
-      border-color 0.2s,
-      box-shadow 0.2s var(--ease),
-      transform 0.2s var(--ease);
-  }
-  .shot img,
-  .photo img {
-    transition: transform 0.5s var(--ease);
-  }
-  .bar {
-    transition: box-shadow 0.2s;
-  }
+.mini button,
+.tabs button,
+.chips button,
+.bar button,
+select,
+.card,
+.photo,
+.foot a {
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s var(--ease),
+    transform 0.2s var(--ease);
+}
+.shot img,
+.photo img {
+  transition: transform 0.5s var(--ease);
+}
+.bar {
+  transition: box-shadow 0.2s;
+}
 
-  @media (hover: hover) {
-    .tabs button:hover,
-    .bar button:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 3px 0 var(--line);
-    }
-    .bar button:hover:not(:disabled) {
-      background: var(--sky-hover);
-    }
-    .tabs button:not([aria-pressed="true"]):hover {
-      background: var(--sky-soft);
-    }
-    .chips button:hover {
-      transform: translateY(-1px);
-    }
-    .card:hover,
-    .photo:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 0 var(--line);
-    }
-    .card:hover .shot img,
-    .photo:hover img {
-      transform: scale(1.03);
-    }
+@media (hover: hover) {
+  .tabs button:hover,
+  .bar button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 var(--line);
   }
-  .tabs button:active,
-  .bar button:active:not(:disabled),
-  .chips button:active,
-  .mini button:active {
-    transform: translateY(1px);
-    box-shadow: none;
-    transition-duration: 0.05s;
+  .bar button:hover:not(:disabled) {
+    background: var(--sky-hover);
   }
+  .tabs button:not([aria-pressed="true"]):hover {
+    background: var(--sky-soft);
+  }
+  .chips button:hover {
+    transform: translateY(-1px);
+  }
+  .card:hover,
+  .photo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 0 var(--line);
+  }
+  .card:hover .shot img,
+  .photo:hover img {
+    transform: scale(1.03);
+  }
+}
+.tabs button:active,
+.bar button:active:not(:disabled),
+.chips button:active,
+.mini button:active {
+  transform: translateY(1px);
+  box-shadow: none;
+  transition-duration: 0.05s;
+}
 
-  /* hero: plays once on load */
-  .brand-mid {
-    animation: rise 0.6s var(--ease) both;
-  }
-  .brace:first-child {
-    animation: brace-l 0.7s var(--ease) 0.05s both;
-  }
-  .brace:last-child {
-    animation: brace-r 0.7s var(--ease) 0.05s both;
-  }
-  .brand h1 span {
-    animation: nod 1.2s var(--ease) 0.7s both;
-    transform-origin: 50% 90%;
-  }
-  .dots i {
-    animation: pop 0.4s var(--ease) both;
-  }
-  .dots i:nth-child(1) {
-    animation-delay: 0.25s;
-  }
-  .dots i:nth-child(2) {
-    animation-delay: 0.32s;
-  }
-  .dots i:nth-child(3) {
-    animation-delay: 0.39s;
-  }
-  .arrow {
-    animation: draw 0.6s var(--ease) 0.45s both;
-  }
-  .year {
-    animation: pop 0.45s var(--ease) 0.95s both;
-  }
-  .pix {
-    animation: twinkle 5s steps(1) infinite;
-  }
-  .pix:nth-of-type(2n) {
-    animation-duration: 7s;
-    animation-delay: -2s;
-  }
-  .pix:nth-of-type(3n) {
-    animation-duration: 6s;
-    animation-delay: -4s;
-  }
+/* hero: plays once on load */
+.brand-mid {
+  animation: rise 0.6s var(--ease) both;
+}
+.brace:first-child {
+  animation: brace-l 0.7s var(--ease) 0.05s both;
+}
+.brace:last-child {
+  animation: brace-r 0.7s var(--ease) 0.05s both;
+}
+.brand h1 span {
+  animation: nod 1.2s var(--ease) 0.7s both;
+  transform-origin: 50% 90%;
+}
+.dots i {
+  animation: pop 0.4s var(--ease) both;
+}
+.dots i:nth-child(1) {
+  animation-delay: 0.25s;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.32s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.39s;
+}
+.arrow {
+  animation: draw 0.6s var(--ease) 0.45s both;
+}
+.year {
+  animation: pop 0.45s var(--ease) 0.95s both;
+}
+.pix {
+  animation: twinkle 5s steps(1) infinite;
+}
+.pix:nth-of-type(2n) {
+  animation-duration: 7s;
+  animation-delay: -2s;
+}
+.pix:nth-of-type(3n) {
+  animation-duration: 6s;
+  animation-delay: -4s;
+}
 
-  /* results: fade up with a small stagger, then the score bars fill */
-  .card,
-  .photo {
-    animation: rise 0.45s var(--ease) backwards;
-    animation-delay: calc(var(--i, 0) * 55ms);
-  }
-  .score i::after {
-    animation: grow 0.8s var(--ease) backwards;
-    animation-delay: calc(var(--i, 0) * 55ms + 0.2s);
-  }
-  .skeleton .card {
-    animation:
-      fade 0.2s 0.15s backwards,
-      pulse 1.1s ease-in-out 0.35s infinite alternate;
-  }
-  #status.busy::after {
-    animation: dots 1.2s steps(1) infinite;
-  }
-  .progress i {
-    animation: stripes 0.8s linear infinite;
-  }
-  .progress.spin i {
-    animation:
-      stripes 0.8s linear infinite,
-      slide 1.4s ease-in-out infinite alternate;
-  }
-  .conn[data-kind="wait"] i {
-    animation: twinkle 1s steps(1) infinite;
-  }
+/* results: fade up with a small stagger, then the score bars fill */
+.card,
+.photo {
+  animation: rise 0.45s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+.score i::after {
+  animation: grow 0.8s var(--ease) backwards;
+  animation-delay: calc(var(--i, 0) * 55ms + 0.2s);
+}
+.skeleton .card {
+  animation:
+    fade 0.2s 0.15s backwards,
+    pulse 1.1s ease-in-out 0.35s infinite alternate;
+}
+#status.busy::after {
+  animation: dots 1.2s steps(1) infinite;
+}
+.progress i {
+  animation: stripes 0.8s linear infinite;
+}
+.progress.spin i {
+  animation:
+    stripes 0.8s linear infinite,
+    slide 1.4s ease-in-out infinite alternate;
+}
+.conn[data-kind="wait"] i {
+  animation: twinkle 1s steps(1) infinite;
+}
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
 }
 @keyframes slide {
   to {

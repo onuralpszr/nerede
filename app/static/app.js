@@ -131,8 +131,11 @@ const T = {
     duelTitle: "Anlam Pusulası · iki cümleyi kosinüs ile karşılaştır",
     compareGo: "Ölç",
     passportTitle: "İstanbul Pasaportu",
-    sfxOn: "SFX: Açık",
-    sfxOff: "SFX: Kapalı",
+    sfxOn: "Müzik: Açık",
+    sfxOff: "Müzik: Kapalı",
+    motionOn: "Animasyon: Açık",
+    motionOff: "Animasyon: Kapalı",
+    previewTag: "anlık yerel önizleme",
     withPhoto: "fotoğrafa kelime ekle (isteğe bağlı) · kule, tatlı, gece",
     removePhoto: "Fotoğrafı kaldır",
     footer1: "GDG DevFest İstanbul 2026 konuşması ve atölyesi için EmbeddingGemma 2 ile yapıldı.",
@@ -260,8 +263,11 @@ const T = {
     duelTitle: "Meaning Compass · compare two phrases by cosine similarity",
     compareGo: "Measure",
     passportTitle: "Istanbul Passport",
-    sfxOn: "SFX: On",
-    sfxOff: "SFX: Off",
+    sfxOn: "Music: On",
+    sfxOff: "Music: Off",
+    motionOn: "Anim: On",
+    motionOff: "Anim: Off",
+    previewTag: "instant local preview",
     withPhoto: "add words to the photo (optional) · tower, dessert, at night",
     removePhoto: "Remove the photo",
     footer1: "Built with EmbeddingGemma 2 for the GDG DevFest Istanbul 2026 talk and workshop.",
@@ -314,10 +320,11 @@ const esc = (s) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
 const params = new URLSearchParams(location.search);
-const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => state.motion === false;
 
 const state = {
   lang: store.get("lang") || ((navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en"),
+  motion: store.get("motion") !== "off",
   on: new Set(FILTERS), // which filters are included
   mode: "server",
   server: null, // /api/health payload, or false when there is no server
@@ -419,6 +426,7 @@ function applyLang() {
   renderDuel();
   renderShowcase();
   if ($("sfxLabel")) $("sfxLabel").textContent = state.sfx ? t().sfxOn : t().sfxOff;
+  if ($("motionLabel")) $("motionLabel").textContent = state.motion ? t().motionOn : t().motionOff;
   if (state.last) renderOut(state.last);
   resay();
   if (state.conn) conn(...state.conn);
@@ -426,26 +434,36 @@ function applyLang() {
 
 const SKY_LANDMARKS = [
   {
+    id: "balat",
+    left: "8.2%",
+    top: "33%",
+    color: "var(--g-yellow)",
+    label: { tr: "Süleymaniye · Balat", en: "Süleymaniye · Balat" },
+    q: { tr: "Süleymaniye Camii", en: "Süleymaniye Mosque" },
+    hideSm: true,
+  },
+  {
     id: "ayasofya",
-    left: "11%",
-    top: "43%",
+    left: "18.8%",
+    top: "46%",
     color: "var(--g-red)",
-    label: { tr: "Ayasofya", en: "Hagia Sophia" },
+    label: { tr: "Ayasofya · Topkapı", en: "Hagia Sophia · Topkapı" },
     q: { tr: "Bizans mozaikleri", en: "Byzantine mosaics" },
     hideSm: true,
   },
   {
     id: "galata",
-    left: "21.5%",
+    left: "27.4%",
     top: "18%",
     color: "var(--g-yellow)",
     label: { tr: "Galata Kulesi", en: "Galata Tower" },
     q: { tr: "deniz kenarında kule", en: "a tower by the sea" },
+    hideSm: true,
   },
   {
     id: "levent",
-    left: "34%",
-    top: "36%",
+    left: "37.6%",
+    top: "30%",
     color: "var(--g-blue)",
     label: { tr: "Levent · DevFest", en: "Levent · DevFest" },
     q: { tr: "DevFest ne zaman", en: "when is DevFest" },
@@ -453,42 +471,50 @@ const SKY_LANDMARKS = [
   },
   {
     id: "bridge",
-    left: "54%",
-    top: "33%",
+    left: "51.5%",
+    top: "38%",
     color: "var(--g-green)",
-    label: { tr: "Boğaz Köprüsü", en: "Bosphorus Bridge" },
+    label: { tr: "Ortaköy · Boğaz", en: "Ortaköy · Bosphorus" },
     q: { tr: "köprü ve Boğaz", en: "bridge over the Bosphorus" },
-    hideSm: true,
   },
   {
     id: "kizkulesi",
-    left: "64%",
-    top: "51%",
+    left: "59.5%",
+    top: "60%",
     color: "var(--g-red)",
     label: { tr: "Kız Kulesi", en: "Maiden's Tower" },
     q: { tr: "gün batımı izlemek", en: "watch the sunset" },
   },
   {
-    id: "ferry",
-    left: "30%",
-    top: "70%",
-    color: "var(--sky)",
-    label: { tr: "Vapur · Balık Ekmek", en: "Ferry · Fish Sandwich" },
-    q: { tr: "balık ekmek nerede yenir", en: "where to eat a fish sandwich" },
-    hideSm: true,
-  },
-  {
     id: "marmaray",
-    left: "48%",
-    top: "89%",
+    left: "45.8%",
+    top: "92%",
     color: "var(--g-blue)",
     label: { tr: "Marmaray · Deniz Altı", en: "Marmaray · Sea Tunnel" },
     q: { tr: "deniz altından geçen tren", en: "train under the sea" },
     hideSm: true,
   },
+  {
+    id: "uskudar",
+    left: "70.5%",
+    top: "27%",
+    color: "var(--g-green)",
+    label: { tr: "Üsküdar · Çamlıca", en: "Üsküdar · Çamlıca" },
+    q: { tr: "Çamlıca Kulesi ve Üsküdar", en: "Camlica Tower and Uskudar tea" },
+    hideSm: true,
+  },
+  {
+    id: "kadikoy",
+    left: "89.2%",
+    top: "49%",
+    color: "var(--sky)",
+    label: { tr: "Haydarpaşa · Moda", en: "Haydarpaşa · Moda" },
+    q: { tr: "Kadıköy Moda", en: "Kadıköy and Moda seaside" },
+    hideSm: true,
+  },
 ];
 
-const PASSPORT_IDS = ["ayasofya", "galata", "levent", "bridge", "kizkulesi", "marmaray"];
+const PASSPORT_IDS = ["balat", "ayasofya", "galata", "levent", "bridge", "kizkulesi", "marmaray", "uskudar", "kadikoy"];
 const SURPRISE_QUERIES = {
   tr: [
     "balık ekmek nerede yenir",
@@ -545,25 +571,76 @@ const DUEL_PRESETS = [
 ];
 
 let pixelAudioCtx = null;
-function playPixelTone(freq = 523, dur = 0.09, type = "triangle") {
-  if (!state.sfx) return;
+let musicTimer = null;
+let musicStep = 0;
+// Soft Istanbul Bosphorus 8-bit chiptune loop (warm triangle melody + gentle sine bass)
+const BOSPHORUS_MELODY = [
+  [523.25, 130.81],
+  [587.33, 130.81],
+  [659.25, 164.81],
+  [783.99, 196.0],
+  [659.25, 164.81],
+  [587.33, 146.83],
+  [523.25, 130.81],
+  [0, 196.0],
+  [440.0, 110.0],
+  [523.25, 130.81],
+  [587.33, 146.83],
+  [659.25, 164.81],
+  [587.33, 146.83],
+  [523.25, 130.81],
+  [392.0, 98.0],
+  [0, 130.81],
+];
+
+function ensureAudioCtx() {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  if (!pixelAudioCtx) pixelAudioCtx = new Ctx();
+  if (pixelAudioCtx.state === "suspended") pixelAudioCtx.resume();
+  return pixelAudioCtx;
+}
+
+function playPixelTone(freq = 523, dur = 0.12, type = "triangle", vol = 0.11) {
+  if (!state.sfx || !freq) return;
   try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return;
-    if (!pixelAudioCtx) pixelAudioCtx = new Ctx();
-    if (pixelAudioCtx.state === "suspended") pixelAudioCtx.resume();
-    const osc = pixelAudioCtx.createOscillator();
-    const gain = pixelAudioCtx.createGain();
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, pixelAudioCtx.currentTime);
-    gain.gain.setValueAtTime(0.08, pixelAudioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, pixelAudioCtx.currentTime + dur);
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(gain);
-    gain.connect(pixelAudioCtx.destination);
-    osc.start();
-    osc.stop(pixelAudioCtx.currentTime + dur);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
   } catch {
     /* ignore audio errors */
+  }
+}
+
+function startPixelMusic() {
+  stopPixelMusic();
+  ensureAudioCtx();
+  const tick = () => {
+    if (!state.sfx) return;
+    const [lead, bass] = BOSPHORUS_MELODY[musicStep % BOSPHORUS_MELODY.length];
+    if (lead) playPixelTone(lead, 0.28, "triangle", 0.055);
+    if (bass && musicStep % 2 === 0) playPixelTone(bass, 0.52, "sine", 0.045);
+    musicStep += 1;
+  };
+  tick();
+  musicTimer = setInterval(tick, 340);
+}
+
+function stopPixelMusic() {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
   }
 }
 
@@ -575,33 +652,37 @@ function getStamps() {
   }
 }
 
-function celebrateSky() {
+function celebrateSky(count = 26) {
   const host = $("skyConfetti");
-  if (!host || reducedMotion()) return;
+  if (!host) return;
   const cols = ["var(--g-blue)", "var(--g-red)", "var(--g-yellow)", "var(--g-green)", "var(--sky)"];
-  host.innerHTML = Array.from({ length: 24 }, (_, i) => {
+  host.innerHTML = Array.from({ length: count }, (_, i) => {
     const left = 6 + ((i * 37) % 88);
-    const delay = ((i * 73) % 500) / 1000;
+    const delay = ((i * 61) % 450) / 1000;
     return `<i style="left:${left}%;top:8%;background:${cols[i % cols.length]};animation-delay:${delay}s"></i>`;
   }).join("");
-  playPixelTone(659, 0.12);
-  setTimeout(() => playPixelTone(784, 0.12), 90);
-  setTimeout(() => playPixelTone(1046, 0.22), 180);
+  playPixelTone(659, 0.14);
+  setTimeout(() => playPixelTone(784, 0.14), 90);
+  setTimeout(() => playPixelTone(1046, 0.24), 180);
   setTimeout(() => {
     host.innerHTML = "";
   }, 2400);
 }
 
+let lastUnlockedStamp = null;
 function unlockStamp(id) {
   if (!PASSPORT_IDS.includes(id)) return;
   const stamps = getStamps();
   const hadAll = stamps.size >= PASSPORT_IDS.length;
-  if (!stamps.has(id)) {
-    stamps.add(id);
-    store.set("stamps", JSON.stringify([...stamps]));
-    renderPassport();
-    playPixelTone(587, 0.1);
-    if (!hadAll && stamps.size >= PASSPORT_IDS.length) celebrateSky();
+  const isNew = !stamps.has(id);
+  stamps.add(id);
+  store.set("stamps", JSON.stringify([...stamps]));
+  lastUnlockedStamp = id;
+  renderPassport();
+  if (isNew) {
+    playPixelTone(587, 0.12);
+    setTimeout(() => playPixelTone(880, 0.16), 80);
+    celebrateSky(!hadAll && stamps.size >= PASSPORT_IDS.length ? 30 : 10);
   }
 }
 
@@ -615,8 +696,9 @@ function renderPassport() {
       const lm = SKY_LANDMARKS.find((x) => x.id === id);
       if (!lm) return "";
       const got = stamps.has(id);
+      const pop = got && lastUnlockedStamp === id ? " just-got" : "";
       return (
-        `<button type="button" class="stamp${got ? " got" : ""}" data-stamp="${id}" title="${esc(lm.q[state.lang])}">` +
+        `<button type="button" class="stamp${got ? " got" : ""}${pop}" data-stamp="${id}" title="${esc(lm.q[state.lang])}">` +
         `<i style="background:${got ? "#14213d" : lm.color}" aria-hidden="true"></i>` +
         `<span>${esc(lm.label[state.lang].split(" · ")[0])}</span></button>`
       );
@@ -629,6 +711,147 @@ function renderPassport() {
       triggerQuickSearch(lm.q[state.lang]);
     };
   });
+}
+
+// Inline the pixel-art skyline SVG so theme switches (Morning/Sunset/Night) and CSS animations always run live!
+async function mountInlineSkyline() {
+  const img = document.querySelector(".sky-stage img.skyline");
+  if (!img) return;
+  try {
+    const res = await fetch("img/skyline.svg");
+    if (!res.ok) return;
+    const text = await res.text();
+    const wrap = document.createElement("div");
+    wrap.innerHTML = text.trim();
+    const svg = wrap.querySelector("svg");
+    if (!svg) return;
+    svg.classList.add("skyline");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    img.replaceWith(svg);
+  } catch {
+    /* keep fallback img */
+  }
+}
+
+// Instant local index preview when neither FastAPI nor the downloaded browser ONNX model is active yet
+let localIndexCache = null;
+const LOCAL_SYNONYMS = {
+  "fish sandwich": ["balik", "ekmek", "eminonu", "galata"],
+  "train under the sea": ["marmaray", "tunel", "bosphorus", "bogaz", "rail", "metro"],
+  "deniz altindan gecen tren": ["marmaray", "tunel", "metro", "bogaz"],
+  "watch the sunset": ["kiz", "kulesi", "moda", "camlica", "pierre", "loti", "gun", "batimi", "sunset"],
+  "gun batimi izlemek": ["kiz", "kulesi", "moda", "camlica", "pierre", "loti", "sunset"],
+  "byzantine mosaics": ["ayasofya", "kariye", "hagia", "sophia", "mozaik"],
+  "bizans mozaikleri": ["ayasofya", "kariye", "mozaik"],
+  "tower by the sea": ["galata", "kiz", "kulesi", "tower"],
+  "deniz kenarinda kule": ["galata", "kiz", "kulesi"],
+  "bridge over the bosphorus": ["bogazici", "koprusu", "martyrs", "ortakoy", "galata", "bridge"],
+  "kopru ve bogaz": ["bogazici", "koprusu", "ortakoy", "galata", "bogaz"],
+  "camlica tower and uskudar tea": ["camlica", "uskudar", "kuzguncuk", "cay", "tea", "kulesi"],
+  "camlica kulesi ve uskudar": ["camlica", "uskudar", "kuzguncuk", "cay", "kulesi"],
+  "kadikoy and moda seaside": ["kadikoy", "moda", "haydarpasa", "sahil", "seaside"],
+  "when is devfest": ["devfest", "ne", "zaman", "december", "aralik", "levent", "wyndham"],
+  "how do i get to the venue": ["devfest", "venue", "levent", "metro", "wyndham"],
+  "istanbul street cats": ["kediler", "kedi", "cat", "cihangir"],
+  "domes and minarets": ["ayasofya", "sultanahmet", "suleymaniye", "yeni", "cami", "mosque"],
+  "kubbeli cami ve minareler": ["ayasofya", "sultanahmet", "suleymaniye", "yeni", "cami"],
+  "matryoshka dimensions": ["matryoshka", "256", "768", "truncate", "boyut"],
+  "how many languages": ["diller", "languages", "100", "turkish", "english"],
+  "talks about ai agents": ["agent", "ajan", "gemini", "kubernetes", "multi-agent"],
+  rain: ["yagmur", "yerebatan", "kapalicarsi", "muze", "museum"],
+  yagmurlu: ["yagmur", "yerebatan", "kapalicarsi", "muze"],
+  "late night street food": ["kokorec", "midye", "islak", "hamburger", "balik", "simit", "gece"],
+};
+
+function normFold(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/ı/g, "i")
+    .replace(/ğ/g, "g")
+    .replace(/ü/g, "u")
+    .replace(/ş/g, "s")
+    .replace(/ö/g, "o")
+    .replace(/ç/g, "c")
+    .replace(/[^a-z0-9\s]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function searchLocalPreview(q, k = 6) {
+  const t0 = performance.now();
+  if (!localIndexCache) {
+    const r = await fetch("index.json");
+    if (!r.ok) throw new Error("index.json unavailable");
+    localIndexCache = await r.json();
+  }
+  const idx = localIndexCache;
+  const imgById = new Map((idx.images || []).map((im) => [im.id, im]));
+  const folded = normFold(q);
+  const terms = new Set(folded.split(" ").filter((w) => w.length > 1));
+  for (const [phrase, extras] of Object.entries(LOCAL_SYNONYMS)) {
+    if (folded.includes(phrase) || phrase.includes(folded)) {
+      extras.forEach((w) => terms.add(w));
+    }
+  }
+  const activeCols = new Set(state.on);
+  const scored = (idx.docs || [])
+    .filter((d) => allOn() || activeCols.has(d.collection))
+    .map((d) => {
+      const hay = normFold(
+        `${d.id} ${d.title} ${d.district || ""} ${d.category || ""} ${d.speaker || ""} ${d.track || ""} ${d.text || ""}`,
+      );
+      const titleHay = normFold(`${d.id} ${d.title}`);
+      let hits = 0;
+      terms.forEach((w) => {
+        if (titleHay.includes(w)) hits += 2.4;
+        else if (hay.includes(w)) hits += 1.0;
+      });
+      const score = hits > 0 ? Math.min(0.95, 0.56 + hits * 0.085) : 0;
+      return { ...d, photo: imgById.get(d.id) || null, score };
+    })
+    .filter((d) => d.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, k);
+
+  const photos =
+    state.on.has("photos") || allOn()
+      ? (idx.images || [])
+          .map((im) => {
+            const hay = normFold(`${im.id} ${im.title}`);
+            let hits = 0;
+            terms.forEach((w) => {
+              if (hay.includes(w)) hits += 1.5;
+            });
+            return { ...im, score: hits > 0 ? Math.min(0.92, 0.58 + hits * 0.1) : 0 };
+          })
+          .filter((im) => im.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 4)
+      : [];
+
+  // Auto-unlock matching passport stamp when searching a landmark
+  const stampMatch = [
+    ["balat", /suleymaniye|balat|fener|valens|kapalicarsi|bazaar/],
+    ["ayasofya", /ayasofya|hagia|mosaic|mozaik|topkapi/],
+    ["galata", /galata|kule|tower|karakoy|istiklal/],
+    ["levent", /devfest|levent|wyndham|dolmabahce/],
+    ["bridge", /kopru|bridge|bogazici|ortakoy/],
+    ["kizkulesi", /kiz kulesi|maiden|sunset|gun batimi/],
+    ["marmaray", /marmaray|under the sea|deniz alti/],
+    ["uskudar", /uskudar|camlica|kuzguncuk|cay|tea/],
+    ["kadikoy", /kadikoy|haydarpasa|moda/],
+  ].find(([, re]) => re.test(folded));
+  if (stampMatch) unlockStamp(stampMatch[0]);
+
+  return {
+    query: q,
+    mode: "preview",
+    backend: t().previewTag,
+    dim: Number($("dim").value) || 256,
+    ms: Math.max(1, Math.round(performance.now() - t0)),
+    results: scored,
+    photos,
+  };
 }
 
 let activeDuelIdx = 0;
@@ -789,25 +1012,6 @@ function docsLink() {
 function timeOfDay() {
   const hour = new Date().getHours();
   return hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : "evening";
-}
-
-/* Put the skyline inline so each theme can light its windows and stars. The <img> stays if this fails. */
-async function inlineSkyline() {
-  const img = document.querySelector(".sky-stage img.skyline");
-  if (!img) return;
-  try {
-    const r = await fetch(img.getAttribute("src"));
-    if (!r.ok) return;
-    const svg = new DOMParser().parseFromString(await r.text(), "image/svg+xml").documentElement;
-    if (svg.nodeName !== "svg") return;
-    svg.setAttribute("class", "skyline");
-    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
-    svg.setAttribute("aria-hidden", "true");
-    svg.removeAttribute("role");
-    img.replaceWith(svg);
-  } catch {
-    /* keep the image */
-  }
 }
 
 function applyTheme(theme) {
@@ -1587,10 +1791,26 @@ async function run({ user = false, attempt = 0 } = {}) {
       ? await searchPhoto(q, k)
       : state.mode === "server"
         ? await searchServer(q, k)
-        : await searchBrowser(q, k);
+        : !state.browser && !state.consent.text
+          ? await searchLocalPreview(q, k)
+          : await searchBrowser(q, k);
     if (ticket !== state.ticket) return; // a newer search started while this one ran
     state.last = res;
     render(res);
+    if (res.mode === "preview" && state.plan) {
+      say("meta", () => `${t().took(res)}`, {
+        actions: [
+          {
+            label: () => t().download(state.plan.mb),
+            primary: true,
+            run: () => {
+              state.consent.text = true;
+              prepareBrowser();
+            },
+          },
+        ],
+      });
+    }
     const url = new URL(location.href);
     if (q) url.searchParams.set("q", q);
     else url.searchParams.delete("q");
@@ -1813,12 +2033,27 @@ $("btnSfx")?.addEventListener("click", (e) => {
   state.sfx = !state.sfx;
   e.currentTarget.setAttribute("aria-pressed", String(state.sfx));
   if ($("sfxLabel")) $("sfxLabel").textContent = state.sfx ? t().sfxOn : t().sfxOff;
-  if (state.sfx) playPixelTone(659, 0.1);
+  if (state.sfx) startPixelMusic();
+  else stopPixelMusic();
 });
 
+function applyMotion() {
+  document.documentElement.dataset.motion = state.motion ? "on" : "off";
+  $("btnMotion")?.setAttribute("aria-pressed", String(state.motion));
+  if ($("motionLabel")) $("motionLabel").textContent = state.motion ? t().motionOn : t().motionOff;
+}
+$("btnMotion")?.addEventListener("click", () => {
+  state.motion = !state.motion;
+  store.set("motion", state.motion ? "on" : "off");
+  applyMotion();
+});
+applyMotion();
+
+mountInlineSkyline();
+
+// The sky follows the visitor's clock on every visit, like the landing page
 document.documentElement.dataset.time = timeOfDay();
 applyTheme(timeOfDay() === "evening" ? "sunset" : "light");
-inlineSkyline();
 // ?only=places,photos picks filters; the older ?tab=photos still works
 const only = (params.get("only") || params.get("tab") || "").split(",").filter((f) => FILTERS.includes(f));
 if (only.length) state.on = new Set(only);
