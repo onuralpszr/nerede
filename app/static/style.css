@@ -203,6 +203,50 @@ button {
     color-mix(in srgb, var(--sky) 24%, transparent) 100%
   );
 }
+/* Light theme: a warm morning or a bright afternoon, picked by the visitor's clock */
+:root[data-theme="light"][data-time="morning"] .hero {
+  background:
+    radial-gradient(circle at 14% 70%, rgba(255, 190, 110, 0.55), transparent 38%),
+    linear-gradient(180deg, #ffe1c4 0%, #fff0e0 42%, #d8eefa 100%);
+}
+:root[data-theme="light"][data-time="afternoon"] .hero,
+:root[data-theme="light"][data-time="evening"] .hero {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(255, 214, 120, 0.7), transparent 30%),
+    linear-gradient(180deg, #8ccdf3 0%, #c3e6f8 50%, #fff1d8 100%);
+}
+.greeting {
+  display: table;
+  margin: 0 auto 10px;
+  padding: 5px 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.greeting:empty {
+  display: none;
+}
+/* The inline skyline: sun by day, lit windows, stars and moon at sunset and night */
+:root[data-theme="light"] svg.skyline .sun {
+  opacity: 1;
+}
+:root[data-theme="light"] svg.skyline .lit,
+:root[data-theme="light"] svg.skyline .ns {
+  opacity: 0;
+}
+:root[data-theme="sunset"] svg.skyline .lit,
+:root[data-theme="sunset"] svg.skyline .ns,
+:root[data-theme="dark"] svg.skyline .lit,
+:root[data-theme="dark"] svg.skyline .ns {
+  opacity: 1;
+}
+:root[data-theme="sunset"] svg.skyline .sun,
+:root[data-theme="dark"] svg.skyline .sun {
+  opacity: 0;
+}
 :root[data-theme="sunset"] .hero {
   background: linear-gradient(180deg, #fce2c4 0%, #f9b584 48%, #f07b6e 86%, #d96b6b 100%);
 }
@@ -332,8 +376,9 @@ button {
    at full width, so narrow screens crop the sides (object-fit) and wide screens show more of them, up to 1470px. */
 .skyline {
   display: block;
-  width: min(100%, 1470px);
-  height: min(100vw * 124 / 320, 380px);
+  width: 100%;
+  /* past 1470px wide the whole scene shows edge to edge at its own proportions, so the pins stay in place */
+  height: max(min(100vw * 124 / 320, 380px), 100vw * 124 / 480);
   object-fit: cover;
   margin: 0 auto;
   image-rendering: pixelated;
@@ -375,7 +420,7 @@ button {
 }
 .sky-stage {
   position: relative;
-  width: min(100%, 1470px);
+  width: 100%;
   margin: 0 auto;
 }
 .sky-pins {

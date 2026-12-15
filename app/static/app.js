@@ -19,6 +19,9 @@ const MAX_PHOTO = 10 * 1024 * 1024; // the server's limit
 
 const T = {
   tr: {
+    greet_morning: "Günaydın, hoş geldin!",
+    greet_afternoon: "İyi günler, hoş geldin!",
+    greet_evening: "İyi akşamlar, hoş geldin!",
     subtitle:
       "İstanbul'u, DevFest'i ve EmbeddingGemma 2'yi anlamıyla ara. Türkçe sor, İngilizce cevaplar bul; ya da tam tersi.",
     event: "DevFest İstanbul 2026 · 19 Aralık · Wyndham Grand İstanbul Levent",
@@ -153,6 +156,9 @@ const T = {
     },
   },
   en: {
+    greet_morning: "Good morning, hoş geldin!",
+    greet_afternoon: "Good afternoon, hoş geldin!",
+    greet_evening: "Good evening, hoş geldin!",
     subtitle:
       "Search Istanbul, DevFest and EmbeddingGemma 2 by meaning. Ask in English, find Turkish answers, or the other way round.",
     event: "DevFest Istanbul 2026 · 19 December · Wyndham Grand Istanbul Levent",
@@ -386,6 +392,7 @@ const note = () => (state.note ? `<small class="note">${L(state.note)}</small>` 
 // ---------- chrome: language, theme, tabs, chips --------------------------------------------------
 function applyLang() {
   document.documentElement.lang = state.lang;
+  if ($("greeting")) $("greeting").textContent = t()[`greet_${timeOfDay()}`];
   document.body.dataset.drop = t().dropHere;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t()[el.dataset.i18n];
@@ -776,6 +783,31 @@ function renderShowcase() {
 // With a server there are no docs next to the app, so it points at the published site.
 function docsLink() {
   $("docs").href = state.server === false ? `../${state.lang}/` : `https://onuralpszr.github.io/nerede/${state.lang}/`;
+}
+
+/* Like the landing page, the sky follows the visitor's clock: morning until noon, afternoon until 17:00, then evening. */
+function timeOfDay() {
+  const hour = new Date().getHours();
+  return hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : "evening";
+}
+
+/* Put the skyline inline so each theme can light its windows and stars. The <img> stays if this fails. */
+async function inlineSkyline() {
+  const img = document.querySelector(".sky-stage img.skyline");
+  if (!img) return;
+  try {
+    const r = await fetch(img.getAttribute("src"));
+    if (!r.ok) return;
+    const svg = new DOMParser().parseFromString(await r.text(), "image/svg+xml").documentElement;
+    if (svg.nodeName !== "svg") return;
+    svg.setAttribute("class", "skyline");
+    svg.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    svg.setAttribute("aria-hidden", "true");
+    svg.removeAttribute("role");
+    img.replaceWith(svg);
+  } catch {
+    /* keep the image */
+  }
 }
 
 function applyTheme(theme) {
@@ -1750,8 +1782,7 @@ document.querySelectorAll("[data-lang]").forEach(
 document.querySelectorAll("button[data-theme]").forEach(
   (b) =>
     (b.onclick = () => {
-      store.set("theme", b.dataset.theme);
-      applyTheme(b.dataset.theme);
+      applyTheme(b.dataset.theme); // for this visit only, the next one follows the clock again
     }),
 );
 document
@@ -1785,7 +1816,9 @@ $("btnSfx")?.addEventListener("click", (e) => {
   if (state.sfx) playPixelTone(659, 0.1);
 });
 
-applyTheme(store.get("theme"));
+document.documentElement.dataset.time = timeOfDay();
+applyTheme(timeOfDay() === "evening" ? "sunset" : "light");
+inlineSkyline();
 // ?only=places,photos picks filters; the older ?tab=photos still works
 const only = (params.get("only") || params.get("tab") || "").split(",").filter((f) => FILTERS.includes(f));
 if (only.length) state.on = new Set(only);
