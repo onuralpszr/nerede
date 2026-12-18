@@ -17,7 +17,7 @@ The presentation is a continuous sunlit-to-sunset-to-twilight-to-dawn 3D walk th
 
 ## 2. Files in `talk/`
 
-- `talk/index.html` : Full-viewport 3D canvas, cover, About Me speaker screen, 12 stops, full code screen, closing overlay, official GDG mark, Metro rail, and speaker notes.
+- `talk/index.html` : Full-viewport 3D canvas, cover, About Me speaker screen, 12 stops, a big picture architecture screen, Ask DevFest, full code screen, closing overlay, official GDG mark, Metro rail, and speaker notes.
 - `talk/gdg-mark.svg` and `talk/speaker.jpg` : Local offline official GDG bracket mark and speaker portrait.
 - `scripts/draw/make_skyline.py` and `app/static/` : Enhanced pixel-art Istanbul live demo with animated sun/moon/stars, GDG-lit Bosphorus Bridge, Levent skyline, gliding nostalgic tram, simit cart and cat, steaming ferry, and Maiden's Tower lighthouse beacon.
 - `talk/world3d.js` : Full procedural 3D Istanbul city, PBR canvas textures, people, mosques, ferry, tram, bridges, Levent Conf Point, real photo postcards, and interactive 3D ML installations.

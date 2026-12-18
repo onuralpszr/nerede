@@ -455,6 +455,8 @@ body.on-code .story-panel,
 body.on-code .ann-layer,
 body.on-ask .story-panel,
 body.on-ask .ann-layer,
+body.on-arch .story-panel,
+body.on-arch .ann-layer,
 body.on-stop .stage-screen {
   display: none;
 }
@@ -2758,5 +2760,251 @@ body.on-ask .stage-screen {
   }
   .on-about .about-links .link-tile strong {
     font-size: 12px;
+  }
+}
+
+/* ---------- The big picture: four columns that read left to right, with a small connector between them ---------- */
+body.on-arch .stage-screen {
+  width: min(1500px, calc(100vw - 2 * var(--edge)));
+}
+
+.arch-screen {
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+.arch-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.arch-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(18px, 1.8vw, 34px);
+}
+
+.arch-col {
+  --tone: var(--g-blue);
+  --tone-soft: var(--g-blue-soft);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: clamp(12px, 1.6vh, 18px) clamp(12px, 1vw, 18px);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  border-top: 6px solid var(--tone);
+  box-shadow: 0 1px 0 var(--hair);
+  min-width: 0;
+}
+
+.arch-col.yellow {
+  --tone: var(--g-yellow);
+  --tone-soft: var(--g-yellow-soft);
+}
+
+.arch-col.red {
+  --tone: var(--g-red);
+  --tone-soft: var(--g-red-soft);
+}
+
+.arch-col.green {
+  --tone: var(--g-green);
+  --tone-soft: var(--g-green-soft);
+}
+
+/* The connector: a short bar and a triangle in the gap, drawn in the next column's color */
+.arch-col:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  right: calc(-1 * clamp(18px, 1.8vw, 34px));
+  width: clamp(18px, 1.8vw, 34px);
+  height: 14px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) left center / calc(100% - 9px) 3px no-repeat,
+    conic-gradient(from 225deg at 100% 50%, var(--ink) 0 90deg, transparent 0) right center / 9px 14px no-repeat;
+  opacity: 0.55;
+}
+
+.arch-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arch-head h2 {
+  margin: 0;
+  font-size: clamp(18px, 1.3vw, 26px);
+  line-height: 1.1;
+}
+
+.arch-step {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: #fff;
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.arch-col.yellow .arch-step {
+  color: var(--ink);
+}
+
+.arch-encoders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.arch-enc {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  background: var(--g-blue-soft);
+  border-left: 4px solid var(--g-blue);
+  font-size: var(--fs-small);
+}
+
+.arch-enc small {
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.arch-enc.yellow {
+  background: var(--g-yellow-soft);
+  border-color: var(--g-yellow);
+}
+
+.arch-enc.red {
+  background: var(--g-red-soft);
+  border-color: var(--g-red);
+}
+
+.arch-enc.green {
+  background: var(--g-green-soft);
+  border-color: var(--g-green);
+}
+
+.arch-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.arch-items li {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 10px;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+}
+
+.arch-items strong {
+  font-size: var(--fs-ui);
+}
+
+.arch-items span {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  line-height: 1.3;
+}
+
+.arch-stops {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.arch-stops small {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.arch-stop {
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: var(--pill);
+  border: 2px solid var(--tone);
+  background: var(--tone-soft);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.arch-stop:hover,
+.arch-stop:focus-visible {
+  background: var(--tone);
+  color: #fff;
+}
+
+.arch-lanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 1.4vw, 24px);
+}
+
+.arch-lane {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--sky-soft);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+
+.arch-lane-tag {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: var(--pill);
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.arch-lane.query .arch-lane-tag {
+  background: var(--g-blue);
+}
+
+@media (max-width: 1100px) {
+  .arch-flow {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .arch-col:nth-child(2)::after {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .arch-flow,
+  .arch-lanes {
+    grid-template-columns: 1fr;
+  }
+
+  .arch-col::after {
+    display: none;
   }
 }

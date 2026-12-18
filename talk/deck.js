@@ -473,6 +473,8 @@ const ABOUT_NOTES =
   "Quick intro: Senior ML Engineer at Ultralytics working on vision models, ultralytics/inference (Rust and WASM/WebGPU), and obss/sahi (sliced small-object detection), plus Fedora Linux contributor since 2011 and GDG organizer. Today combines both our 30-minute stage talk and hands-on workshop with the pixel-art Istanbul demo. Press Enter for Stop 1 at Eminonu.";
 const CODE_NOTES =
   "The whole talk in one file. Each colored block is the code from one slide. Point at the run command and the Copy button, then press Next for the closing.";
+const ARCH_NOTES =
+  "The whole walk on one screen. Left to right: the data, the one model with four encoders, the index we build once, and the places it runs. Build once with the document prompt, then every query uses the same model with the query prompt and a dot product. Tap a stop chip to jump back if someone asks. Then press Next to ask the DevFest program live.";
 const ASK_NOTES =
   "Ask the DevFest program: the same model and index search today's talks (the talks collection) in Turkish or English. Take a question or a suggestion from the audience, type it and press Ask. Then press Next for the full code.";
 // Suggestion chips on the Ask screen. scripts/data/export_talk_cache.py records an answer for each one into live.json.
@@ -777,6 +779,7 @@ function buildMetroRail() {
     dot.addEventListener("click", () => goToStop(i));
     rail.appendChild(dot);
   });
+  rail.appendChild(cap(ARCH_POS, "Map", "How it all fits together"));
   rail.appendChild(cap(ASK_POS, "Ask", "Ask the DevFest program"));
   rail.appendChild(cap(CODE_POS, "Code", "The full code in one file"));
   rail.appendChild(cap(END_POS, "End", "Thank you"));
@@ -784,12 +787,14 @@ function buildMetroRail() {
 
 const COVER_POS = -2;
 const ABOUT_POS = -1;
-const ASK_POS = STOPS.length;
-const CODE_POS = STOPS.length + 1;
-const END_POS = STOPS.length + 2;
+const ARCH_POS = STOPS.length;
+const ASK_POS = STOPS.length + 1;
+const CODE_POS = STOPS.length + 2;
+const END_POS = STOPS.length + 3;
 const SCREEN_AT = {
   [COVER_POS]: "cover",
   [ABOUT_POS]: "about",
+  [ARCH_POS]: "arch",
   [ASK_POS]: "ask",
   [CODE_POS]: "code",
   [END_POS]: "end",
@@ -815,6 +820,7 @@ function goToStop(idx, instant = false) {
   document.body.classList.toggle("on-end", state.screen === "end");
   document.body.classList.toggle("on-code", state.screen === "code");
   document.body.classList.toggle("on-ask", state.screen === "ask");
+  document.body.classList.toggle("on-arch", state.screen === "arch");
   document.body.classList.toggle("on-stop", state.screen === "stop");
   if (state.screen !== "stop") document.body.classList.remove("code-open");
 
@@ -830,7 +836,9 @@ function goToStop(idx, instant = false) {
               ? "Code"
               : state.screen === "ask"
                 ? "Ask"
-                : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
+                : state.screen === "arch"
+                  ? "Map"
+                  : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
   }
   $("btnPrev").disabled = pos <= COVER_POS;
   $("btnNext").disabled = pos >= END_POS;
@@ -840,12 +848,14 @@ function goToStop(idx, instant = false) {
       : state.screen === "about"
         ? "Start"
         : pos === STOPS.length - 1
-          ? "Ask DevFest"
-          : pos === ASK_POS
-            ? "Full code"
-            : pos === CODE_POS
-              ? "Finish"
-              : "Next";
+          ? "The big picture"
+          : pos === ARCH_POS
+            ? "Ask DevFest"
+            : pos === ASK_POS
+              ? "Full code"
+              : pos === CODE_POS
+                ? "Finish"
+                : "Next";
 
   document.querySelectorAll("#metroRail [data-pos]").forEach((el) => {
     const p = Number(el.dataset.pos);
@@ -864,10 +874,18 @@ function goToStop(idx, instant = false) {
       cover: "Cover",
       about: "About Me · Onuralp SEZER",
       ask: "Ask DevFest",
+      arch: "The big picture",
       code: "Full code",
       end: "Closing",
     };
-    const notes = { cover: COVER_NOTES, about: ABOUT_NOTES, ask: ASK_NOTES, code: CODE_NOTES, end: END_NOTES };
+    const notes = {
+      cover: COVER_NOTES,
+      about: ABOUT_NOTES,
+      arch: ARCH_NOTES,
+      ask: ASK_NOTES,
+      code: CODE_NOTES,
+      end: END_NOTES,
+    };
     $("notesTitle").textContent = titles[state.screen];
     $("notesText").textContent = notes[state.screen];
     renderScreen(state.screen);
@@ -921,6 +939,8 @@ function renderScreen(kind) {
     $("btnCoverAbout").addEventListener("click", () => goToStop(ABOUT_POS));
   } else if (kind === "ask") {
     renderAskScreen(el);
+  } else if (kind === "arch") {
+    renderArchScreen(el);
   } else if (kind === "about") {
     el.innerHTML = `
       <div class="screen-card">
@@ -990,6 +1010,111 @@ function renderScreen(kind) {
     $("btnEndFinale").addEventListener("click", () => window.IstanbulAudio.playFinale());
     $("btnEndBack").addEventListener("click", () => goToStop(CODE_POS));
   }
+}
+
+/* ---------- The big picture: the whole system on one screen, each block linked to the stop that explains it ---------- */
+const ARCH_COLUMNS = [
+  {
+    tone: "blue",
+    step: "1",
+    title: "Data",
+    stops: [1, 6, 7],
+    items: [
+      ["107 places", "Turkish and English descriptions"],
+      ["107 photos", "Wikimedia Commons, one per place"],
+      ["62 more notes", "DevFest talks, event and model facts"],
+      ["At search time", "your words, a photo or a sound clip"],
+    ],
+  },
+  {
+    tone: "yellow",
+    step: "2",
+    title: "EmbeddingGemma 2",
+    stops: [2, 3, 5],
+    encoders: [
+      ["blue", "Text", "270M"],
+      ["yellow", "Vision", "+170M"],
+      ["red", "Audio", "+300M"],
+      ["green", "Video", "740M"],
+    ],
+    items: [
+      ["Task prompts", "query and document get different prefixes"],
+      ["One space", "768d unit vectors for every modality"],
+    ],
+  },
+  {
+    tone: "red",
+    step: "3",
+    title: "Index, built once",
+    stops: [4, 8, 9, 10],
+    items: [
+      ["istanbul.npz", "768d, for the server and notebooks"],
+      ["index.json", "256d Matryoshka copy for the browser"],
+      ["Search", "normalized, so cosine is one dot product"],
+      ["Short queries", "zero-shot router plus a small BM25 boost"],
+    ],
+  },
+  {
+    tone: "green",
+    step: "4",
+    title: "Runs anywhere",
+    stops: [11, 12],
+    items: [
+      ["FastAPI server", "PyTorch, OpenVINO or LiteRT"],
+      ["Browser", "transformers.js on WebGPU, the query stays on your device"],
+      ["Workshop", "notebooks, scripts and one Python file"],
+      ["This talk", "every live answer you saw today"],
+    ],
+  },
+];
+
+function renderArchScreen(el) {
+  const chips = (stops) =>
+    stops
+      .map(
+        (n) =>
+          `<button class="arch-stop" type="button" data-go="${n - 1}" title="${escapeHtml(STOPS[n - 1].title)}">${String(n).padStart(2, "0")}</button>`,
+      )
+      .join("");
+  const col = (c) => `
+    <section class="arch-col ${c.tone}">
+      <header class="arch-head">
+        <span class="arch-step">${c.step}</span>
+        <h2>${escapeHtml(c.title)}</h2>
+      </header>
+      ${
+        c.encoders
+          ? `<div class="arch-encoders">${c.encoders
+              .map(
+                ([tone, name, size]) =>
+                  `<span class="arch-enc ${tone}"><strong>${name}</strong><small>${size}</small></span>`,
+              )
+              .join("")}</div>`
+          : ""
+      }
+      <ul class="arch-items">
+        ${c.items.map(([k, v]) => `<li><strong>${escapeHtml(k)}</strong><span>${escapeHtml(v)}</span></li>`).join("")}
+      </ul>
+      <div class="arch-stops"><small>Stops</small>${chips(c.stops)}</div>
+    </section>`;
+  el.innerHTML = `
+    <div class="screen-card">
+      <div class="screen-body arch-screen">
+        <div class="screen-event">
+          ${GDG_MARK_IMG}
+          The big picture
+        </div>
+        <h1 class="arch-title">One model, one index, every runtime</h1>
+        <div class="arch-flow">
+          ${ARCH_COLUMNS.map(col).join("")}
+        </div>
+        <div class="arch-lanes">
+          <div class="arch-lane build"><span class="arch-lane-tag">Build once</span>Documents and photos go through the model with the document prompt and are saved as the index.</div>
+          <div class="arch-lane query"><span class="arch-lane-tag">Every query</span>The same model embeds the question with the query prompt, then one dot product ranks the whole index.</div>
+        </div>
+      </div>
+    </div>`;
+  el.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => goToStop(Number(b.dataset.go))));
 }
 
 /* ---------- Ask DevFest screen: search today's talks (the "talks" collection) live, or show recorded answers ---------- */
@@ -2302,6 +2427,7 @@ async function init() {
   const hashStop = Number(hash);
   if (hash === "end") goToStop(END_POS, true);
   else if (hash === "ask") goToStop(ASK_POS, true);
+  else if (hash === "arch") goToStop(ARCH_POS, true);
   else if (hash === "code") goToStop(CODE_POS, true);
   else if (hash === "about") goToStop(ABOUT_POS, true);
   else if (hash && hashStop >= 1 && hashStop <= STOPS.length) goToStop(hashStop - 1, true);
