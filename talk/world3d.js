@@ -257,7 +257,7 @@ export const CAMERA_STOPS = [
     mood: "daylight",
     area: "Aerial Bosphorus · 254 Vectors",
   },
-  { id: 4, pos: [5.0, 10.0, -20.0], look: [-23.0, 9.0, -31.0], mood: "daylight", area: "Karaköy Waterfront" },
+  { id: 4, pos: [-12.0, 14.0, -1.0], look: [-27.5, 5.0, -31.0], mood: "daylight", area: "Karaköy Waterfront" },
   { id: 5, pos: [4.0, 8.5, -14.0], look: [32.0, 4.0, 8.0], mood: "sunset", area: "Bosphorus Vapur Crossing" },
   {
     id: 6,
@@ -387,7 +387,7 @@ export const LANDMARK_ANNOTATIONS = [
   {
     id: "prompt-gates",
     name: "GDG Modality & Prompt Gates",
-    sub: "270M Text · +170M Vision · +300M Audio",
+    sub: "Text · Vision · Audio · Video into one 768d space",
     desc: "Modular EmbeddingGemma 2 encoders: load only what you need, use task prompts for text, and pass images/audio in raw.",
     talkRole: "Slide 05 · Modular Checkpoint Architecture",
     pos: [SITE.gates[0], 9.4, SITE.gates[1]],
@@ -3774,45 +3774,114 @@ export class IstanbulWorld3D {
   }
 
   buildPromptGates() {
+    // Four gates, one per encoder in the checkpoint, in the same colors as the stop 05 tiles. They all lead into
+    // one glowing 768d orb, and small dots in each color keep flowing through them into it.
     const gates = new THREE.Group();
-    const makeArch = (color, x) => {
+    const MODS = [
+      { color: GDG.blue, css: "#4285F4", name: "TEXT", size: "270M" },
+      { color: GDG.yellow, css: "#B07800", name: "VISION", size: "+170M" },
+      { color: GDG.red, css: "#EA4335", name: "AUDIO", size: "+300M" },
+      { color: GDG.green, css: "#34A853", name: "VIDEO", size: "740M" },
+    ];
+    const GATE_X = [8.5, 4.0, -0.5, -5.0];
+    const ORB_X = -10.2;
+    const R = 2.35;
+    const H = 2.9;
+    const makeLabel = (mod) => {
+      const tex = createCanvasTexture(256, 112, (ctx, w, h) => {
+        ctx.fillStyle = "rgba(255,255,255,0.96)";
+        ctx.beginPath();
+        ctx.roundRect(4, 4, w - 8, h - 8, 26);
+        ctx.fill();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = mod.css;
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#14213d";
+        ctx.font = "800 40px Outfit, system-ui, sans-serif";
+        ctx.fillText(mod.name, w / 2, 52);
+        ctx.fillStyle = mod.css;
+        ctx.font = "700 30px 'JetBrains Mono', monospace";
+        ctx.fillText(mod.size, w / 2, 90);
+      });
+      const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+      sprite.scale.set(3.4, 1.49, 1);
+      sprite.renderOrder = 5;
+      return sprite;
+    };
+    const makeArch = (mod, x) => {
       const a = new THREE.Group();
       const mat = new THREE.MeshPhysicalMaterial({
-        color,
+        color: mod.color,
         roughness: 0.25,
         clearcoat: 0.6,
-        emissive: color,
-        emissiveIntensity: 0.16,
+        emissive: mod.color,
+        emissiveIntensity: 0.18,
       });
-      const top = new THREE.Mesh(new THREE.TorusGeometry(2.7, 0.3, 12, 32, Math.PI), mat);
-      top.position.y = 3.2;
-      const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 3.2, 12), mat);
-      pL.position.set(-2.7, 1.6, 0);
+      const top = new THREE.Mesh(new THREE.TorusGeometry(R, 0.26, 12, 32, Math.PI), mat);
+      top.position.y = H;
+      const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, H, 12), mat);
+      pL.position.set(-R, H / 2, 0);
       const pR = pL.clone();
-      pR.position.x = 2.7;
+      pR.position.x = R;
       a.add(top, pL, pR);
-      a.position.set(x, 0, 0);
-      a.rotation.y = Math.PI / 2;
       a.children.forEach((c) => {
         c.castShadow = true;
       });
+      const label = makeLabel(mod);
+      label.position.set(0, H + R + 1.2, 0);
+      a.add(label);
+      a.position.set(x, 0, 0);
+      a.rotation.y = Math.PI / 2;
       return a;
     };
-    gates.add(makeArch(GDG.blue, 6.5));
-    gates.add(makeArch(GDG.green, 0.5));
-    const mediaRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.3, 0.24, 14, 36),
+    MODS.forEach((mod, i) => gates.add(makeArch(mod, GATE_X[i])));
+
+    // The shared space: one orb on a short plinth, with a thin equator ring
+    const orbY = H + 0.6;
+    const orb = new THREE.Mesh(
+      new THREE.SphereGeometry(1.75, 32, 20),
       new THREE.MeshPhysicalMaterial({
-        color: GDG.yellow,
-        roughness: 0.2,
-        clearcoat: 0.8,
-        emissive: GDG.yellow,
-        emissiveIntensity: 0.28,
+        color: 0xffffff,
+        roughness: 0.1,
+        transmission: 0.35,
+        transparent: true,
+        opacity: 0.88,
+        clearcoat: 1,
+        emissive: GDG.sky,
+        emissiveIntensity: 0.35,
       }),
     );
-    mediaRing.position.set(-5.5, 3.2, 0);
-    mediaRing.rotation.y = Math.PI / 2;
-    gates.add(mediaRing);
+    orb.position.set(ORB_X, orbY, 0);
+    const equator = new THREE.Mesh(
+      new THREE.TorusGeometry(2.15, 0.07, 8, 48),
+      new THREE.MeshBasicMaterial({ color: GDG.blue }),
+    );
+    equator.position.copy(orb.position);
+    equator.rotation.x = Math.PI / 2;
+    const plinth = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 1.15, orbY - 1.5, 16),
+      new THREE.MeshStandardMaterial({ color: 0xf8f7f3, roughness: 0.6 }),
+    );
+    plinth.position.set(ORB_X, (orbY - 1.5) / 2, 0);
+    const orbLabel = makeLabel({ css: "#4285F4", name: "ONE SPACE", size: "768d" });
+    orbLabel.position.set(ORB_X, orbY + 3.3, 0);
+    gates.add(orb, equator, plinth, orbLabel);
+
+    // Flow dots: each one starts at its own gate and travels through the rest into the orb
+    const dots = [];
+    MODS.forEach((mod, i) => {
+      for (let k = 0; k < 3; k++) {
+        const dot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.2, 12, 8),
+          new THREE.MeshBasicMaterial({ color: mod.color }),
+        );
+        gates.add(dot);
+        dots.push({ mesh: dot, from: GATE_X[i] + 2.2, lane: (i - 1.5) * 0.55, phase: k / 3 + i * 0.11 });
+      }
+    });
+    this.gateFlow = { dots, orb, equator, toX: ORB_X, y: orbY };
+
     gates.position.set(SITE.gates[0], terrainHeight(...SITE.gates), SITE.gates[1]);
     this.promptGatesGroup = gates;
     this.scene.add(gates);
@@ -5758,6 +5827,16 @@ export class IstanbulWorld3D {
         tb.mesh.position.y = tb.baseY + Math.sin(t * 2.2 + tb.idx * 0.8) * 0.28;
         tb.mesh.rotation.y = t * 0.55 + tb.idx;
       });
+    }
+    if (this.promptGatesGroup.visible && this.gateFlow) {
+      const f = this.gateFlow;
+      f.dots.forEach((d) => {
+        const p = (t * 0.22 + d.phase) % 1;
+        d.mesh.position.set(d.from + (f.toX - d.from) * p, f.y - 0.4 + Math.sin(p * Math.PI) * 0.5, d.lane * (1 - p));
+        d.mesh.scale.setScalar(p > 0.9 ? (1 - p) * 10 : 1);
+      });
+      f.orb.scale.setScalar(1 + Math.sin(t * 2.4) * 0.03);
+      f.equator.rotation.z = t * 0.6;
     }
     if (this.unitSphereGroup && this.unitSphereGroup.visible) {
       this.unitSphereGroup.rotation.y = t * 0.2;
