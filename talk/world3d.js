@@ -3809,7 +3809,8 @@ export class IstanbulWorld3D {
       sprite.renderOrder = 5;
       return sprite;
     };
-    const makeArch = (mod, x) => {
+    const arches = [];
+    const makeArch = (mod, x, idx) => {
       const a = new THREE.Group();
       const mat = new THREE.MeshPhysicalMaterial({
         color: mod.color,
@@ -3820,6 +3821,18 @@ export class IstanbulWorld3D {
       });
       const top = new THREE.Mesh(new THREE.TorusGeometry(R, 0.26, 12, 32, Math.PI), mat);
       top.position.y = H;
+      // a soft halo that lights up when this gate is picked
+      const halo = new THREE.Mesh(
+        new THREE.TorusGeometry(R, 0.62, 12, 32, Math.PI),
+        new THREE.MeshBasicMaterial({
+          color: mod.color,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        }),
+      );
+      halo.position.y = H;
       const pL = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, H, 12), mat);
       pL.position.set(-R, H / 2, 0);
       const pR = pL.clone();
@@ -3827,15 +3840,19 @@ export class IstanbulWorld3D {
       a.add(top, pL, pR);
       a.children.forEach((c) => {
         c.castShadow = true;
+        c.userData.gateIndex = idx;
       });
+      a.add(halo);
+      arches.push({ group: a, mat, halo, label: null, color: new THREE.Color(mod.color) });
       const label = makeLabel(mod);
       label.position.set(0, H + R + 1.2, 0);
       a.add(label);
+      arches[idx].label = label;
       a.position.set(x, 0, 0);
       a.rotation.y = Math.PI / 2;
       return a;
     };
-    MODS.forEach((mod, i) => gates.add(makeArch(mod, GATE_X[i])));
+    MODS.forEach((mod, i) => gates.add(makeArch(mod, GATE_X[i], i)));
 
     // The shared space: one orb on a short plinth, with a thin equator ring
     const orbY = H + 0.6;
@@ -3874,13 +3891,23 @@ export class IstanbulWorld3D {
       for (let k = 0; k < 3; k++) {
         const dot = new THREE.Mesh(
           new THREE.SphereGeometry(0.2, 12, 8),
-          new THREE.MeshBasicMaterial({ color: mod.color }),
+          new THREE.MeshBasicMaterial({ color: mod.color, transparent: true }),
         );
         gates.add(dot);
-        dots.push({ mesh: dot, from: GATE_X[i] + 2.2, lane: (i - 1.5) * 0.55, phase: k / 3 + i * 0.11 });
+        dots.push({ mesh: dot, gate: i, from: GATE_X[i] + 2.2, lane: (i - 1.5) * 0.55, phase: k / 3 + i * 0.11 });
       }
     });
-    this.gateFlow = { dots, orb, equator, toX: ORB_X, y: orbY };
+    this.gateFlow = {
+      dots,
+      orb,
+      equator,
+      arches,
+      toX: ORB_X,
+      y: orbY,
+      active: -1,
+      flash: 0,
+      sky: new THREE.Color(GDG.sky),
+    };
 
     gates.position.set(SITE.gates[0], terrainHeight(...SITE.gates), SITE.gates[1]);
     this.promptGatesGroup = gates;
@@ -5271,6 +5298,13 @@ export class IstanbulWorld3D {
     this.remixArcGroup.add(tube, beacon, this.remixSpark);
   }
 
+  // Stop 05: light up one modality gate (0 text, 1 vision, 2 audio, 3 video), or -1 for none
+  setActiveGate(i) {
+    if (!this.gateFlow) return;
+    this.gateFlow.active = i;
+    this.gateFlow.flash = i < 0 ? 0 : 1;
+  }
+
   setMatryoshkaDim(dim) {
     this.activeDim = dim;
     this.matryoshkaTowers.forEach((info, d) => {
@@ -5426,6 +5460,18 @@ export class IstanbulWorld3D {
       );
       if (hits.length && hits[0].object.userData.doc) {
         this.selectGalaxyDoc(hits[0].object.userData.doc.id, true);
+        return;
+      }
+    }
+
+    if (this.promptGatesGroup.visible && this.gateFlow) {
+      const meshes = [];
+      this.gateFlow.arches.forEach((a) => a.group.children.forEach((c) => c.isMesh && c !== a.halo && meshes.push(c)));
+      const hits = this.raycaster.intersectObjects(meshes, false);
+      if (hits.length && hits[0].object.userData.gateIndex !== undefined) {
+        const i = hits[0].object.userData.gateIndex;
+        this.setActiveGate(i);
+        if (this.callbacks.onSelectGate) this.callbacks.onSelectGate(i);
         return;
       }
     }
@@ -5830,12 +5876,31 @@ export class IstanbulWorld3D {
     }
     if (this.promptGatesGroup.visible && this.gateFlow) {
       const f = this.gateFlow;
+      f.flash = Math.max(0, f.flash - dt * 1.6);
+      const k = 1 - Math.exp(-dt * 8);
+      f.arches.forEach((a, i) => {
+        const on = i === f.active;
+        const glow = on ? 1.5 + Math.sin(t * 5) * 0.35 + f.flash * 1.5 : f.active < 0 ? 0.18 : 0.06;
+        a.mat.emissiveIntensity += (glow - a.mat.emissiveIntensity) * k;
+        const halo = on ? 0.42 + Math.sin(t * 5) * 0.12 + f.flash * 0.4 : 0;
+        a.halo.material.opacity += (halo - a.halo.material.opacity) * k;
+        const s = on ? 1.06 + f.flash * 0.12 : 1;
+        a.group.scale.setScalar(a.group.scale.x + (s - a.group.scale.x) * k);
+        a.label.material.opacity += ((f.active < 0 || on ? 1 : 0.45) - a.label.material.opacity) * k;
+      });
       f.dots.forEach((d) => {
         const p = (t * 0.22 + d.phase) % 1;
         d.mesh.position.set(d.from + (f.toX - d.from) * p, f.y - 0.4 + Math.sin(p * Math.PI) * 0.5, d.lane * (1 - p));
-        d.mesh.scale.setScalar(p > 0.9 ? (1 - p) * 10 : 1);
+        const on = f.active < 0 || d.gate === f.active;
+        d.mesh.scale.setScalar((p > 0.9 ? (1 - p) * 10 : 1) * (d.gate === f.active ? 1.6 : 1));
+        d.mesh.material.opacity += ((on ? 1 : 0.25) - d.mesh.material.opacity) * k;
       });
-      f.orb.scale.setScalar(1 + Math.sin(t * 2.4) * 0.03);
+      // the orb takes the picked gate's color: everything lands in the same space
+      const target = f.active < 0 ? f.sky : f.arches[f.active].color;
+      f.orb.material.emissive.lerp(target, k);
+      f.orb.material.emissiveIntensity +=
+        ((f.active < 0 ? 0.35 : 0.7 + f.flash * 0.6) - f.orb.material.emissiveIntensity) * k;
+      f.orb.scale.setScalar(1 + Math.sin(t * 2.4) * 0.03 + f.flash * 0.08);
       f.equator.rotation.z = t * 0.6;
     }
     if (this.unitSphereGroup && this.unitSphereGroup.visible) {

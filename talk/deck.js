@@ -518,6 +518,7 @@ const state = {
   showPatchGrid: false,
   activeRemix: "galata+cami",
   activeDim: 256,
+  activeGate: -1, // stop 5: the lit modality gate, -1 for none
   activeRoute: "manzara",
   activePairScore: 0.847,
   labelsOn: true,
@@ -1467,6 +1468,18 @@ function setCodeTab(open) {
   renderStopCard(state.stop);
 }
 
+// Stop 5: a tile or a gate in the scene lights up that modality's gate; picking it again turns it off
+function selectGate(i, fromWorld = false) {
+  state.activeGate = !fromWorld && i === state.activeGate ? -1 : i;
+  if (!fromWorld) state.world?.setActiveGate(state.activeGate);
+  if (state.activeGate >= 0) window.IstanbulAudio.playPluck(state.activeGate * 2);
+  document.querySelectorAll("#gateTiles [data-gate]").forEach((b) => {
+    const on = Number(b.dataset.gate) === state.activeGate;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-pressed", on);
+  });
+}
+
 function renderStopCard(i) {
   if (state.screen !== "stop" || i !== state.stop) return;
   const card = $("storyCard");
@@ -1679,13 +1692,25 @@ const DEMOS = [
   () => ({
     source: null,
     html: `
-      <div class="tile-grid">
-        <div class="tile blue"><strong>Text and code</strong><span>270M · 8K context</span><em>MTEB Code 78.7</em></div>
-        <div class="tile yellow"><strong>+ Vision</strong><span>+170M · 280 tokens per image</span><em>MIEB 64.6</em></div>
-        <div class="tile red"><strong>+ Audio</strong><span>+300M · 16 kHz · up to 5.5 min</span><em>MSEB 69.5</em></div>
-        <div class="tile green"><strong>Full + video</strong><span>740M · 1 fps</span><em>MMEB 50.7</em></div>
+      <div class="tile-grid" id="gateTiles">
+        ${[
+          ["blue", "Text and code", "270M · 8K context", "MTEB Code 78.7"],
+          ["yellow", "+ Vision", "+170M · 280 tokens per image", "MIEB 64.6"],
+          ["red", "+ Audio", "+300M · 16 kHz · up to 5.5 min", "MSEB 69.5"],
+          ["green", "Full + video", "740M · 1 fps", "MMEB 50.7"],
+        ]
+          .map(
+            ([c, name, size, score], i) =>
+              `<button type="button" class="tile gate-tile ${c} ${i === state.activeGate ? "active" : ""}" data-gate="${i}" aria-pressed="${i === state.activeGate}"><strong>${name}</strong><span>${size}</span><em>${score}</em></button>`,
+          )
+          .join("")}
       </div>
       <div class="formula-pill">Every encoder writes into one 768d space. Media takes no text prefix.</div>`,
+    bind: () => {
+      document.querySelectorAll("#gateTiles [data-gate]").forEach((btn) => {
+        btn.addEventListener("click", () => selectGate(Number(btn.dataset.gate)));
+      });
+    },
   }),
   // 6. Audio soundboard
   () => {
@@ -2314,6 +2339,7 @@ async function init() {
       window.IstanbulAudio.playPluck(doc.title.length);
       renderStopCard(3);
     },
+    onSelectGate: (i) => selectGate(i, true),
     onSelectDim: (dim) => {
       state.activeDim = dim;
       window.IstanbulAudio.playMatryoshka(dim);
