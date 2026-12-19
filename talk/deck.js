@@ -473,6 +473,8 @@ const ABOUT_NOTES =
   "Quick intro: Senior ML Engineer at Ultralytics working on vision models, ultralytics/inference (Rust and WASM/WebGPU), and obss/sahi (sliced small-object detection), plus Fedora Linux contributor since 2011 and GDG organizer. Today combines both our 30-minute stage talk and hands-on workshop with the pixel-art Istanbul demo. Press Enter for Stop 1 at Eminonu.";
 const CODE_NOTES =
   "The whole talk in one file. Each colored block is the code from one slide. Point at the run command and the Copy button, then press Next for the closing.";
+const CV_NOTES =
+  "From my day job in computer vision: before anyone labels a single box, embed every image once. Three cheap checks come out of the same vectors. 1) Wrong labels: compare each photo with its own caption. Our 'Kadıköy Market' photo is really Haydarpaşa Station, and its caption ranks 98 of 169. 2) Near duplicates: two different aerial shots of the Golden Horn score 0.944, so keep one. 3) Odd ones out: Turkish coffee and the Istanbulkart validator look like nothing else in the set. Same idea works on YOLO crops. Run it yourself with scripts/data/check_photos.py.";
 const ARCH_NOTES =
   "The whole walk on one screen. Left to right: the data, the one model with four encoders, the index we build once, and the places it runs. Build once with the document prompt, then every query uses the same model with the query prompt and a dot product. Tap a stop chip to jump back if someone asks. Then press Next to ask the DevFest program live.";
 const ASK_NOTES =
@@ -781,6 +783,7 @@ function buildMetroRail() {
     rail.appendChild(dot);
   });
   rail.appendChild(cap(ARCH_POS, "Map", "How it all fits together"));
+  rail.appendChild(cap(CV_POS, "Vision", "Clean vision data with image embeddings"));
   rail.appendChild(cap(ASK_POS, "Ask", "Ask the DevFest program"));
   rail.appendChild(cap(CODE_POS, "Code", "The full code in one file"));
   rail.appendChild(cap(END_POS, "End", "Thank you"));
@@ -789,13 +792,15 @@ function buildMetroRail() {
 const COVER_POS = -2;
 const ABOUT_POS = -1;
 const ARCH_POS = STOPS.length;
-const ASK_POS = STOPS.length + 1;
-const CODE_POS = STOPS.length + 2;
-const END_POS = STOPS.length + 3;
+const CV_POS = STOPS.length + 1;
+const ASK_POS = STOPS.length + 2;
+const CODE_POS = STOPS.length + 3;
+const END_POS = STOPS.length + 4;
 const SCREEN_AT = {
   [COVER_POS]: "cover",
   [ABOUT_POS]: "about",
   [ARCH_POS]: "arch",
+  [CV_POS]: "cv",
   [ASK_POS]: "ask",
   [CODE_POS]: "code",
   [END_POS]: "end",
@@ -822,6 +827,7 @@ function goToStop(idx, instant = false) {
   document.body.classList.toggle("on-code", state.screen === "code");
   document.body.classList.toggle("on-ask", state.screen === "ask");
   document.body.classList.toggle("on-arch", state.screen === "arch");
+  document.body.classList.toggle("on-cv", state.screen === "cv");
   document.body.classList.toggle("on-stop", state.screen === "stop");
   if (state.screen !== "stop") document.body.classList.remove("code-open");
 
@@ -839,7 +845,9 @@ function goToStop(idx, instant = false) {
                 ? "Ask"
                 : state.screen === "arch"
                   ? "Map"
-                  : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
+                  : state.screen === "cv"
+                    ? "Vision"
+                    : `${String(camIdx + 1).padStart(2, "0")} / ${STOPS.length}`;
   }
   $("btnPrev").disabled = pos <= COVER_POS;
   $("btnNext").disabled = pos >= END_POS;
@@ -851,12 +859,14 @@ function goToStop(idx, instant = false) {
         : pos === STOPS.length - 1
           ? "The big picture"
           : pos === ARCH_POS
-            ? "Ask DevFest"
-            : pos === ASK_POS
-              ? "Full code"
-              : pos === CODE_POS
-                ? "Finish"
-                : "Next";
+            ? "Vision data"
+            : pos === CV_POS
+              ? "Ask DevFest"
+              : pos === ASK_POS
+                ? "Full code"
+                : pos === CODE_POS
+                  ? "Finish"
+                  : "Next";
 
   document.querySelectorAll("#metroRail [data-pos]").forEach((el) => {
     const p = Number(el.dataset.pos);
@@ -876,6 +886,7 @@ function goToStop(idx, instant = false) {
       about: "About Me · Onuralp SEZER",
       ask: "Ask DevFest",
       arch: "The big picture",
+      cv: "Vision data",
       code: "Full code",
       end: "Closing",
     };
@@ -883,6 +894,7 @@ function goToStop(idx, instant = false) {
       cover: COVER_NOTES,
       about: ABOUT_NOTES,
       arch: ARCH_NOTES,
+      cv: CV_NOTES,
       ask: ASK_NOTES,
       code: CODE_NOTES,
       end: END_NOTES,
@@ -942,6 +954,8 @@ function renderScreen(kind) {
     renderAskScreen(el);
   } else if (kind === "arch") {
     renderArchScreen(el);
+  } else if (kind === "cv") {
+    renderCvScreen(el);
   } else if (kind === "about") {
     el.innerHTML = `
       <div class="screen-card">
@@ -1011,6 +1025,72 @@ function renderScreen(kind) {
     $("btnEndFinale").addEventListener("click", () => window.IstanbulAudio.playFinale());
     $("btnEndBack").addEventListener("click", () => goToStop(CODE_POS));
   }
+}
+
+/* ---------- Vision data: the same image vectors catch wrong labels, near duplicates and odd ones out ---------- */
+// Numbers from scripts/data/check_photos.py on index/istanbul.npz (107 photos, 169 captions, 768d)
+const CV_FINDINGS = [
+  {
+    tone: "red",
+    tag: "Wrong label",
+    title: "Photo and caption disagree",
+    photos: [["kadikoy-carsi.jpg", "Labeled “Kadıköy Market”"]],
+    score: "rank 98 / 169",
+    note: "The photo is really Haydarpaşa Station. Its own caption ranks 98th, so it goes to review first.",
+  },
+  {
+    tone: "yellow",
+    tag: "Near duplicate",
+    title: "Two shots, one view",
+    photos: [
+      ["yagmurlu-gun.jpg", "Rainy day plan"],
+      ["galata-koprusu.jpg", "Galata Köprüsü"],
+    ],
+    score: "cos 0.944",
+    note: "Both are the Golden Horn from above. Keep one and skip a label.",
+  },
+  {
+    tone: "blue",
+    tag: "Odd one out",
+    title: "Rare looks in the set",
+    photos: [
+      ["turk-kahvesi.jpg", "Turkish coffee"],
+      ["istanbulkart.jpg", "Istanbulkart"],
+    ],
+    score: "lowest mean cos",
+    note: "Close-ups among skylines. Label these early or collect more like them.",
+  },
+];
+const CV_CREDITS =
+  "Photos (Wikimedia Commons): Kadıköy Market by Starliner, CC BY-SA 3.0 · Rainy day plan by Selda Yildiz and Erol Gülsen, CC BY-SA 3.0 DE · Galata Köprüsü by Rrburke, CC BY-SA 3.0 · Turkish coffee by Eaeeae, CC BY-SA 3.0 · Istanbulkart by Kurmanbek, CC BY-SA 4.0";
+
+function renderCvScreen(el) {
+  const card = (f) => `
+    <section class="cv-card ${f.tone}">
+      <header class="cv-head"><span class="cv-tag">${f.tag}</span><span class="cv-score">${f.score}</span></header>
+      <div class="cv-photos n${f.photos.length}">
+        ${f.photos.map(([file, alt]) => `<figure><img src="../images/${file}" alt="${escapeHtml(alt)}" loading="lazy" /><figcaption>${escapeHtml(alt)}</figcaption></figure>`).join("")}
+      </div>
+      <h2>${escapeHtml(f.title)}</h2>
+      <p>${escapeHtml(f.note)}</p>
+    </section>`;
+  el.innerHTML = `
+    <div class="screen-card">
+      <div class="screen-body cv-screen">
+        <div class="screen-event">
+          ${GDG_MARK_IMG}
+          From my day job in computer vision
+        </div>
+        <h1 class="arch-title">Clean the data before you label it</h1>
+        <p class="cv-lead">Embed every image once. The same vectors find the photos worth a second look, before an annotator spends time on them.</p>
+        <div class="cv-grid">${CV_FINDINGS.map(card).join("")}</div>
+        <div class="arch-lanes">
+          <div class="arch-lane build"><span class="arch-lane-tag">Our photos</span>Only 50 of 107 photos rank their own caption first, and 71 land in the top 3. The rest are the review queue.</div>
+          <div class="arch-lane query"><span class="arch-lane-tag">Your dataset</span>Same idea on detection crops: embed each box and flag the ones that sit far from their class.</div>
+        </div>
+        <div class="credit-line">${CV_CREDITS}</div>
+      </div>
+    </div>`;
 }
 
 /* ---------- The big picture: the whole system on one screen, each block linked to the stop that explains it ---------- */
@@ -2454,6 +2534,7 @@ async function init() {
   if (hash === "end") goToStop(END_POS, true);
   else if (hash === "ask") goToStop(ASK_POS, true);
   else if (hash === "arch") goToStop(ARCH_POS, true);
+  else if (hash === "vision") goToStop(CV_POS, true);
   else if (hash === "code") goToStop(CODE_POS, true);
   else if (hash === "about") goToStop(ABOUT_POS, true);
   else if (hash && hashStop >= 1 && hashStop <= STOPS.length) goToStop(hashStop - 1, true);
