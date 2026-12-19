@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#0b1020" />
+<title>Speech card</title>
+<style>
+  :root { --fs: 19px; --bg: #0b1020; --card: #141b31; --ink: #eef1f8; --dim: #9aa6c3; --acc: #63c5f2; --num: #fbbc04; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 400 var(--fs)/1.5 system-ui, -apple-system, sans-serif;
+               -webkit-text-size-adjust: 100%; }
+  body { display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+  header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #222b47; font-size: 15px; }
+  header .pos { font-weight: 700; color: var(--acc); }
+  header .clock { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #1d2644; }
+  header .clock.late { background: #5a1d24; color: #ffd0d0; }
+  header button, .tools button { background: #1d2644; color: var(--ink); border: 1px solid #33406a; border-radius: 999px; padding: 6px 12px; font: 600 14px system-ui; }
+  header button[aria-pressed="true"] { background: var(--acc); color: #06213c; border-color: var(--acc); }
+  main { flex: 1; overflow-y: auto; padding: 14px 16px 24px; -webkit-overflow-scrolling: touch; }
+  .meta { color: var(--dim); font-size: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .meta b { color: var(--num); }
+  h1 { font-size: 1.25em; line-height: 1.25; margin: 6px 0 12px; }
+  .say { background: var(--card); border-left: 4px solid var(--acc); border-radius: 10px; padding: 12px 14px; margin: 0 0 14px; }
+  .say p { margin: 0 0 10px; } .say p:last-child { margin: 0; }
+  h2 { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); margin: 16px 0 6px; }
+  ul { margin: 0; padding-left: 1.1em; } li { margin: 0 0 6px; }
+  .nums li b { color: var(--num); }
+  .do { background: #1b2a1f; border-left: 4px solid #34a853; border-radius: 10px; padding: 10px 14px; }
+  .next { color: var(--dim); font-style: italic; margin-top: 14px; }
+  code { font: 0.85em ui-monospace, monospace; background: #222b47; padding: 1px 5px; border-radius: 5px; word-break: break-all; }
+  nav.bar { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; padding: 10px 12px; border-top: 1px solid #222b47; }
+  nav.bar button { min-height: 54px; border-radius: 14px; border: 0; font: 700 17px system-ui; background: #1d2644; color: var(--ink); }
+  nav.bar .go { background: var(--acc); color: #06213c; }
+  nav.bar .mid { padding: 0 16px; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 16px 12px; }
+  #list { position: fixed; inset: 0; background: rgba(5, 8, 18, .96); overflow-y: auto; padding: 16px; display: none; z-index: 5; }
+  #list.open { display: block; }
+  #list button { display: flex; gap: 10px; width: 100%; text-align: left; background: var(--card); color: var(--ink); border: 1px solid #222b47;
+                 border-radius: 10px; padding: 12px; margin: 0 0 8px; font: 500 16px system-ui; }
+  #list button.cur { border-color: var(--acc); }
+  #list .t { color: var(--num); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+</style>
+</head>
+<body>
+<header>
+  <span class="pos" id="pos"></span>
+  <button id="tr" aria-pressed="false">TR</button><button id="en" aria-pressed="false">EN</button>
+  <span class="clock" id="clock" title="Tap to start or pause, hold to reset">00:00</span>
+</header>
+<main id="main"></main>
+<div class="tools">
+  <button id="smaller">A−</button><button id="bigger">A+</button>
+</div>
+<nav class="bar">
+  <button id="prev">‹ <span data-l="prev"></span></button>
+  <button class="mid" id="all">☰</button>
+  <button class="go" id="next"><span data-l="next"></span> ›</button>
+</nav>
+<div id="list"></div>
+
+<script>
+// One card per deck screen, in deck order. "at" is the target time on the stage clock.
+const CARDS = [
+  {
+    at: "", place: { en: "Cover", tr: "Kapak" },
+    title: { en: "Walk Across Istanbul's Meaning Space", tr: "İstanbul'un Anlam Uzayında Bir Yürüyüş" },
+    say: {
+      en: ["Hi everyone, welcome to DevFest İstanbul 2026.",
+           "For the next 30 minutes we walk across Istanbul. Every stop is one piece of a semantic search engine called Nerede, and everything you see runs locally with EmbeddingGemma 2."],
+      tr: ["Herkese merhaba, DevFest İstanbul 2026'ya hoş geldiniz.",
+           "Önümüzdeki 30 dakikada İstanbul'u yürüyerek geçeceğiz. Her durak, Nerede adlı anlamsal arama motorunun bir parçası. Gördüğünüz her şey EmbeddingGemma 2 ile yerelde çalışıyor."],
+    },
+    nums: { en: ["12 stops, 30 minutes", "Words, photos and sound in one 768d map"], tr: ["12 durak, 30 dakika", "Kelimeler, fotoğraflar ve sesler tek bir 768 boyutlu haritada"] },
+    do: { en: "Press Enter for About Me.", tr: "Hakkımda ekranı için Enter." },
+  },
+  {
+    at: "", place: { en: "About Me", tr: "Hakkımda" },
+    title: { en: "Onuralp SEZER", tr: "Onuralp SEZER" },
+    say: {
+      en: ["Quick intro. I'm a Senior ML Engineer at Ultralytics, working on vision models.",
+           "I work on ultralytics/inference, which runs models in Rust and in the browser with WASM and WebGPU, and on SAHI for sliced small object detection. I've contributed to Fedora Linux since 2011 and I'm a GDG organizer.",
+           "Today is a stage talk and a hands-on workshop together, so everything I show, you can run yourself later."],
+      tr: ["Kısaca kendimden bahsedeyim. Ultralytics'te Senior ML Engineer olarak görüntü modelleri üzerinde çalışıyorum.",
+           "ultralytics/inference üzerinde çalışıyorum; modelleri Rust'ta ve tarayıcıda WASM ve WebGPU ile çalıştırıyor. Bir de küçük nesne tespiti için dilimleme yapan SAHI var. 2011'den beri Fedora Linux katkıcısıyım ve GDG organizatörüyüm.",
+           "Bugün sahne konuşması ve uygulamalı atölye bir arada; burada gösterdiğim her şeyi sonra kendiniz çalıştırabilirsiniz."],
+    },
+    do: { en: "Press Enter for Stop 1 at Eminönü.", tr: "1. durak Eminönü için Enter." },
+  },
+  {
+    at: "00:00", place: { en: "Eminönü Waterfront", tr: "Eminönü Sahili" },
+    title: { en: "Nerede? Semantic search for Istanbul", tr: "Nerede? İstanbul için anlamsal arama" },
+    say: {
+      en: ["Let's start with a question. One person asks in Turkish: nerede balık ekmek yenir? Another asks in English: best fish sandwich near the bridge.",
+           "These two questions share zero words. A keyword search sees nothing in common. But both find the same place first: Balık ekmek.",
+           "That is what an embedding model gives us: search by meaning, not by spelling."],
+      tr: ["Bir soruyla başlayalım. Biri Türkçe soruyor: nerede balık ekmek yenir? Diğeri İngilizce: best fish sandwich near the bridge.",
+           "Bu iki soruda ortak tek bir kelime yok. Anahtar kelime araması aralarında hiçbir bağ görmez. Ama ikisi de ilk sırada aynı yeri buluyor: Balık ekmek.",
+           "Embedding modelinin bize verdiği şey bu: yazılışa göre değil, anlama göre arama."],
+    },
+    nums: {
+      en: ["<b>169</b> docs and <b>107</b> photos, Turkish and English", "Shared words: <b>0</b>, cosine between the questions: <b>0.745</b>", "Balık ekmek first in both: <b>0.827</b> (TR) and <b>0.760</b> (EN)"],
+      tr: ["<b>169</b> doküman ve <b>107</b> fotoğraf, Türkçe ve İngilizce", "Ortak kelime: <b>0</b>, iki soru arası kosinüs: <b>0.745</b>", "İkisinde de ilk sıra Balık ekmek: <b>0.827</b> (TR) ve <b>0.760</b> (EN)"],
+    },
+    do: { en: "Optional: press M for sound.", tr: "İsterseniz M ile sesi açın." },
+    next: { en: "So how does text become a vector? Let's walk onto Galata Bridge.", tr: "Peki metin nasıl vektöre dönüşüyor? Galata Köprüsü'ne yürüyelim." },
+  },
+  {
+    at: "02:30", place: { en: "Galata Bridge", tr: "Galata Köprüsü" },
+    title: { en: "How EmbeddingGemma 2 turns text into vectors", tr: "EmbeddingGemma 2 metni nasıl vektöre çevirir" },
+    say: {
+      en: ["The text encoder splits a sentence into subword tokens.",
+           "Self-attention lets every token look at the others, so a word gets its meaning from context.",
+           "At the end we average the tokens, normalize to length one, and get 768 numbers. That single vector is the meaning of the whole sentence."],
+      tr: ["Metin kodlayıcı cümleyi alt kelime parçalarına, yani token'lara ayırıyor.",
+           "Self-attention sayesinde her token diğerlerine bakıyor; bir kelime anlamını bağlamdan alıyor.",
+           "Sonunda token'ların ortalamasını alıp uzunluğu bire normalize ediyoruz ve 768 sayı elde ediyoruz. Bu tek vektör, cümlenin tamamının anlamı."],
+    },
+    nums: {
+      en: ["Text encoder: <b>270M</b> parameters", "Context window: <b>8,192</b> tokens", "<b>100+</b> languages", "Output: <b>768</b> floats, unit length"],
+      tr: ["Metin kodlayıcı: <b>270M</b> parametre", "Bağlam penceresi: <b>8.192</b> token", "<b>100+</b> dil", "Çıktı: <b>768</b> sayı, birim uzunlukta"],
+    },
+    next: { en: "Now what do we do with those vectors?", tr: "Peki bu vektörlerle ne yapıyoruz?" },
+  },
+  {
+    at: "05:30", place: { en: "Unit Hypersphere", tr: "Birim Hiperküre" },
+    title: { en: "Task prompts and cosine geometry", tr: "Görev istemleri ve kosinüs geometrisi" },
+    say: {
+      en: ["Two practical rules.",
+           "First, retrieval is asymmetric. A query and a document get different prefixes. Images, audio and video get no prefix at all.",
+           "Second, every vector has length one, so cosine similarity becomes a single dot product: a @ b. That's the whole search math."],
+      tr: ["İki pratik kural var.",
+           "Birincisi, arama asimetrik. Sorguya ve dokümana farklı önekler veriliyor. Görsel, ses ve videoya hiç önek verilmiyor.",
+           "İkincisi, her vektörün uzunluğu bir; böylece kosinüs benzerliği tek bir nokta çarpımına dönüşüyor: a @ b. Aramanın bütün matematiği bu."],
+    },
+    nums: {
+      en: ["Galata Kulesi + Kız Kulesi: <b>0.847</b>", "Ayasofya + Sultanahmet: <b>0.751</b>", "Balık ekmek + Simit: <b>0.717</b>", "Balık ekmek + Topkapı: <b>0.611</b>"],
+      tr: ["Galata Kulesi + Kız Kulesi: <b>0.847</b>", "Ayasofya + Sultanahmet: <b>0.751</b>", "Balık ekmek + Simit: <b>0.717</b>", "Balık ekmek + Topkapı: <b>0.611</b>"],
+    },
+    do: { en: "Code lives in nerede/prompts.py.", tr: "Kod: nerede/prompts.py" },
+  },
+  {
+    at: "08:30", place: { en: "Bosphorus Overview", tr: "Boğaz'a Bakış" },
+    title: { en: "Building and searching a tiny vector index", tr: "Küçük bir vektör indeksi kurmak ve aramak" },
+    say: {
+      en: ["Our index is not a database. It's one NumPy matrix.",
+           "Every document and every photo is one row. A search is one matrix multiply and a sort.",
+           "Watch the guide documents move from where they are on the map to where they are in meaning."],
+      tr: ["İndeksimiz bir veritabanı değil; tek bir NumPy matrisi.",
+           "Her doküman ve her fotoğraf bir satır. Arama, bir matris çarpımı ve bir sıralama.",
+           "Rehber dokümanlarının haritadaki yerlerinden anlamdaki yerlerine nasıl taşındığına bakın."],
+    },
+    nums: {
+      en: ["<b>169</b> docs: the <b>147</b> doc guide plus today's <b>22</b> talks", "<b>107</b> photos", "<b>253</b> real vectors in the morph"],
+      tr: ["<b>169</b> doküman: <b>147</b> dokümanlık rehber ve bugünün <b>22</b> konuşması", "<b>107</b> fotoğraf", "Dönüşümde <b>253</b> gerçek vektör"],
+    },
+    do: { en: "Click “Morph to Meaning”. Code: nerede/index.py.", tr: "“Morph to Meaning” düğmesine tıklayın. Kod: nerede/index.py" },
+  },
+  {
+    at: "11:30", place: { en: "Karaköy Modality Gates", tr: "Karaköy Modalite Kapıları" },
+    title: { en: "One checkpoint, four modalities", tr: "Tek checkpoint, dört modalite" },
+    say: {
+      en: ["Here are four gates: text, image, audio and video. They all lead into the same 768d space.",
+           "You load only the encoders you need. If you only search text, you only load the text encoder.",
+           "Media goes in raw, with no text prefix. And it's all Apache 2.0."],
+      tr: ["Dört kapı var: metin, görsel, ses ve video. Hepsi aynı 768 boyutlu uzaya çıkıyor.",
+           "Sadece ihtiyacınız olan kodlayıcıları yüklüyorsunuz. Yalnızca metin arıyorsanız yalnızca metin kodlayıcısını yüklersiniz.",
+           "Medya ham haliyle giriyor, metin öneki yok. Hepsi Apache 2.0."],
+    },
+    nums: {
+      en: ["Text <b>270M</b>", "+ vision <b>170M</b>, <b>280</b> tokens per image", "+ audio <b>300M</b>, <b>16 kHz</b>, <b>25</b> tokens/s, up to <b>5.5</b> min", "All together with video: <b>740M</b>"],
+      tr: ["Metin <b>270M</b>", "+ görsel <b>170M</b>, görsel başına <b>280</b> token", "+ ses <b>300M</b>, <b>16 kHz</b>, saniyede <b>25</b> token, <b>5,5</b> dakikaya kadar", "Video ile hepsi: <b>740M</b>"],
+    },
+  },
+  {
+    at: "14:00", place: { en: "Şehir Hatları Ferry", tr: "Şehir Hatları Vapuru" },
+    title: { en: "Audio embeddings and the modality gap", tr: "Ses embedding'leri ve modalite boşluğu" },
+    say: {
+      en: ["These are real Istanbul sounds: a saz semaisi, tea being poured, the tram bell.",
+           "Here's the surprise: raw audio vectors all point in roughly one direction, a shared “this is audio” direction. So everything looks similar to everything.",
+           "The fix is simple. Subtract the mean clip vector, center=True, and what's unique about each sound comes out."],
+      tr: ["Bunlar gerçek İstanbul sesleri: bir saz semaisi, bardağa dökülen çay, tramvay zili.",
+           "Sürpriz şu: ham ses vektörlerinin hepsi aşağı yukarı tek bir yöne bakıyor, ortak bir “bu bir ses” yönüne. Bu yüzden her şey her şeye benziyor.",
+           "Çözüm basit. Ortalama klip vektörünü çıkarıyoruz, center=True, ve her sesin kendine özgü tarafı ortaya çıkıyor."],
+    },
+    nums: { en: ["Clips at <b>16 kHz</b>, <b>25</b> tokens per second", "CC0 and CC-BY clips in data/audio/"], tr: ["Klipler <b>16 kHz</b>, saniyede <b>25</b> token", "data/audio/ içinde CC0 ve CC-BY klipler"] },
+    do: { en: "Play saz semaisi, tea pour, tram bell.", tr: "Saz semaisi, çay, tramvay zilini çalın." },
+  },
+  {
+    at: "16:30", place: { en: "Balat & Cihangir", tr: "Balat ve Cihangir" },
+    title: { en: "Photo search and region vision", tr: "Fotoğraf arama ve bölge görüşü" },
+    say: {
+      en: ["These photos are not in the index. The model has never seen them, so this isn't cheating.",
+           "On the cat photo, a COCO detector finds a cat, and EmbeddingGemma 2 finds “İstanbul'un kedileri”.",
+           "On the simit photo, COCO says donut. EmbeddingGemma 2 still ranks Simit first. Cropping regions like this connects to sliced detection in SAHI."],
+      tr: ["Bu fotoğraflar indekste yok. Model onları hiç görmedi, yani hile yok.",
+           "Kedi fotoğrafında COCO dedektörü kediyi buluyor, EmbeddingGemma 2 de “İstanbul'un kedileri”ni buluyor.",
+           "Simit fotoğrafında COCO donut diyor. EmbeddingGemma 2 yine de Simit'i ilk sıraya koyuyor. Bölge kırpma, SAHI'deki dilimli tespitle aynı fikir."],
+    },
+    nums: {
+      en: ["<b>27</b> unseen photos", "Top-1: <b>0.74</b>, top-3: <b>0.85</b>", "Cat detection: <b>0.999</b>"],
+      tr: ["<b>27</b> görülmemiş fotoğraf", "Top-1: <b>0.74</b>, top-3: <b>0.85</b>", "Kedi tespiti: <b>0.999</b>"],
+    },
+  },
+  {
+    at: "19:00", place: { en: "Galata Tower", tr: "Galata Kulesi" },
+    title: { en: "Photo plus words: vector algebra", tr: "Fotoğraf artı kelime: vektör cebiri" },
+    say: {
+      en: ["Since photos and words share one space, we can add them.",
+           "Take a photo vector, add a word vector, normalize again, and search.",
+           "Galata Tower plus “cami” lands on Süleymaniye. A ferry plus “tren” lands on Tünel and Marmaray. This is live in the app."],
+      tr: ["Fotoğraflar ve kelimeler aynı uzayda olduğu için onları toplayabiliyoruz.",
+           "Bir fotoğraf vektörü alın, üstüne bir kelime vektörü ekleyin, tekrar normalize edin ve arayın.",
+           "Galata Kulesi artı “cami” Süleymaniye'ye çıkıyor. Vapur artı “tren” Tünel ve Marmaray'a çıkıyor. Bu, uygulamada canlı çalışıyor."],
+    },
+    nums: {
+      en: ["Galata + cami: <b>Süleymaniye</b>, Rüstem Paşa, Sultanahmet", "Vapur + tren: <b>Tünel</b>, Haliç Metro Köprüsü, Marmaray", "Word weight <b>1.0</b>, then re-normalize"],
+      tr: ["Galata + cami: <b>Süleymaniye</b>, Rüstem Paşa, Sultanahmet", "Vapur + tren: <b>Tünel</b>, Haliç Metro Köprüsü, Marmaray", "Kelime ağırlığı <b>1.0</b>, sonra yeniden normalize"],
+    },
+    do: { en: "Code: app/main.py.", tr: "Kod: app/main.py" },
+  },
+  {
+    at: "21:00", place: { en: "Matryoshka Island", tr: "Matruşka Adası" },
+    title: { en: "Matryoshka truncation: 768d to 256d", tr: "Matruşka kırpma: 768'den 256 boyuta" },
+    say: {
+      en: ["The model is trained so the most important meaning sits in the first dimensions, like nested Matryoshka dolls.",
+           "So we can cut the vector short. At 256 dimensions we keep the same recall at one third of the storage.",
+           "One rule: always re-normalize right after slicing, or the ranking breaks."],
+      tr: ["Model, en önemli anlamı ilk boyutlarda tutacak şekilde eğitilmiş; iç içe Matruşka bebekleri gibi.",
+           "Bu yüzden vektörü kısaltabiliyoruz. 256 boyutta, depolamanın üçte biriyle aynı başarıyı koruyoruz.",
+           "Tek kural: kırptıktan hemen sonra yeniden normalize edin, yoksa sıralama bozulur."],
+    },
+    nums: {
+      en: ["Recall@3 on <b>72</b> bilingual queries", "768d: <b>0.97</b>, 512d: <b>0.99</b>", "256d: <b>0.97</b> at <b>1,024</b> bytes per doc", "128d: <b>0.86</b>"],
+      tr: ["<b>72</b> iki dilli sorguda recall@3", "768: <b>0.97</b>, 512: <b>0.99</b>", "256: <b>0.97</b>, doküman başına <b>1.024</b> bayt", "128: <b>0.86</b>"],
+    },
+  },
+  {
+    at: "23:30", place: { en: "Üsküdar Roundabout", tr: "Üsküdar Meydanı" },
+    title: { en: "Fixing short queries with routing", tr: "Kısa sorguları yönlendirmeyle düzeltmek" },
+    say: {
+      en: ["Real people type one word. And one-word queries are where plain vectors struggle.",
+           "So we add a zero-shot router, using the model's classification task, plus a small BM25 keyword boost for one or two word queries.",
+           "Let's try one: manzara, bilet, or vapur turu."],
+      tr: ["Gerçek kullanıcılar tek kelime yazıyor. Tek kelimelik sorgular da düz vektörlerin zorlandığı yer.",
+           "Bu yüzden modelin sınıflandırma göreviyle sıfır örnekli bir yönlendirici ekliyoruz, bir de bir iki kelimelik sorgular için küçük bir BM25 anahtar kelime desteği.",
+           "Bir deneyelim: manzara, bilet ya da vapur turu."],
+    },
+    nums: {
+      en: ["One word, plain vectors: <b>0.68</b> precision@5", "Router + BM25: <b>0.83</b> (PyTorch)", "With LiteRT: <b>0.86</b>"],
+      tr: ["Tek kelime, düz vektör: <b>0.68</b> precision@5", "Yönlendirici + BM25: <b>0.83</b> (PyTorch)", "LiteRT ile: <b>0.86</b>"],
+    },
+    do: { en: "Type: manzara, bilet or vapur turu.", tr: "Yazın: manzara, bilet ya da vapur turu." },
+  },
+  {
+    at: "25:30", place: { en: "15 July Martyrs Bridge", tr: "15 Temmuz Şehitler Köprüsü" },
+    title: { en: "One index, every runtime", tr: "Tek indeks, her çalışma ortamı" },
+    say: {
+      en: ["We build the index once, with PyTorch.",
+           "Then we query it anywhere: OpenVINO, LiteRT, plain CPU, or right in the browser with WebGPU and no server at all.",
+           "The vectors stay practically the same everywhere, and recall doesn't change. Same idea as running models in Rust and WebAssembly in ultralytics/inference."],
+      tr: ["İndeksi bir kez, PyTorch ile kuruyoruz.",
+           "Sonra her yerde sorgulayabiliyoruz: OpenVINO, LiteRT, düz CPU ya da hiç sunucu olmadan tarayıcıda WebGPU ile.",
+           "Vektörler her yerde neredeyse aynı kalıyor, başarı değişmiyor. ultralytics/inference'ta modelleri Rust ve WebAssembly ile çalıştırmakla aynı fikir."],
+    },
+    nums: {
+      en: ["OpenVINO GPU <b>6.6 ms</b>, LiteRT GPU <b>17 ms</b>, PyTorch CPU <b>23 ms</b>", "Browser WebGPU fp16 <b>31 ms</b>, q4 <b>160 ms</b> with a $0 server", "LiteRT CPU container <b>40 ms</b>, <b>165 MB</b> int4, <b>200 MB</b> RAM, <b>1.1 s</b> cold start", "Cosine vs PyTorch: <b>0.985 to 1.00</b>"],
+      tr: ["OpenVINO GPU <b>6,6 ms</b>, LiteRT GPU <b>17 ms</b>, PyTorch CPU <b>23 ms</b>", "Tarayıcı WebGPU fp16 <b>31 ms</b>, q4 <b>160 ms</b>, sunucu maliyeti 0", "LiteRT CPU konteyner <b>40 ms</b>, <b>165 MB</b> int4, <b>200 MB</b> RAM, <b>1,1 sn</b> soğuk başlangıç", "PyTorch'a göre kosinüs: <b>0,985 ile 1,00</b> arası"],
+    },
+  },
+  {
+    at: "28:00", place: { en: "Levent · Wyndham Grand", tr: "Levent · Wyndham Grand" },
+    title: { en: "Live demo at DevFest İstanbul 2026", tr: "DevFest İstanbul 2026'da canlı demo" },
+    say: {
+      en: ["And we've arrived, right here at Wyndham Grand Levent, with indoor access to the M2 and M6 metro.",
+           "Let's ask Istanbul something live, in Turkish or English. Give me a question!",
+           "Then the pixel-art Istanbul demo. Everything is open source under Apache 2.0, and the hands-on workshop walks through all of it."],
+      tr: ["Ve vardık; tam buradayız, Wyndham Grand Levent, M2 ve M6 metrosuna kapalı geçişle.",
+           "Şimdi İstanbul'a canlı bir şey soralım, Türkçe ya da İngilizce. Bir soru verin!",
+           "Sonra piksel sanatlı İstanbul demosu. Her şey Apache 2.0 ile açık kaynak ve uygulamalı atölye hepsini adım adım anlatıyor."],
+    },
+    do: { en: "Ask a live question, open the web demo, play the finale chord.", tr: "Canlı bir soru sorun, web demosunu açın, final akorunu çalın." },
+  },
+  {
+    at: "29:00", place: { en: "The big picture", tr: "Büyük resim" },
+    title: { en: "The whole walk on one screen", tr: "Bütün yürüyüş tek ekranda" },
+    say: {
+      en: ["Here's everything on one screen. Left to right: the data, one model with four encoders, the index we build once, and the places it runs.",
+           "Build once with the document prompt. Then every query uses the same model with the query prompt and a dot product. That's the whole system."],
+      tr: ["İşte her şey tek ekranda. Soldan sağa: veri, dört kodlayıcılı tek model, bir kez kurduğumuz indeks ve çalıştığı yerler.",
+           "Doküman istemiyle bir kez kuruyoruz. Sonra her sorgu aynı modeli sorgu istemi ve bir nokta çarpımıyla kullanıyor. Bütün sistem bu."],
+    },
+    do: { en: "If someone asks, tap a stop chip to jump back. Next: Ask DevFest.", tr: "Soru gelirse durak çipine dokunup geri dönün. Sonra: Ask DevFest." },
+  },
+  {
+    at: "", place: { en: "Ask DevFest", tr: "Ask DevFest" },
+    title: { en: "Search today's program live", tr: "Bugünün programında canlı arama" },
+    say: {
+      en: ["Same model, same index, but now we search today's DevFest talks.",
+           "Who has a question or a topic they're looking for? Turkish or English, both work."],
+      tr: ["Aynı model, aynı indeks; ama şimdi bugünkü DevFest konuşmalarında arıyoruz.",
+           "Aradığınız bir konu ya da sorunuz var mı? Türkçe ya da İngilizce, ikisi de olur."],
+    },
+    do: { en: "Take a question from the audience, type it, press Ask. Then Next for the full code.", tr: "Salondan bir soru alın, yazın, Ask'e basın. Sonra tam kod için Next." },
+  },
+  {
+    at: "", place: { en: "Full code", tr: "Tam kod" },
+    title: { en: "The whole talk in one file", tr: "Bütün konuşma tek dosyada" },
+    say: {
+      en: ["This is the whole talk in one Python file. Each colored block is the code from one slide.",
+           "Copy it, run it, and you have your own Nerede."],
+      tr: ["Bu, bütün konuşmanın tek bir Python dosyası hali. Her renkli blok bir slayttaki kod.",
+           "Kopyalayın, çalıştırın; kendi Nerede'niz hazır."],
+    },
+    nums: { en: ["<code>HF_HUB_OFFLINE=1 uv run --no-sync python scripts/demo/nerede_in_one_file.py</code>"], tr: ["<code>HF_HUB_OFFLINE=1 uv run --no-sync python scripts/demo/nerede_in_one_file.py</code>"] },
+    do: { en: "Point at the run command and the Copy button, then Next.", tr: "Çalıştırma komutunu ve Copy düğmesini gösterin, sonra Next." },
+  },
+  {
+    at: "30:00", place: { en: "Closing", tr: "Kapanış" },
+    title: { en: "Thank you!", tr: "Teşekkürler!" },
+    say: {
+      en: ["Thank you all for walking across Istanbul with me.",
+           "The repo, the docs and the app are all open. Come to the workshop if you want to build it yourself. Now, questions!"],
+      tr: ["İstanbul'u benimle birlikte yürüdüğünüz için hepinize teşekkürler.",
+           "Repo, dokümanlar ve uygulama açık. Kendiniz kurmak isterseniz atölyeye gelin. Şimdi sorular!"],
+    },
+    do: { en: "Point to the repo, the docs and the app, then take questions.", tr: "Repoyu, dokümanları ve uygulamayı gösterin, sonra soruları alın." },
+  },
+];
+
+const UI = {
+  en: { prev: "Back", next: "Next", say: "Say", nums: "Numbers", do: "Do", stop: "Stop", target: "target", start: "Tap the clock to start" },
+  tr: { prev: "Geri", next: "İleri", say: "Söyle", nums: "Rakamlar", do: "Yap", stop: "Durak", target: "hedef", start: "Başlatmak için saate dokunun" },
+};
+const $ = (id) => document.getElementById(id);
+const store = { get: (k, d) => localStorage.getItem("speech-card:" + k) ?? d, set: (k, v) => localStorage.setItem("speech-card:" + k, v) };
+const q = new URLSearchParams(location.search);
+let lang = q.get("lang") || store.get("lang", "tr");
+let i = Math.min(+store.get("pos", 0) || 0, CARDS.length - 1);
+let fs = +store.get("fs", 19);
+let startedAt = +store.get("startedAt", 0), pausedAt = +store.get("pausedAt", 0);
+
+const secs = (mmss) => { if (!mmss) return null; const [m, s] = mmss.split(":").map(Number); return m * 60 + s; };
+const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+function elapsed() { if (!startedAt) return 0; return ((pausedAt || Date.now()) - startedAt) / 1000; }
+
+function render() {
+  const c = CARDS[i], u = UI[lang];
+  document.documentElement.lang = lang;
+  $("tr").setAttribute("aria-pressed", lang === "tr");
+  $("en").setAttribute("aria-pressed", lang === "en");
+  const stopNo = i >= 2 && i <= 13 ? `${u.stop} ${i - 1}/12` : c.place[lang];
+  $("pos").textContent = `${i + 1}/${CARDS.length} · ${stopNo}`;
+  const list = (arr, cls) => arr ? `<ul class="${cls}">${arr.map((x) => `<li>${x}</li>`).join("")}</ul>` : "";
+  $("main").innerHTML =
+    `<div class="meta"><span>${c.place[lang]}</span>${c.at ? `<span>${u.target} <b>${c.at}</b></span>` : ""}</div>` +
+    `<h1>${c.title[lang]}</h1>` +
+    `<div class="say">${c.say[lang].map((p) => `<p>${p}</p>`).join("")}</div>` +
+    (c.nums ? `<h2>${u.nums}</h2>${list(c.nums[lang], "nums")}` : "") +
+    (c.do ? `<h2>${u.do}</h2><div class="do">${c.do[lang]}</div>` : "") +
+    (c.next ? `<p class="next">${c.next[lang]}</p>` : "");
+  document.querySelectorAll("[data-l]").forEach((e) => (e.textContent = u[e.dataset.l]));
+  $("prev").disabled = i === 0; $("next").disabled = i === CARDS.length - 1;
+  $("main").scrollTop = 0;
+  store.set("pos", i);
+  tick();
+}
+function go(d) { i = Math.max(0, Math.min(CARDS.length - 1, i + d)); render(); }
+
+function tick() {
+  const e = elapsed(), c = CARDS[i], el = $("clock");
+  el.textContent = startedAt ? fmt(e) + (pausedAt ? " ❚❚" : "") : "▶ 00:00";
+  // late when we're past the next stop's target time
+  const nextAt = CARDS.slice(i + 1).map((x) => secs(x.at)).find((x) => x !== null);
+  el.classList.toggle("late", Boolean(startedAt && nextAt !== undefined && secs(c.at) !== null && e > nextAt));
+}
+setInterval(tick, 500);
+
+let holdTimer;
+$("clock").addEventListener("pointerdown", () => { holdTimer = setTimeout(() => { startedAt = pausedAt = 0; store.set("startedAt", 0); store.set("pausedAt", 0); holdTimer = null; tick(); }, 900); });
+$("clock").addEventListener("pointerup", () => {
+  if (!holdTimer) return; clearTimeout(holdTimer);
+  if (!startedAt) startedAt = Date.now();
+  else if (pausedAt) { startedAt += Date.now() - pausedAt; pausedAt = 0; }
+  else pausedAt = Date.now();
+  store.set("startedAt", startedAt); store.set("pausedAt", pausedAt); tick();
+});
+
+$("prev").onclick = () => go(-1);
+$("next").onclick = () => go(1);
+$("tr").onclick = () => { lang = "tr"; store.set("lang", lang); render(); };
+$("en").onclick = () => { lang = "en"; store.set("lang", lang); render(); };
+const setFs = (v) => { fs = Math.max(14, Math.min(30, v)); document.documentElement.style.setProperty("--fs", fs + "px"); store.set("fs", fs); };
+$("smaller").onclick = () => setFs(fs - 2);
+$("bigger").onclick = () => setFs(fs + 2);
+setFs(fs);
+
+$("all").onclick = () => {
+  const L = $("list");
+  L.innerHTML = CARDS.map((c, k) => `<button data-k="${k}" class="${k === i ? "cur" : ""}"><span class="t">${c.at || "·"}</span><span>${c.place[lang]}<br><small style="color:var(--dim)">${c.title[lang]}</small></span></button>`).join("");
+  L.classList.add("open");
+  L.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => { i = +b.dataset.k; L.classList.remove("open"); render(); }));
+};
+$("list").addEventListener("click", (e) => { if (e.target.id === "list") e.currentTarget.classList.remove("open"); });
+
+// swipe left or right to move
+let sx = null, sy = null;
+$("main").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("main").addEventListener("touchend", (e) => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  sx = null;
+});
+addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " ") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+});
+
+// keep the phone screen on while presenting
+async function wake() { try { if ("wakeLock" in navigator) await navigator.wakeLock.request("screen"); } catch {} }
+document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && wake());
+document.addEventListener("pointerdown", wake, { once: true });
+
+render();
+</script>
+</body>
+</html>

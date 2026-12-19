@@ -80,6 +80,8 @@ def copy_talk() -> None:
     (SITE / "img").mkdir(exist_ok=True)
     shutil.copy(ROOT / "app" / "static" / "img" / "icon.svg", SITE / "img" / "icon.svg")
     stamp(talk, ("deck.css", "deck.js", "audio.js"), extra='<meta name="nerede-static" content="1" />')
+    # the speaker's own notes for the phone, at /speech-card/ (not linked from the deck)
+    shutil.copytree(ROOT / "speech-card", SITE / "speech-card")
     print(f"talk -> {talk.relative_to(ROOT)} (recorded results, no server needed)")
 
 
