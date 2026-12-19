@@ -428,6 +428,22 @@
               "Video ile hepsi: <b>740M</b>",
             ],
           },
+          bench: {
+            en: [
+              "<b>MTEB</b>, Massive Text Embedding Benchmark: text and code retrieval. Code score <b>78.7</b>",
+              "<b>MIEB</b>, Massive Image Embedding Benchmark: image search and image plus text tasks. <b>64.6</b>",
+              "<b>MSEB</b>, Massive Sound Embedding Benchmark: speech and sound tasks. <b>69.5</b>",
+              "<b>MMEB</b>, Massive Multimodal Embedding Benchmark: mixed tasks across text, images and video. <b>50.7</b>",
+              "Say it simply: each tile's score is that encoder's result on its own public benchmark.",
+            ],
+            tr: [
+              "<b>MTEB</b>, Massive Text Embedding Benchmark: metin ve kod arama. Kod skoru <b>78.7</b>",
+              "<b>MIEB</b>, Massive Image Embedding Benchmark: görsel arama, görsel ve metin görevleri. <b>64.6</b>",
+              "<b>MSEB</b>, Massive Sound Embedding Benchmark: konuşma ve ses görevleri. <b>69.5</b>",
+              "<b>MMEB</b>, Massive Multimodal Embedding Benchmark: metin, görsel ve videoyu karıştıran görevler. <b>50.7</b>",
+              "Kısaca: her kutudaki skor, o kodlayıcının kendi açık kıyaslamasındaki sonucu.",
+            ],
+          },
         },
         {
           at: "14:00",
@@ -707,6 +723,7 @@
           next: "Next",
           say: "Say",
           nums: "Numbers",
+          bench: "Benchmarks on the tiles",
           do: "Do",
           stop: "Stop",
           target: "target",
@@ -717,6 +734,7 @@
           next: "İleri",
           say: "Söyle",
           nums: "Rakamlar",
+          bench: "Kutulardaki kıyaslamalar",
           do: "Yap",
           stop: "Durak",
           target: "hedef",
@@ -761,6 +779,7 @@
           `<h1>${c.title[lang]}</h1>` +
           `<div class="say">${c.say[lang].map((p) => `<p>${p}</p>`).join("")}</div>` +
           (c.nums ? `<h2>${u.nums}</h2>${list(c.nums[lang], "nums")}` : "") +
+          (c.bench ? `<h2>${u.bench}</h2>${list(c.bench[lang], "nums")}` : "") +
           (c.do ? `<h2>${u.do}</h2><div class="do">${c.do[lang]}</div>` : "") +
           (c.next ? `<p class="next">${c.next[lang]}</p>` : "");
         document.querySelectorAll("[data-l]").forEach((e) => (e.textContent = u[e.dataset.l]));
