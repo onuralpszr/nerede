@@ -650,8 +650,46 @@
             ],
           },
           do: {
-            en: "If someone asks, tap a stop chip to jump back. Next: Ask DevFest.",
-            tr: "Soru gelirse durak çipine dokunup geri dönün. Sonra: Ask DevFest.",
+            en: "If someone asks, tap a stop chip to jump back. Next: Vision data.",
+            tr: "Soru gelirse durak çipine dokunup geri dönün. Sonra: Görüntü verisi.",
+          },
+        },
+        {
+          at: "",
+          place: { en: "Vision data", tr: "Görüntü verisi" },
+          title: {
+            en: "Clean vision data with image embeddings",
+            tr: "Görüntü embedding'leriyle temiz görüntü verisi",
+          },
+          say: {
+            en: [
+              "One more stop, from my day job. At Ultralytics I work on computer vision, and the most expensive part of a vision project is labeling.",
+              "So before anyone draws a single box, embed every image once. Three cheap checks come out of the same vectors.",
+              "Wrong labels: compare each photo with its own caption. Near duplicates: two photos that score almost 1.0, so keep one. Odd ones out: photos that look like nothing else, so label them early or collect more like them.",
+              "The same idea works on YOLO crops, before they go to annotation.",
+            ],
+            tr: [
+              "Bir durak daha, bu kez günlük işimden. Ultralytics'te görüntü işleme üzerinde çalışıyorum ve bir görüntü projesinin en pahalı kısmı etiketleme.",
+              "O yüzden daha kimse tek bir kutu çizmeden her görseli bir kez embed edin. Aynı vektörlerden üç ucuz kontrol çıkıyor.",
+              "Yanlış etiketler: her fotoğrafı kendi açıklamasıyla karşılaştırın. Neredeyse kopyalar: 1.0'a çok yakın skor alan iki fotoğraf, birini tutun. Sıra dışı olanlar: hiçbir şeye benzemeyen fotoğraflar, bunları erken etiketleyin ya da benzerlerini toplayın.",
+              "Aynı fikir YOLO kırpımlarında da işe yarıyor, etiketlemeye gitmeden önce.",
+            ],
+          },
+          nums: {
+            en: [
+              "Wrong label: “Kadıköy Market” is really Haydarpaşa Station, its caption ranks <b>98 / 169</b>",
+              "Near duplicate: two Golden Horn aerials score <b>0.944</b>, keep one",
+              "Odd ones out: Turkish coffee and the Istanbulkart validator, lowest mean cosine",
+            ],
+            tr: [
+              "Yanlış etiket: “Kadıköy Market” aslında Haydarpaşa Garı, açıklaması <b>98 / 169</b> sırada",
+              "Neredeyse kopya: Haliç'in iki havadan çekimi <b>0.944</b>, birini tutun",
+              "Sıra dışı: Türk kahvesi ve İstanbulkart okuyucusu, en düşük ortalama kosinüs",
+            ],
+          },
+          do: {
+            en: "Point at the three columns left to right. Try it yourself: scripts/data/check_photos.py. Then Next for Ask DevFest.",
+            tr: "Üç sütunu soldan sağa gösterin. Kendiniz deneyin: scripts/data/check_photos.py. Sonra Ask DevFest için Next.",
           },
         },
         {

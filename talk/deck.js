@@ -476,7 +476,7 @@ const CODE_NOTES =
 const CV_NOTES =
   "From my day job in computer vision: before anyone labels a single box, embed every image once. Three cheap checks come out of the same vectors. 1) Wrong labels: compare each photo with its own caption. Our 'Kadıköy Market' photo is really Haydarpaşa Station, and its caption ranks 98 of 169. 2) Near duplicates: two different aerial shots of the Golden Horn score 0.944, so keep one. 3) Odd ones out: Turkish coffee and the Istanbulkart validator look like nothing else in the set. Same idea works on YOLO crops. Run it yourself with scripts/data/check_photos.py.";
 const ARCH_NOTES =
-  "The whole walk on one screen. Left to right: the data, the one model with four encoders, the index we build once, and the places it runs. Build once with the document prompt, then every query uses the same model with the query prompt and a dot product. Tap a stop chip to jump back if someone asks. Then press Next to ask the DevFest program live.";
+  "The whole walk on one screen. Left to right: the data, the one model with four encoders, the index we build once, and the places it runs. Build once with the document prompt, then every query uses the same model with the query prompt and a dot product. Tap a stop chip to jump back if someone asks. Then press Next for the vision data slide.";
 const ASK_NOTES =
   "Ask the DevFest program: the same model and index search today's talks (the talks collection) in Turkish or English. Take a question or a suggestion from the audience, type it and press Ask. Then press Next for the full code.";
 // Suggestion chips on the Ask screen. scripts/data/export_talk_cache.py records an answer for each one into live.json.
