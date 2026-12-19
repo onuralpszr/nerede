@@ -261,10 +261,35 @@ for dx in range(-5, 6):
         if dx * dx + dy * dy <= 23 and (dx - 3) ** 2 + (dy + 1) ** 2 > 14:
             px(342 + dx, 19 + dy, "moon")
 for sx, sy in (
-    (-168, 10), (-142, 18), (-114, 9), (-86, 17), (-56, 11), (-24, 15), (8, 8), (44, 19),
-    (80, 10), (118, 16), (150, 26), (184, 11), (222, 19), (262, 9), (298, 22), (370, 13),
-    (404, 24), (442, 11), (478, 18), (512, 10), (532, 22), (-154, 31), (-68, 28), (104, 29),
-    (242, 31), (424, 30), (496, 30), (14, 30), (276, 34),
+    (-168, 10),
+    (-142, 18),
+    (-114, 9),
+    (-86, 17),
+    (-56, 11),
+    (-24, 15),
+    (8, 8),
+    (44, 19),
+    (80, 10),
+    (118, 16),
+    (150, 26),
+    (184, 11),
+    (222, 19),
+    (262, 9),
+    (298, 22),
+    (370, 13),
+    (404, 24),
+    (442, 11),
+    (478, 18),
+    (512, 10),
+    (532, 22),
+    (-154, 31),
+    (-68, 28),
+    (104, 29),
+    (242, 31),
+    (424, 30),
+    (496, 30),
+    (14, 30),
+    (276, 34),
 ):
     px(sx, sy, "star")
 
@@ -297,10 +322,19 @@ for i, c in enumerate(CLOUDS):
 # Charming GDG-striped pixel hot air balloon drifting lazily high over the Bosphorus
 use("balloon")
 BX, BY = 186, 32
-for dy, (bw, bc) in enumerate((
-    (5, "gdg_r"), (9, "gdg_y"), (11, "gdg_b"), (11, "gdg_g"), (11, "gdg_r"),
-    (9, "gdg_y"), (7, "gdg_b"), (5, "gdg_g"), (3, "stone3"),
-)):
+for dy, (bw, bc) in enumerate(
+    (
+        (5, "gdg_r"),
+        (9, "gdg_y"),
+        (11, "gdg_b"),
+        (11, "gdg_g"),
+        (11, "gdg_r"),
+        (9, "gdg_y"),
+        (7, "gdg_b"),
+        (5, "gdg_g"),
+        (3, "stone3"),
+    )
+):
     rect(BX - bw // 2, BY + dy, bw, 1, bc)
 px(BX - 1, BY + 9, "cap")
 px(BX + 1, BY + 9, "cap")
@@ -450,9 +484,9 @@ rect(-54, 121, 4, 1, "bridge2")
 LEVENT_TOWERS = [
     (52, 8, 34, "levent", "levent2", False),
     (61, 9, 44, "levent2", "levent3", False),
-    (71, 10, 56, "levent", "levent2", True),   # Wyndham Grand Levent + GDG crest!
+    (71, 10, 56, "levent", "levent2", True),  # Wyndham Grand Levent + GDG crest!
     (82, 8, 48, "levent2", "levent3", False),
-    (91, 7, 60, "glass", "levent", False),     # Istanbul Sapphire spire!
+    (91, 7, 60, "glass", "levent", False),  # Istanbul Sapphire spire!
     (99, 9, 42, "levent", "levent2", False),
     (109, 7, 35, "levent2", "levent3", False),
 ]
@@ -710,11 +744,21 @@ use("base")
 
 # UPPER TIER Asian hillside neighborhoods (Kuzguncuk, Uskudar, Acibadem) filling the green hills!
 hill_upper = [
-    (266, 110, 8, 12, "wall6"), (275, 111, 9, 13, "wall2"), (286, 111, 8, 12, "wall1"),
-    (296, 112, 9, 13, "wall5"), (307, 112, 8, 12, "wall4"), (317, 111, 9, 13, "wall3"),
-    (328, 110, 8, 12, "wall7"), (338, 109, 9, 13, "wall2"), (349, 109, 8, 12, "wall6"),
-    (359, 110, 9, 13, "wall1"), (370, 111, 8, 12, "wall5"), (380, 112, 9, 13, "wall4"),
-    (392, 112, 8, 12, "wall3"), (402, 113, 9, 13, "wall8"), (413, 114, 8, 12, "wall2"),
+    (266, 110, 8, 12, "wall6"),
+    (275, 111, 9, 13, "wall2"),
+    (286, 111, 8, 12, "wall1"),
+    (296, 112, 9, 13, "wall5"),
+    (307, 112, 8, 12, "wall4"),
+    (317, 111, 9, 13, "wall3"),
+    (328, 110, 8, 12, "wall7"),
+    (338, 109, 9, 13, "wall2"),
+    (349, 109, 8, 12, "wall6"),
+    (359, 110, 9, 13, "wall1"),
+    (370, 111, 8, 12, "wall5"),
+    (380, 112, 9, 13, "wall4"),
+    (392, 112, 8, 12, "wall3"),
+    (402, 113, 9, 13, "wall8"),
+    (413, 114, 8, 12, "wall2"),
 ]
 for i, (hx, hb, hw, hh, hc) in enumerate(hill_upper):
     house(hx, hb, hw, hh, hc, cumba=(i % 2 == 0))
@@ -869,9 +913,20 @@ while len(SPARKLES) < 40:
 # Shimmering night/sunset water reflections under landmarks & GDG bridge lights!
 use("water_reflect")
 for rx, rc in (
-    (-114, "sun"), (-52, "sun2"), (24, "sun"), (74, "gdg_b"), (125, "sun"),
-    (154, "gdg_b"), (174, "gdg_r"), (194, "gdg_y"), (214, "gdg_g"),
-    (230, "sun"), (301, "sun2"), (390, "gdg_r"), (447, "sun"), (528, "sun2"),
+    (-114, "sun"),
+    (-52, "sun2"),
+    (24, "sun"),
+    (74, "gdg_b"),
+    (125, "sun"),
+    (154, "gdg_b"),
+    (174, "gdg_r"),
+    (194, "gdg_y"),
+    (214, "gdg_g"),
+    (230, "sun"),
+    (301, "sun2"),
+    (390, "gdg_r"),
+    (447, "sun"),
+    (528, "sun2"),
 ):
     for ry, rw in ((134, 6), (137, 4), (140, 5), (143, 3), (146, 2)):
         rect(rx - rw // 2 + (ry % 2), ry, rw, 1, rc)
@@ -1104,7 +1159,9 @@ def to_svg() -> str:
             f'<g class="ga" style="animation-delay:-{0.25 * i:.2f}s">{runs(layers[f"gull{i}a"])}</g>'
             f'<g class="gb" style="animation-delay:-{0.25 * i:.2f}s">{runs(layers[f"gull{i}b"])}</g></g>'
         )
-    body.append(f'<g class="bob" style="animation-duration:2.2s;animation-delay:-0.9s">{runs(layers["boat"]) + lit("boat")}</g>')
+    body.append(
+        f'<g class="bob" style="animation-duration:2.2s;animation-delay:-0.9s">{runs(layers["boat"]) + lit("boat")}</g>'
+    )
     body.append(f'<g class="sl"><g class="bob" style="animation-duration:1.9s">{runs(layers["sail"])}</g></g>')
     body.append(f'<g class="dl">{runs(layers["dolphin"])}</g>')
     body.append(f'<g class="fi">{runs(layers["fish"])}</g>')
