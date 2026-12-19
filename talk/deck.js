@@ -1013,7 +1013,11 @@ function renderScreen(kind) {
           <div class="link-grid">
             <a class="link-tile" href="https://github.com/onuralpszr/nerede" target="_blank" rel="noopener"><small>Code · Apache 2.0</small><strong>github.com/<wbr />onuralpszr/nerede</strong></a>
             <a class="link-tile" href="https://onuralpszr.github.io/nerede/en/" target="_blank" rel="noopener"><small>Docs and workshop</small><strong>onuralpszr.github.io/<wbr />nerede</strong></a>
-            <a class="link-tile" href="/" target="_blank" rel="noopener"><small>Try the app</small><strong>Open / on this server</strong></a>
+            ${
+              STATIC_SITE
+                ? `<a class="link-tile" href="../demo/" target="_blank" rel="noopener"><small>Live demo</small><strong>onuralpszr.github.io/<wbr />nerede/demo</strong></a>`
+                : `<a class="link-tile" href="/" target="_blank" rel="noopener"><small>Try the app</small><strong>Open / on this server</strong></a>`
+            }
           </div>
           <div class="cover-actions">
             <button class="btn yellow" id="btnEndFinale" type="button">Play the finale</button>
